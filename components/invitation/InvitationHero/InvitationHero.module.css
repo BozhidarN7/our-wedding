@@ -1,0 +1,101 @@
+.hero {
+  display: grid;
+  align-items: center;
+  gap: var(--space-6);
+  padding-block: clamp(2.25rem, 5vw, 5rem);
+}
+
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: clamp(var(--space-4), 2.5vw, var(--space-5));
+}
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.kicker::before {
+  inline-size: 1.25rem;
+  flex: none;
+  border-block-start: 1px solid var(--color-rose-brown);
+  content: '';
+}
+
+.title {
+  font-size: var(--type-display);
+  letter-spacing: -0.045em;
+  line-height: 0.87;
+}
+
+.title span {
+  display: block;
+  margin-block-start: 0.09em;
+}
+
+.title em {
+  color: var(--text-secondary);
+  font-size: 0.64em;
+}
+
+.lead {
+  max-inline-size: var(--measure-copy);
+  font-size: var(--type-lead);
+}
+
+.date {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--color-dusty-rose);
+}
+
+.date p {
+  color: var(--text-heading);
+  font-size: var(--type-small);
+  font-weight: var(--weight-semibold);
+}
+
+.date p + p {
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.demoNote {
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+.portrait {
+  inline-size: min(100%, 29rem);
+  margin: 0;
+}
+
+.art {
+  aspect-ratio: 4 / 5;
+  border: 1px solid #decbbe;
+  background: #f3e7dc url('/invitation-portrait.svg') center / cover no-repeat;
+}
+
+.portrait figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding-block-start: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: clamp(var(--space-6), 6vw, 6rem);
+  }
+
+  .portrait {
+    justify-self: end;
+  }
+}

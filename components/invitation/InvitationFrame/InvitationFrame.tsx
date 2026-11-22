@@ -1,0 +1,48 @@
+import type { ReactNode } from 'react';
+import styles from './InvitationFrame.module.css';
+import { invitation } from '@/components/invitation/wedding-content';
+
+const navigation = [
+  { href: '#schedule', label: 'Програма' },
+  { href: '#venues', label: 'Места' },
+  { href: '#faq', label: 'Въпроси' },
+];
+
+type InvitationFrameProps = {
+  children: ReactNode;
+};
+
+export function InvitationFrame({ children }: InvitationFrameProps) {
+  const [firstName, secondName] = invitation.names;
+
+  return (
+    <>
+      <header className="site-shell">
+        <div className={styles.masthead}>
+          <div className={styles.brand}>
+            <span className={styles.monogram} aria-hidden="true">
+              {firstName[0]}
+              <i>·</i>
+              {secondName[0]}
+            </span>
+            <span className="eyebrow">Сватбена покана</span>
+          </div>
+          <nav className={styles.nav} aria-label="Раздели на поканата">
+            {navigation.map(({ href, label }) => (
+              <a key={href} href={href}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      {children}
+      <footer className={`site-shell ${styles.footer}`}>
+        <span>
+          {firstName} и {secondName}
+        </span>
+        <p>Демонстрация с примерно съдържание</p>
+      </footer>
+    </>
+  );
+}

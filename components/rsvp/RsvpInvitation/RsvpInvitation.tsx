@@ -1,0 +1,45 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import styles from './RsvpInvitation.module.css';
+
+type RsvpInvitationProps = {
+  children: ReactNode;
+};
+
+export function RsvpInvitation({ children }: RsvpInvitationProps) {
+  return (
+    <main className={styles.page}>
+      <div className={`site-shell ${styles.shell}`}>
+        <div className={styles.returnBar}>
+          <Link className={styles.backLink} href="/" prefetch={false}>
+            <span aria-hidden="true">←</span>
+            Обратно към поканата
+          </Link>
+        </div>
+
+        <div className={styles.invitation}>
+          <header className={styles.intro}>
+            <p className={`eyebrow ${styles.overline}`}>Демонстрация</p>
+            <h1>Ще празнувате ли с нас?</h1>
+            <p className={styles.lead}>
+              Изпробвайте как се отговаря на сватбената покана с двама измислени
+              гости.
+            </p>
+            <p className={styles.note}>
+              Това не е истински отговор на поканата. Нищо не се изпраща и не се
+              запазва.
+            </p>
+          </header>
+
+          {children}
+          <noscript>
+            <p className={styles.fallback}>
+              За да изпробвате демонстрацията, включете JavaScript в браузъра
+              си.
+            </p>
+          </noscript>
+        </div>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,83 @@
+.page {
+  min-block-size: 100vh;
+  background: linear-gradient(var(--surface-page), var(--color-warm-beige));
+}
+
+.shell {
+  max-inline-size: 62rem;
+  padding-block-end: var(--section-space);
+}
+
+.returnBar {
+  padding-block: var(--space-2);
+  border-block-end: var(--border-subtle);
+}
+
+.backLink {
+  display: inline-flex;
+  min-block-size: var(--control-size);
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-heading);
+  font-size: var(--type-small);
+  font-weight: var(--weight-bold);
+}
+
+.invitation {
+  display: grid;
+  gap: clamp(var(--space-6), 6vw, 5rem);
+  padding-block-start: var(--section-space);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.overline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.overline::before {
+  inline-size: var(--space-6);
+  border-block-start: var(--border-width) solid var(--action-primary);
+  content: '';
+}
+
+.intro h1 {
+  font-size: clamp(2.75rem, 1.9rem + 4vw, 4.75rem);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-inline-size: 36ch;
+  font-size: var(--type-lead);
+}
+
+.intro .note {
+  max-inline-size: 38ch;
+  padding-block-start: var(--space-3);
+  border-block-start: var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+.fallback {
+  min-inline-size: 0;
+  padding: clamp(var(--space-4), 4vw, var(--space-6));
+  border: var(--border-subtle);
+  border-block-start-color: var(--color-dusty-rose);
+  background: var(--surface-page);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 48rem) {
+  .invitation {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}

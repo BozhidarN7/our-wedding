@@ -43,3 +43,60 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Before using ui-sdk, follow the `ui-sdk` skill if it is installed and read `node_modules/@ui-sdk/react/docs/llms.txt`.
 - When building a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading for relevant sections and read `node_modules/@ui-sdk/react/docs/rendering.md`.
+
+## React Components
+
+### Component Architecture
+
+- Keep page files minimal. Pages should primarily compose components, handle routing concerns, and coordinate page-level data requirements.
+- Do not implement large UI sections or complex business logic directly inside page files.
+- Extract reusable or logically independent UI sections into separate components.
+- Use meaningful, descriptive component names that clearly communicate their purpose.
+- Follow the **Single Responsibility Principle**: each component should have one clear responsibility.
+- Prefer composition over large, monolithic components.
+
+### Component Organization
+
+- Keep feature components in the top-level `components/` directory, alongside `app/`. Organize them by **feature or domain** (for example, `components/invitation/`). Keep route files in `app/`.
+- Each component must have its own directory.
+- Use **PascalCase** for component names, filenames, and component directories.
+- Keep component-specific styles, tests, types, and utilities colocated with the component.
+- Use `components/shared/` only for components that are genuinely reusable across multiple features.
+- Avoid creating unnecessary abstractions or extracting trivial components that do not improve readability, maintainability, or reuse.
+
+### Component File Structure
+
+Each component should follow this structure:
+
+```text
+ComponentName/
+├── ComponentName.tsx
+├── ComponentName.module.css
+├── ComponentName.test.tsx
+└── index.ts
+```
+
+**File responsibilities:**
+
+- `ComponentName.tsx` — Component implementation.
+- `ComponentName.module.css` — Component-specific styles.
+- `ComponentName.test.tsx` — Component tests.
+- `index.ts` — Public exports for the component.
+
+### Component Implementation Rules
+
+- Use functional React components with TypeScript.
+- Define explicit TypeScript types for component props.
+- Keep components focused and reasonably sized.
+- Extract complex stateful logic into custom hooks when it improves separation of concerns.
+- Avoid unnecessary prop drilling; prefer composition or appropriate state management when needed.
+- Use named exports for components unless the framework requires a default export.
+- Do not create additional files, hooks, or abstractions unless they serve a clear purpose.
+
+### Imports and Exports
+
+- Use the project-root `@/` alias for imports between directories (for example, `@/components/invitation/InvitationHero`). Keep same-directory imports and exports relative.
+- Export components through their `index.ts` file.
+- Prefer importing components through their public exports rather than directly referencing implementation files.
+- Avoid circular dependencies between features and components.
+- Keep internal component utilities private unless they need to be reused elsewhere.

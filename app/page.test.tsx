@@ -1,32 +1,30 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
-import Home from '@/app/page';
+import Home from './page';
 
 afterEach(cleanup);
 
-test('introduces the wedding in the homepage main content', () => {
+test('puts the invitation sections, navigation targets, and RSVP links together', () => {
   render(<Home />);
+
+  const main = within(screen.getByRole('main'));
+  const navigation = within(
+    screen.getByRole('navigation', { name: 'Раздели на поканата' }),
+  );
+  for (const [link, section] of [
+    ['Програма', 'Програма'],
+    ['Места', 'Места и упътвания'],
+    ['Въпроси', 'Често задавани въпроси'],
+  ]) {
+    expect(
+      navigation.getByRole('link', { name: link }).getAttribute('href'),
+    ).toBe(`#${main.getByRole('region', { name: section }).id}`);
+  }
 
   expect(
-    within(screen.getByRole('main')).getByRole('heading', {
-      level: 1,
-      name: 'Together, with love.',
-    }),
-  ).toBeDefined();
-});
-
-test('links guests to the celebration details', () => {
-  render(<Home />);
-
-  const details = screen.getByRole('region', { name: 'The celebration' });
-  const links = [
-    screen.getByRole('link', { name: 'Wedding details' }),
-    within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', {
-      name: 'The celebration',
-    }),
-  ];
-
-  for (const link of links) {
-    expect(link.getAttribute('href')).toBe(`#${details.id}`);
-  }
+    main
+      .getAllByRole('link', { name: 'Пробвайте демото за отговор' })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['/rsvp', '/rsvp']);
+  expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
 });

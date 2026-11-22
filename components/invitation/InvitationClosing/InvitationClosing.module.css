@@ -1,0 +1,32 @@
+.closing {
+  padding-block: var(--section-space);
+  background: var(--color-light-sage);
+}
+
+.closing h2,
+.closing h2 + p {
+  margin-block-start: var(--space-2);
+}
+
+.closing h2 {
+  font-size: var(--type-heading);
+}
+
+.layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.action {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: var(--space-3);
+}
+
+@media (min-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(var(--space-6), 6vw, 6rem);
+  }
+}

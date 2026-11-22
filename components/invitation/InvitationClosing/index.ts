@@ -1,0 +1,1 @@
+export { InvitationClosing } from './InvitationClosing';

@@ -4,25 +4,30 @@ import './globals.css';
 
 const cormorant = Cormorant_Garamond({
   variable: '--font-cormorant',
-  subsets: ['latin'],
+  subsets: ['cyrillic'],
   style: ['normal', 'italic'],
   display: 'swap',
 });
 
 const manrope = Manrope({
   variable: '--font-manrope',
-  subsets: ['latin'],
+  subsets: ['cyrillic'],
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Our Wedding',
-  description: 'A little place for everything about our wedding celebration.',
+  title: {
+    default: 'Сватбена покана · Демонстрация',
+    template: '%s · Сватбена покана',
+  },
+  description:
+    'Примерна сватбена покана с информация за деня и демо за отговор.',
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
+    <html lang="bg" className={`${cormorant.variable} ${manrope.variable}`}>
       <body>{children}</body>
     </html>
   );
