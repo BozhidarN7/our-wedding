@@ -38,3 +38,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - `📘` the answer is primarily derived from documentation or instruction files rather than code execution
 - Do not stack multiple response-state markers. Choose the single marker that best describes the current answer.
 - Response-state markers supplement the answer; they do not replace stating concrete evidence, uncertainty, or next steps.
+
+## UI SDK
+
+- Before using ui-sdk, follow the `ui-sdk` skill if it is installed and read `node_modules/@ui-sdk/react/docs/llms.txt`.
+- When building a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading for relevant sections and read `node_modules/@ui-sdk/react/docs/rendering.md`.
