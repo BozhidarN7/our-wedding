@@ -1,49 +1,151 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --color-warm-white: #fffdfb;
+  --color-dusty-rose: #d9a6ae;
+  --color-classic-sage: #a8b5a0;
+  --color-warm-beige: #f6f0ed;
+  --color-rose-brown: #765b60;
+  --color-soft-charcoal: #424642;
+  --color-light-rose: #f8ecee;
+  --color-light-sage: #eef1eb;
+  --color-border: #eee7e4;
+  --color-muted-text: #927f80;
+
+  --surface-page: var(--color-warm-white);
+  --surface-accent: var(--color-light-rose);
+  --text-body: var(--color-soft-charcoal);
+  --text-secondary: var(--color-rose-brown);
+  --action-primary: var(--color-dusty-rose);
+  --action-primary-hover: var(--color-light-rose);
+  --focus-ring: var(--color-rose-brown);
+
+  --font-heading: var(--font-cormorant, Georgia), serif;
+  --font-body: var(--font-manrope, system-ui), sans-serif;
+  --type-label: 0.75rem;
+  --type-small: 0.875rem;
+  --type-body: 1rem;
+  --type-lead: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --type-brand: 1.625rem;
+  --type-heading: clamp(2.5rem, 2rem + 2vw, 4rem);
+  --type-display: clamp(3.25rem, 2rem + 5.5vw, 7rem);
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading-heading: 1.05;
+  --leading-body: 1.65;
+  --tracking-label: 0.17em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --page-gutter: clamp(var(--space-4), 5vw, var(--space-7));
+  --section-space: clamp(var(--space-6), 8vw, 6.5rem);
+  --measure-page: 72rem;
+  --measure-copy: 38ch;
+
+  --border-width: 1px;
+  --border-subtle: var(--border-width) solid var(--color-border);
+  --radius-small: 0.375rem;
+  --radius-panel: 0.75rem;
+  --radius-pill: 999px;
+  --control-size: 2.75rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
-  padding: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-body);
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
   margin: 0;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-heading);
+}
+
 a {
-  color: inherit;
+  color: var(--text-secondary);
+  text-decoration-color: var(--color-dusty-rose);
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+::selection {
+  background: var(--action-primary);
+  color: var(--text-body);
+}
+
+.site-shell {
+  inline-size: min(100% - 2 * var(--page-gutter), var(--measure-page));
+  margin-inline: auto;
+}
+
+.eyebrow {
+  color: var(--text-secondary);
+  font-size: var(--type-label);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.button-primary {
+  display: inline-flex;
+  min-block-size: var(--control-size);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-5);
+  border: var(--border-width) solid var(--color-rose-brown);
+  border-radius: var(--radius-pill);
+  background: var(--action-primary);
+  color: var(--text-body);
+  font-size: var(--type-small);
+  font-weight: var(--weight-bold);
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+@media (hover: hover) {
+  .button-primary:hover {
+    background: var(--action-primary-hover);
   }
 }
