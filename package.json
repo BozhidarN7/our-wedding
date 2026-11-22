@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test": "vitest run",
     "lint": "eslint",
     "prettier:fix": "npx prettier . --write",
     "format": "npm run prettier:fix && npm run lint",
@@ -18,13 +19,18 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
-    "typescript": "^5"
+    "jsdom": "^31.0.1",
+    "typescript": "^5",
+    "vitest": "4.1"
   }
 }
