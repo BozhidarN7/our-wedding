@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prettier:fix": "npx prettier . --write",
+    "format": "npm run prettier:fix && npm run lint",
+    "ts:check": "next typegen && tsc --noEmit",
+    "prepare": "husky"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -20,6 +24,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "husky": "^9.1.7",
     "typescript": "^5"
   }
 }
