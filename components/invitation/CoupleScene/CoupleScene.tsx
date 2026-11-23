@@ -8,22 +8,27 @@ import {
   Group,
   HemisphereLight,
   LoopOnce,
+  MathUtils,
   Mesh,
   OrthographicCamera,
-  PlaneGeometry,
-  ShaderMaterial,
   SkinnedMesh,
   WebGLRenderer,
 } from 'three';
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createContactShadow } from './contactShadow';
 import { watchStoryScroll } from './storyScroll';
 import {
   type SlotName,
+  advanceEntrance,
   clips,
+  entranceDuration,
   storyTimeline,
 } from '@/components/invitation/CoupleMotion/storyTimeline';
 
-const modelUrl = '/couple/couple-blockout-v3.glb';
+const modelUrl = '/couple/couple-blockout-v4.glb';
+const openingGroomX = -1.23;
+const openingBrideX = 1.2;
+const openingClearance = 0.32;
 
 extend({ DirectionalLight, HemisphereLight });
 
@@ -66,6 +71,7 @@ type CoupleSceneProps = {
   element: HTMLElement;
   scope: HTMLElement;
   asset: RefObject<SceneAsset | null>;
+  entrance: RefObject<number>;
   onFailure: () => void;
   onFrame: () => void;
 };
@@ -92,6 +98,7 @@ export function CoupleScene({
   element,
   scope,
   asset,
+  entrance,
   onFailure,
   onFrame,
 }: CoupleSceneProps) {
@@ -121,6 +128,8 @@ export function CoupleScene({
     let framingWidth = 0;
     let framingCenter = 0;
     let visible = false;
+    let entranceVisible = false;
+    let lastEntranceFrame: number | undefined;
     let pose = storyTimeline(wide ? 'wide' : 'compact', 'welcome', 0);
     const camera = Object.assign(
       new OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
@@ -149,16 +158,23 @@ export function CoupleScene({
         scope,
         element,
         slot,
-        (next, isVisible) => {
+        (next, isVisible, isEntranceVisible) => {
+          entrance.current = advanceEntrance(entrance.current, next.clip);
           const changed =
             next.clip !== pose.clip ||
             next.seek !== pose.seek ||
             next.stageX !== pose.stageX ||
             next.camera.height !== pose.camera.height ||
             next.camera.y !== pose.camera.y;
-          if (isVisible && (!visible || changed))
+          const enteringView =
+            isEntranceVisible &&
+            !entranceVisible &&
+            entrance.current < entranceDuration;
+          if (!isEntranceVisible) lastEntranceFrame = undefined;
+          if (isVisible && (!visible || changed || enteringView))
             store?.getState().invalidate();
           visible = isVisible;
+          entranceVisible = isEntranceVisible;
           pose = next;
         },
       );
@@ -167,26 +183,14 @@ export function CoupleScene({
       if (retired) return;
 
       const stage = new Group();
-      const shadow = new Mesh(
-        new PlaneGeometry(1.72, 1.16),
-        new ShaderMaterial({
-          vertexShader:
-            'varying vec2 uvPoint; void main() { uvPoint = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-          fragmentShader:
-            'varying vec2 uvPoint; void main() { vec2 p = (uvPoint - 0.5) * 2.0; float a = 0.21 * (1.0 - smoothstep(0.0, 1.0, length(p))); gl_FragColor = vec4(0.31, 0.20, 0.17, a); }',
-          transparent: true,
-          depthWrite: false,
-        }),
-      );
-      shadow.rotation.x = -Math.PI / 2;
-      stage.add(shadow, model.scene);
+      const shadow = createContactShadow(model.scene);
+      stage.add(shadow.mesh, model.scene);
       mixer = new AnimationMixer(model.scene);
       releaseStage = () => {
         stage.remove(model.scene);
         mixer?.stopAllAction();
         mixer?.uncacheRoot(model.scene);
-        shadow.geometry.dispose();
-        shadow.material.dispose();
+        shadow.dispose();
       };
       const actions = new Map(
         clips.map((name) => {
@@ -203,16 +207,35 @@ export function CoupleScene({
         if (object instanceof SkinnedMesh) object.frustumCulled = false;
       });
 
-      const draw: Parameters<typeof useFrame>[0] = ({ gl, scene, size }) => {
+      const draw: Parameters<typeof useFrame>[0] = ({
+        gl,
+        invalidate,
+        scene,
+        size,
+      }) => {
         if (retired || (!visible && drawn)) return;
         try {
+          const opening = pose.clip === 'entrance';
+          const playing =
+            opening && entranceVisible && entrance.current < entranceDuration;
+          if (playing) {
+            const now = performance.now();
+            if (lastEntranceFrame !== undefined)
+              entrance.current = advanceEntrance(
+                entrance.current,
+                pose.clip,
+                now - lastEntranceFrame,
+              );
+            lastEntranceFrame = now;
+          }
+          const seek = opening ? entrance.current / entranceDuration : pose.seek;
           for (const [name, action] of actions) {
             action.setEffectiveWeight(name === pose.clip ? pose.weight : 0);
-            if (name === pose.clip)
-              action.time = pose.seek * action.getClip().duration;
+            if (name === pose.clip) action.time = seek * action.getClip().duration;
           }
           mixer?.update(0);
           stage.position.x = pose.stageX;
+          shadow.sample(opening ? seek : 1, pose.stageX);
           // The canvas is viewport-wide; project into the CSS-defined safe artwork area.
           const scale = Math.max(
             pose.camera.height / size.height,
@@ -223,14 +246,28 @@ export function CoupleScene({
           camera.right = (size.width - framingCenter) * scale;
           camera.top = halfHeight;
           camera.bottom = -halfHeight;
-          camera.position.set(0, pose.camera.y + (vignette ? 0.12 : 0.48), 4);
-          camera.lookAt(0, pose.camera.y, 0);
+          let center = 0;
+          if (opening && seek < 0.62) {
+            // Frame the groom inside the safe lane and keep the bride beyond the canvas edge.
+            const start = Math.min(
+              0,
+              pose.stageX +
+                openingGroomX -
+                openingClearance +
+                (framingWidth * scale) / 2,
+              pose.stageX + openingBrideX - openingClearance - camera.right,
+            );
+            center = start * (1 - MathUtils.smoothstep(seek, 0, 0.62));
+          }
+          camera.position.set(center, pose.camera.y + (vignette ? 0.12 : 0.48), 4);
+          camera.lookAt(center, pose.camera.y, 0);
           camera.updateProjectionMatrix();
           gl.render(scene, camera);
           if (!drawn) {
             drawn = true;
             frameRequest = requestAnimationFrame(onFrame);
           }
+          if (playing && entrance.current < entranceDuration) invalidate();
         } catch {
           onFailure();
         }
@@ -266,7 +303,7 @@ export function CoupleScene({
       root.unmount();
       canvas.remove();
     };
-  }, [asset, element, onFailure, onFrame, scope, slot]);
+  }, [asset, element, entrance, onFailure, onFrame, scope, slot]);
 
   return <div ref={surface} style={{ position: 'absolute', inset: 0 }} />;
 }

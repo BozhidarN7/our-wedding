@@ -11,14 +11,16 @@ import { CoupleMotion } from './CoupleMotion';
 const scene = vi.hoisted(() =>
   vi.fn(
     ({
+      entrance,
       onFrame,
       onFailure,
       slot,
     }: {
+      entrance: { current: number };
       onFrame: () => void;
       onFailure: () => void;
       slot: string;
-    }) => ({ onFrame, onFailure, slot }),
+    }) => ({ entrance, onFrame, onFailure, slot }),
   ),
 );
 
@@ -202,7 +204,12 @@ test('stops in a hidden tab and waits for a new frame on return', async () => {
   const { container } = renderPreview();
   setNear(true);
   await act(async () => decode());
-  act(() => scene.mock.lastCall?.[0].onFrame());
+  const firstScene = scene.mock.lastCall?.[0];
+  expect(firstScene?.entrance.current).toBe(0);
+  act(() => {
+    firstScene!.entrance.current = 1600;
+    firstScene!.onFrame();
+  });
   expect(container.querySelector('[data-frame="ready"] canvas')).not.toBeNull();
 
   const hidden = vi.spyOn(document, 'hidden', 'get');
@@ -217,6 +224,7 @@ test('stops in a hidden tab and waits for a new frame on return', async () => {
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
+  expect(scene.mock.lastCall?.[0].entrance.current).toBe(1600);
 });
 
 test.each(['asset failure', 'timeout'])(

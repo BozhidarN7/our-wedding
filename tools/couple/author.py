@@ -6,9 +6,10 @@ From the repository root, regenerate the editable scene and exported fixture:
   node tools/couple/validate.mjs
 
 To preserve hand edits, save them in the .blend and use the same Blender
-command with `tools/couple/couple-blockout-v3.blend` before `--python-exit-code`
-and `-- --export-only` at the end. Full generation only overwrites v3.
-The Blender timeline previews the five paired NLA tracks in sequence.
+command with `tools/couple/couple-blockout-v4.blend` before `--python-exit-code`
+and `-- --export-only` at the end. Full generation only overwrites v4.
+The Blender timeline previews `entrance`, `turn`, `dance`, `walk`, `celebrate`,
+and the standalone neutral `idle` reference.
 
 Metre scale; Blender Z-up/-Y front becomes glTF +Y-up/+Z front. Both armature
 objects sit at ground Y=0 and turn a few degrees inward. Export is standard
@@ -19,6 +20,7 @@ emit root-level meshes as recommended by the Khronos glTF Validator.
 
 `walk` is in place: add +0.55 m on stage X linearly with progress. Reverse
 both clip and stage progress to travel back. Final gather: 0.80-1.00.
+`entrance` and `turn` are floor-anchored; no external travel is needed.
 `dance` completes two three-count half-turns over 0.00-0.80, then opens and
 releases to the neutral walk seam over 0.80-1.00. No external travel is needed.
 """
@@ -32,12 +34,21 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 
 SOURCE = Path(__file__).resolve().parent
-FIXTURE = "couple-blockout-v3"
+FIXTURE = "couple-blockout-v4"
 GLB = SOURCE.parent.parent / "public" / "couple" / f"{FIXTURE}.glb"
 BLEND = SOURCE / f"{FIXTURE}.blend"
-CLIPS = {"idle": 72, "turn": 36, "dance": 120, "walk": 60, "celebrate": 60}
+CLIPS = {"entrance": 96, "turn": 36, "dance": 120, "walk": 60, "celebrate": 60, "idle": 72}
 WALK_DISTANCE = .55
 VERTICAL = Vector((0, 0, 1))
+# Entrance cue times in seconds; each pair is one swing and its landing.
+APPROACH = {
+    "Bride": ((.35, .70), (.71, 1.09), (1.10, 1.48), (1.49, 1.85)),
+    "Groom": ((0, .48), (.50, 1.04), (1.06, 1.63), (1.65, 2.24), (2.26, 2.85)),
+}
+PORTRAIT_PIVOT = ((3.12, 3.51), (3.54, 3.94))
+PORTRAIT_DROP = .012
+PORTRAIT_PALM = (-.235, 1.115)
+TURN_STEPS = ((.02, .235), (.255, .485), (.505, .735), (.755, .98))
 # Clockwise from above: forward/back, side, close; reverse roles and repeat.
 # Each landmark is (couple yaw in degrees, floor center X, floor center Y).
 WALTZ_PATH = ((0, 0, 0), (-42, -.145, .025), (-132, -.105, .045), (-180, -.02, .02),
@@ -397,8 +408,10 @@ class Pose:
         shoulder = self.get(upper).translation
         original_pole = self.get(lower).translation - shoulder
         outward = 1 if side == "L" else -1
-        elbow = (outward * .9, .16, -.35) if frame else (outward * .4, .12, -1)
-        pole = original_pole.normalized().lerp(Vector(elbow).normalized(), amount)
+        relaxed = Vector((outward * .4, .12, -1))
+        formal = Vector((outward * .9, .16, -.35))
+        elbow = formal if frame == 1 else relaxed.lerp(formal, frame)
+        pole = original_pole.normalized().lerp(elbow.normalized(), amount)
         self.solve(upper, lower, wrist, pole)
         self.aim(hand, target_dir, hand_matrix)
 
@@ -473,10 +486,8 @@ def swing_shoe(start, end, phase, lift):
             yaw_a + (yaw_b - yaw_a) * travel, 8 * arch * cos(pi * phase))
 
 
-def ballroom(pose, mark, root, yaw, shoes, drop, lean, amount, clasp, back_hold):
+def grounded(pose, root, yaw, shoes, drop, lean, amount):
     pose.rotate("root", VERTICAL, (yaw - pose.yaw) * 180 / pi, pose.inverse @ root)
-    # Use the shared musical rise for both palms, independent of leg reach.
-    rise = (.034 - drop) * .72
     # Keep the ankle targets reachable even in the widest split stance.
     for side, (target, _, _) in shoes.items():
         thigh, shin = f"thigh_{side}", f"shin_{side}"
@@ -497,6 +508,11 @@ def ballroom(pose, mark, root, yaw, shoes, drop, lean, amount, clasp, back_hold)
     for side, shoe in shoes.items():
         pose.floor_foot(side, *shoe, yaw)
 
+
+def ballroom(pose, mark, root, yaw, shoes, drop, lean, amount, clasp, back_hold):
+    grounded(pose, root, yaw, shoes, drop, lean, amount)
+    # Use the shared musical rise for both palms, independent of leg reach.
+    rise = (.034 - drop) * .72
     rotation, center = frame_at(mark)
     # The bride's right hand lies over the groom's left; the supporting
     # palms approach the partner's upper arm on the opposite side.
@@ -509,9 +525,9 @@ def ballroom(pose, mark, root, yaw, shoes, drop, lean, amount, clasp, back_hold)
               rotation @ Vector(direction), back_hold, frame=True)
 
 
-def ballroom_transition(pose, p, entering):
-    mark = WALTZ_PATH[0 if entering else -1]
-    amount = smooth(p) if entering else 1 - smooth(p)
+def ballroom_release(pose, p):
+    mark = WALTZ_PATH[-1]
+    amount = 1 - smooth(p)
     yaw = pose.yaw + radians(mark[0])
     joined_yaw = radians(mark[0] + 90 * pose.sign)
     root = pose.world.translation.lerp(ballroom_root(pose, mark), amount)
@@ -520,18 +536,17 @@ def ballroom_transition(pose, p, entering):
     for side in ("L", "R"):
         neutral = pose.world @ pose.rest[f"foot_{side}"].translation, yaw
         joined = ballroom_shoe(pose, side, mark)
-        start, end = (neutral, joined) if entering else (joined, neutral)
         lo, hi = (.02, .50) if side == first else (.52, .97)
-        shoes[side] = swing_shoe(start, end, (p - lo) / (hi - lo), .048)
-    clasp = ramp(p, .19, .95) if entering else 1 - ramp(p, .06, .57)
-    back_hold = ramp(p, .20, .96) if entering else 1 - ramp(p, 0, .40)
+        shoes[side] = swing_shoe(joined, neutral, (p - lo) / (hi - lo), .048)
+    clasp = 1 - ramp(p, .06, .57)
+    back_hold = 1 - ramp(p, 0, .40)
     ballroom(pose, mark, root, yaw + (joined_yaw - yaw) * amount, shoes,
              .034 * amount + .036 * sin(pi * p) ** 2, 0, amount, clasp, back_hold)
 
 
 def waltz(pose, p):
     if p >= HOLD_END:
-        ballroom_transition(pose, (p - HOLD_END) / (1 - HOLD_END), entering=False)
+        ballroom_release(pose, (p - HOLD_END) / (1 - HOLD_END))
         return
 
     count = p * (len(WALTZ_PATH) - 1) / HOLD_END
@@ -581,6 +596,107 @@ def waltz(pose, p):
              drop, lean, 1, 1, 1)
 
 
+def stance_shoe(pose, side, root, yaw):
+    return root + Quaternion(VERTICAL, yaw) @ pose.rest[f"foot_{side}"].translation, yaw
+
+
+def entrance(pose, t):
+    sign = pose.sign
+    steps = APPROACH["Bride" if pose.bride else "Groom"]
+    start = Vector((1.20, .015, 0) if pose.bride else (-1.23, .34, 0))
+    greeting = Vector((.315 * sign, -.015 * sign, 0))
+    portrait = Vector((.315 * sign, 0, 0))
+    pivot = ramp(t, PORTRAIT_PIVOT[0][0], PORTRAIT_PIVOT[-1][1])
+    final_yaw = radians(-4 * sign)
+
+    def approach(at):
+        travel = ramp(at, steps[0][0], steps[-1][-1])
+        heading = -84 * sign if pose.bride else 69 + 8 * travel
+        return start.lerp(greeting, travel), radians(heading)
+
+    root, yaw = approach(t)
+    root = root.lerp(portrait, pivot)
+    yaw += (final_yaw - yaw) * pivot
+    first = "L" if pose.bride else "R"
+    other = "R" if pose.bride else "L"
+    shoes = {side: (*stance_shoe(pose, side, *approach(0)), 0) for side in ("L", "R")}
+    gait = 0
+    for i, (lo, hi) in enumerate(steps):
+        if t < lo:
+            break
+        side = (first, other)[i % 2]
+        # Land just ahead of the body; approach() clamps the gather to the greeting.
+        landing_at = hi + .27 * (hi - lo)
+        phase = (t - lo) / (hi - lo)
+        shoes[side] = swing_shoe(shoes[side][:2], stance_shoe(pose, side, *approach(landing_at)),
+                                 phase, .05 if pose.bride else .065)
+        if phase < 1:
+            gait = (1 if side == "L" else -1) * sin(pi * phase) ** 2
+
+    for side, (lo, hi) in zip((other, first), PORTRAIT_PIVOT):
+        shoes[side] = swing_shoe(shoes[side][:2], stance_shoe(pose, side, portrait, final_yaw),
+                                 (t - lo) / (hi - lo), .049)
+    grounded(pose, root, yaw, shoes, PORTRAIT_DROP + .022 * abs(gait), 2.1 * gait, .52 * pivot)
+    pose.rotate("chest", VERTICAL, -6 * gait)
+    pose.rotate("head", VERTICAL, -sign * (1 - pivot) * (8 if pose.bride else 9))
+    lateral = Quaternion(VERTICAL, yaw - pose.yaw) @ Vector((1, 0, 0))
+    for side, swing in (("L", 1), ("R", -1)):
+        pose.rotate(f"upperArm_{side}", lateral, 11 * swing * gait)
+    # Reach before the final approach step lands. The joined hands turn downstage
+    # between the two bodies as their feet pivot to the portrait stance.
+    clasp = ramp(t, 2.48 if pose.bride else 2.56, 3.04)
+    depth, height = PORTRAIT_PALM
+    palm = (.008 * sign, .072 + (depth - .072) * pivot,
+            1.111 + (height - 1.111) * pivot + .022 * sign)
+    direction = (-sign, -.13 + .03 * pivot, 0)
+    if clasp > 0:
+        pose.hand("R" if pose.bride else "L", palm, direction, clasp, frame=.30 * (1 - pivot))
+
+
+def joined_turn(pose, p):
+    if p == 0:
+        entrance(pose, 4)
+        return
+    if p == 1:
+        waltz(pose, 0)
+        return
+
+    sign = pose.sign
+
+    def orbit(at):
+        # A rotating shared frame closes into the narrower, offset waltz stance.
+        spin = Quaternion(VERTICAL, -pi * smooth(at))
+        close = ramp(at, .22, .98)
+        root = spin @ Vector(((.315 - .107 * close) * sign, .071 * close * sign, 0))
+        yaw = -pi * smooth(at) + radians((-4 - 86 * close) * sign)
+        return root, yaw, spin, close
+
+    root, yaw, spin, close = orbit(p)
+    first = "L" if pose.bride else "R"
+    other = "R" if pose.bride else "L"
+    shoes = {side: (*stance_shoe(pose, side, *orbit(0)[:2]), 0) for side in ("L", "R")}
+    for i, (lo, hi) in enumerate(TURN_STEPS):
+        if p < lo:
+            break
+        side = (first, other)[i % 2]
+        end_root, end_yaw = orbit(hi + .6 * (hi - lo) if i < 2 else 1)[:2]
+        shoes[side] = swing_shoe(shoes[side][:2], stance_shoe(pose, side, end_root, end_yaw),
+                                 (p - lo) / (hi - lo), .053)
+    drop = PORTRAIT_DROP + (.034 - PORTRAIT_DROP) * close + .022 * sin(pi * p) ** 2
+    grounded(pose, root, yaw, shoes, drop, 0, .52 + .48 * close)
+    depth, height = PORTRAIT_PALM
+    palm = spin @ Vector((.008 * sign, depth + (.315 - depth) * close,
+                          height + (1.258 - height) * close + .022 * sign))
+    direction = spin @ Vector((-sign, -.10 + .28 * close, 0))
+    pose.hand("R" if pose.bride else "L", palm, direction, 1, frame=close)
+    palm = (-.125, -.226, 1.346) if pose.bride else (.224, -.091, 1.303)
+    direction = (-.9, -.30, .03) if pose.bride else (.86, .49, -.13)
+    back_hold = ramp(p, .63, .98)
+    if back_hold > 0:
+        pose.hand("L" if pose.bride else "R", spin @ Vector(palm), spin @ Vector(direction),
+                  back_hold, frame=True)
+
+
 def walk(pose, p):
     moving = ramp(p, 0, .12) * (1 - ramp(p, .87, 1))
     gait = sin(tau * p * 2)
@@ -616,8 +732,10 @@ def animate(pose, clip, p):
     pose.local("spine", x=breath * (-1 if bride else -.8))
     pose.local("chest", x=breath * (-1.35 if bride else -1.15))
     pose.local("head", x=(-.7 if bride else 1) - .65 * breath, y=sign * (-2.5 + .75 * breath))
-    if clip == "turn" and p > 0:
-        ballroom_transition(pose, p, entering=True)
+    if clip == "entrance":
+        entrance(pose, 4 * p)
+    elif clip == "turn":
+        joined_turn(pose, p)
     elif clip == "dance" and p < 1:
         waltz(pose, p)
     elif clip == "walk" and 0 < p < 1:
@@ -685,7 +803,11 @@ def author_scene():
     frame = 0
     for name, duration in CLIPS.items():
         scene.timeline_markers.new(name, frame=frame)
-        if name == "dance":
+        if name == "entrance":
+            for label, seconds in (("bride: enter", .35), ("bride: wait", 1.85),
+                                   ("groom: arrive", 2.85), ("hands: joined", 3.04)):
+                scene.timeline_markers.new(label, frame=frame + round(seconds * scene.render.fps))
+        elif name == "dance":
             for label, beat in (("waltz: second figure", 3), ("waltz: release", 6)):
                 scene.timeline_markers.new(label, frame=frame + int(HOLD_END * duration * beat / 6))
         frame += duration

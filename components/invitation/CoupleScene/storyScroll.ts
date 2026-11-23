@@ -12,7 +12,11 @@ export function watchStoryScroll(
   scope: HTMLElement,
   element: HTMLElement,
   slot: SlotName,
-  onPose: (pose: ReturnType<typeof storyTimeline>, visible: boolean) => void,
+  onPose: (
+    pose: ReturnType<typeof storyTimeline>,
+    visible: boolean,
+    entranceVisible: boolean,
+  ) => void,
 ) {
   const layout = slot === 'wide' ? 'wide' : 'compact';
   const invitation = scope.querySelector('[data-couple-cue="invitation"]');
@@ -39,12 +43,16 @@ export function watchStoryScroll(
       closing: closing.getBoundingClientRect().top + scroll,
     });
   };
+  const entranceVisibility = 0.35;
   const sample = () => {
-    const { top, bottom } = element.getBoundingClientRect();
+    const { top, bottom, height } = element.getBoundingClientRect();
+    const visibleHeight =
+      Math.min(bottom, window.innerHeight) - Math.max(top, 0);
     const { beat, progress } = storyPosition(ranges, window.scrollY);
     onPose(
       storyTimeline(layout, beat, progress),
-      bottom > 0 && top < window.innerHeight,
+      visibleHeight > 0,
+      visibleHeight > 0 && visibleHeight >= entranceVisibility * height,
     );
   };
   const context = gsap.context(() => {
@@ -73,7 +81,9 @@ export function watchStoryScroll(
   const resize = new ResizeObserver(refresh);
   for (const node of [scope, element, invitation, details, closing])
     resize.observe(node);
-  const visibility = new IntersectionObserver(sample);
+  const visibility = new IntersectionObserver(sample, {
+    threshold: [0, entranceVisibility],
+  });
   visibility.observe(element);
   for (const event of ['hashchange', 'popstate', 'pageshow', 'resize']) {
     window.addEventListener(event, refresh);

@@ -5,8 +5,15 @@ import validator from 'gltf-validator';
 import { AnimationMixer, Box3, LoopOnce, Quaternion, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const uri = 'couple-blockout-v3.glb';
-const durations = { idle: 3, turn: 1.5, dance: 5, walk: 2.5, celebrate: 2.5 };
+const uri = 'couple-blockout-v4.glb';
+const durations = {
+  entrance: 4,
+  turn: 1.5,
+  dance: 5,
+  walk: 2.5,
+  celebrate: 2.5,
+  idle: 3,
+};
 const walkDistance = 0.55;
 const claspEnd = 0.8;
 const beatLength = claspEnd / 6;
@@ -35,7 +42,7 @@ assert.equal(
   0,
   JSON.stringify(issues.messages, null, 2),
 );
-assert.ok(bytes.length <= 512 * 1024, 'Blockout exceeds 512 KiB');
+assert.ok(bytes.length <= 600 * 1024, 'Blockout exceeds 600 KiB');
 assert.ok(info.drawCallCount <= 25, 'Blockout exceeds 25 draw calls');
 assert.ok(info.totalTriangleCount <= 12_000, 'Blockout exceeds 12k triangles');
 
@@ -192,16 +199,16 @@ function sample(name, progress) {
   );
 }
 
-function matches(actual, expected, at) {
+function matches(actual, expected, at, tolerance = 0.00005) {
   actual.forEach((joints, actor) => {
     for (const [key, joint] of Object.entries(joints)) {
       const reference = expected[actor][key];
       const distance = joint.position.distanceTo(reference.position);
       const angle = joint.rotation.angleTo(reference.rotation);
       assert.ok(
-        distance < 0.00005 &&
-          angle < 0.0002 &&
-          joint.scale.distanceTo(reference.scale) < 0.00005,
+        distance < tolerance &&
+          angle < 4 * tolerance &&
+          joint.scale.distanceTo(reference.scale) < tolerance,
         `${at}, ${actors[actor].name} ${key}: pose mismatch (${distance} m, ${angle} rad)`,
       );
     }
@@ -227,7 +234,6 @@ assert.ok(
 );
 for (const [clip, p] of [
   ['idle', 1],
-  ['turn', 0],
   ['dance', 1],
   ['walk', 0],
   ['walk', 1],
@@ -236,11 +242,67 @@ for (const [clip, p] of [
   matches(sample(clip, p), neutral, `${clip} ${p === 0 ? 'start' : 'end'}`);
 }
 const joined = sample('turn', 1);
-matches(sample('dance', 0), joined, 'turn -> dance');
+const portrait = sample('entrance', 1);
+matches(sample('turn', 0), portrait, 'entrance -> turn', 1e-6);
+matches(sample('dance', 0), joined, 'turn -> dance', 1e-6);
 
 const midpoint = sample('idle', 0.5);
 const celebration = sample('celebrate', 1);
 const front = new Vector3(0, 0, 1);
+function facing(root, index) {
+  return front
+    .clone()
+    .applyQuaternion(actors[index].rig.quaternion)
+    .applyQuaternion(
+      root.rotation.clone().multiply(neutral[index].root.rotation.clone().invert()),
+    );
+}
+
+const entranceAt = (seconds) => sample('entrance', seconds / durations.entrance);
+const opening = entranceAt(0);
+const startBounds = actors.map(({ mesh }, index) => {
+  const { min, max } = new Box3().setFromObject(mesh, true);
+  return index === 0 ? min.x : max.x;
+});
+assert.ok(
+  startBounds[0] - startBounds[1] > 1.6,
+  'Opening actors are not separated',
+);
+const greeting = entranceAt(2.85);
+for (const [index, { name }] of actors.entries()) {
+  const bride = index === 0;
+  const sign = bride ? 1 : -1;
+  const start = new Vector3(bride ? 1.2 : -1.23, 0, bride ? -0.015 : -0.34);
+  const arrived = new Vector3(0.315 * sign, 0, 0.015 * sign);
+  const t = bride ? 1.85 : 2.85;
+  assert.ok(
+    opening[index].root.position.distanceTo(start) < 0.002,
+    `${name}: wrong opening position`,
+  );
+  assert.ok(
+    entranceAt(t)[index].root.position.distanceTo(arrived) < 0.002 &&
+      entranceAt(t - 0.2)[index].root.position.distanceTo(arrived) > 0.01 &&
+      greeting[index].root.position.distanceTo(arrived) < 0.002,
+    `${name}: approach must finish at ${t}s and hold at the greeting`,
+  );
+  assert.ok(
+    facing(greeting[index].root, index).x * -sign > 0.96,
+    `${name}: must greet facing partner`,
+  );
+  assert.ok(
+    Math.abs(portrait[index].root.position.x - 0.315 * sign) < 0.002 &&
+      Math.abs(portrait[index].root.position.z) < 0.002 &&
+      facing(portrait[index].root, index).z > 0.99,
+    `${name}: entrance must end side by side facing camera`,
+  );
+}
+assert.ok(
+  entranceAt(0.333)[0].root.position.distanceTo(opening[0].root.position) < 0.001 &&
+    entranceAt(0.45)[0].root.position.distanceTo(opening[0].root.position) > 0.005 &&
+    entranceAt(0.333)[1].root.position.distanceTo(opening[1].root.position) > 0.03,
+  'Entrance must stagger the approaches: groom first, bride around 0.35s',
+);
+
 for (const [index, { name, claspHand }] of actors.entries()) {
   const breath = midpoint[index].head.position.distanceTo(
     neutral[index].head.position,
@@ -267,6 +329,9 @@ for (const [index, { name, claspHand }] of actors.entries()) {
 let maxStanceDrift = 0;
 let maxClaspGap = 0;
 let maxWaltzDrift = 0;
+let maxEntranceDrift = 0;
+let maxEntranceClaspGap = 0;
+let maxTurnClaspGap = 0;
 const maxFrameGap = [0, 0];
 const walkLiftAtPeak = [];
 const danceBounds = new Box3();
@@ -278,15 +343,47 @@ const initialCenter = joined[0].root.position
   .clone()
   .lerp(joined[1].root.position, 0.5);
 let centerTravel = 0;
-const turnSteps = [
+const releaseSteps = [
   [0.02, 0.5],
   [0.52, 0.97],
 ];
+const approachSteps = [
+  [
+    [0.35, 0.7],
+    [0.71, 1.09],
+    [1.1, 1.48],
+    [1.49, 1.85],
+  ],
+  [
+    [0, 0.48],
+    [0.5, 1.04],
+    [1.06, 1.63],
+    [1.65, 2.24],
+    [2.26, 2.85],
+  ],
+];
+const pivotSteps = [
+  [3.12, 3.51],
+  [3.54, 3.94],
+];
+const turnSteps = [
+  [0.02, 0.235],
+  [0.255, 0.485],
+  [0.505, 0.735],
+  [0.755, 0.98],
+];
+const turnAngles = [];
 
-function waltzSteps(clip, actor, side) {
+function stepWindows(clip, actor, side) {
   const offset = side === (actor === 0 ? 'L' : 'R') ? 0 : 1;
-  if (clip === 'turn') return [turnSteps[offset]];
-  const exit = turnSteps[offset].map((p) => claspEnd + (1 - claspEnd) * p);
+  if (clip === 'entrance') {
+    return approachSteps[actor]
+      .filter((_, i) => i % 2 === offset)
+      .concat([pivotSteps[1 - offset]])
+      .map((window) => window.map((t) => t / durations.entrance));
+  }
+  if (clip === 'turn') return turnSteps.filter((_, i) => i % 2 === offset);
+  const exit = releaseSteps[offset].map((p) => claspEnd + (1 - claspEnd) * p);
   return [offset, offset + 2, offset + 4]
     .map((beat) => [beat * beatLength, (beat + landing) * beatLength])
     .concat([exit]);
@@ -297,7 +394,7 @@ function buildFootAnchors(clip) {
   return actors.map(({ soles }, index) =>
     Object.fromEntries(
       Object.keys(soles).map((side) => {
-        const windows = waltzSteps(clip, index, side);
+        const windows = stepWindows(clip, index, side);
         const joint = `foot_${side}`;
         const anchors = [...windows, [1]].map(
           ([start], i) =>
@@ -311,7 +408,7 @@ function buildFootAnchors(clip) {
           const stride = anchors[i].position.distanceTo(
             anchors[i + 1].position,
           );
-          const transition = clip === 'turn' || start >= claspEnd;
+          const transition = clip !== 'dance' || start >= claspEnd;
           assert.ok(
             stride > (transition ? 0.025 : 0.06) &&
               stride < 0.64 &&
@@ -363,7 +460,10 @@ function inspectFeet(joints, at, clip, p, index, footAnchors) {
     const drift = position.distanceTo(planted.position);
     const tilt = foot.rotation.angleTo(planted.rotation);
     if (clip === 'walk') maxStanceDrift = Math.max(maxStanceDrift, drift);
-    if (footAnchors) maxWaltzDrift = Math.max(maxWaltzDrift, drift);
+    if (clip === 'dance') maxWaltzDrift = Math.max(maxWaltzDrift, drift);
+    if (clip === 'entrance' || clip === 'turn') {
+      maxEntranceDrift = Math.max(maxEntranceDrift, drift);
+    }
     const tolerance = footAnchors ? 0.006 : clip === 'walk' ? 0.002 : 0.001;
     assert.ok(
       drift < tolerance && Math.abs(low) < (footAnchors ? 0.005 : 0.002),
@@ -394,15 +494,37 @@ function closestDistance(a, b) {
   return Math.sqrt(squared);
 }
 
+entranceAt(2.45);
+assert.ok(
+  closestDistance(...actors.map(({ palm }) => palm())) > 0.1,
+  'Clasp starts before the greeting',
+);
+entranceAt(4);
+for (const [index, { framePalm }] of actors.entries()) {
+  assert.ok(
+    ['palm', 'framePalm'].every(
+      (hand) => closestDistance(framePalm(), actors[1 - index][hand]()) > 0.08,
+    ),
+    `${actors[index].name}: free hand must not join the entrance clasp`,
+  );
+}
+
 for (const clip of Object.keys(durations)) {
   const footAnchors =
-    clip === 'turn' || clip === 'dance' ? buildFootAnchors(clip) : undefined;
+    ['entrance', 'turn', 'dance'].includes(clip) ? buildFootAnchors(clip) : undefined;
   const poses = [];
   for (let i = 0; i <= count; i += 1) {
     const p = i / count;
     const at = `${clip} p=${p.toFixed(4)}`;
     const pose = sample(clip, p);
     poses.push(pose);
+    const seconds = p * durations[clip];
+    if (clip === 'entrance' && seconds >= 1.85 && seconds <= 2.85) {
+      assert.ok(
+        pose[0].root.position.distanceTo(greeting[0].root.position) < 0.002,
+        `${at}: bride must stay at the greeting while the groom approaches`,
+      );
+    }
     pose.forEach((joints, index) =>
       inspectFeet(joints, at, clip, p, index, footAnchors),
     );
@@ -449,19 +571,41 @@ for (const clip of Object.keys(durations)) {
       );
       danceAngles.push(angle);
     }
+    if (clip === 'turn') {
+      const [bride, groom] = pose.map(({ root }) => root.position);
+      const span = bride.clone().sub(groom);
+      const angle = Math.atan2(span.z, span.x);
+      const prev = turnAngles.at(-1) ?? 0;
+      assert.ok(
+        angle >= prev - 0.0005 &&
+          angle - prev < 0.04 &&
+          span.length() >= 0.43 &&
+          span.length() <= 0.64 &&
+          bride.clone().lerp(groom, 0.5).length() < 0.002,
+        `${at}: turn must swap sides in a continuous arc around center`,
+      );
+      turnAngles.push(angle);
+    }
     if (
       (clip === 'dance' && p <= claspEnd) ||
-      (clip === 'turn' && i === count)
+      clip === 'turn' ||
+      (clip === 'entrance' && seconds >= 3.04)
     ) {
       const [a, b] = actors.map(({ palm }) => palm());
       const gap = closestDistance(a, b);
       const overlap =
         Math.max(...b.map(({ y }) => y)) - Math.min(...a.map(({ y }) => y));
-      maxClaspGap = Math.max(maxClaspGap, gap);
+      if (clip === 'entrance') {
+        maxEntranceClaspGap = Math.max(maxEntranceClaspGap, gap);
+      }
+      if (clip === 'turn') maxTurnClaspGap = Math.max(maxTurnClaspGap, gap);
+      if (clip === 'dance') maxClaspGap = Math.max(maxClaspGap, gap);
       assert.ok(
         gap < 0.018 && overlap < 0.02 && overlap > -0.018,
         `${at}: clasp is separated or crossed (${gap} m nearest vertices, ${overlap} m vertical overlap)`,
       );
+    }
+    if ((clip === 'dance' && p <= claspEnd) || (clip === 'turn' && i === count)) {
       for (const [index, { framePalm }] of actors.entries()) {
         const frameGap = closestDistance(
           framePalm(),
@@ -544,6 +688,12 @@ for (const clip of Object.keys(durations)) {
   matches(sample(clip, 0.475), poses[114], `${clip} direct repeat`);
 }
 
+const swapDegrees = (turnAngles.at(-1) * 180) / Math.PI;
+assert.ok(
+  swapDegrees > 155 && swapDegrees <= 185,
+  `Expected a half-turn into offset waltz stance, found ${swapDegrees} degrees`,
+);
+
 assert.ok(
   walkLiftAtPeak.length >= 8 &&
     walkLiftAtPeak.every((height) => height > 0.045 && height < 0.11),
@@ -583,6 +733,12 @@ console.log(
 );
 console.log(
   `Pose seams and reverse seek pass; walk +${walkDistance} m, final gather p=0.80-1.00, max stance drift ${(maxStanceDrift * 1000).toFixed(2)} mm`,
+);
+console.log(
+  `Entrance: groom x=${opening[1].root.position.x.toFixed(3)} m lands at 2.85s, bride x=${opening[0].root.position.x.toFixed(3)} m starts at ~0.35s and lands at 1.85s; opening bounds inner X ${startBounds[1].toFixed(3)}/${startBounds[0].toFixed(3)} m`,
+);
+console.log(
+  `Entrance/turn max stance drift ${(maxEntranceDrift * 1000).toFixed(2)} mm; clasp from 3.04s, max gap ${(maxEntranceClaspGap * 1000).toFixed(2)}/${(maxTurnClaspGap * 1000).toFixed(2)} mm through entrance/turn`,
 );
 console.log(
   `Dance ${turnDegrees.toFixed(1)}° in two ${halfTurnDegrees.toFixed(1)}° figures; center travels ${(centerTravel * 100).toFixed(1)} cm from entry; max stance drift ${(maxWaltzDrift * 1000).toFixed(2)} mm`,

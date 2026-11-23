@@ -113,10 +113,12 @@ type MotionTarget = {
 function PreviewFrame({
   target,
   asset,
+  entrance,
   onFailure,
 }: {
   target: MotionTarget;
   asset: React.RefObject<SceneAsset | null>;
+  entrance: React.RefObject<number>;
   onFailure: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -134,6 +136,7 @@ function PreviewFrame({
         <CoupleScene
           {...target}
           asset={asset}
+          entrance={entrance}
           onFailure={onFailure}
           onFrame={onFrame}
         />
@@ -160,6 +163,7 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
   const [target, setTarget] = useState<MotionTarget | null>(null);
   const [story, setStory] = useState<HTMLDivElement | null>(null);
   const asset = useRef<SceneAsset | null>(null);
+  const entrance = useRef(0);
   const handleFailure = useCallback(() => setFailed(true), []);
   const paused = localPause ?? storedPause;
   const eligible = allowed && !paused && !failed;
@@ -260,6 +264,7 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
           key={target.slot}
           target={target}
           asset={asset}
+          entrance={entrance}
           onFailure={handleFailure}
         />
       )}

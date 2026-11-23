@@ -4,13 +4,20 @@ export type StoryLayout = 'wide' | 'compact';
 export type SlotName = 'wide' | 'hero' | 'arrival' | 'closing';
 export type Beat =
   'welcome' | 'dance' | 'travel' | 'return' | 'arrival' | 'closing';
-export const clips = ['idle', 'turn', 'dance', 'walk', 'celebrate'] as const;
+export const clips = ['entrance', 'turn', 'dance', 'walk', 'celebrate'] as const;
 type Clip = (typeof clips)[number];
 export type StoryRange = { beat: Beat; start: number; end: number };
 
+export const entranceDuration = 4000;
 const walkDistance = 0.55;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const smooth = (value: number) => value * value * (3 - 2 * value);
+
+export function advanceEntrance(time: number, clip: Clip, elapsed = 0) {
+  return clip === 'entrance'
+    ? Math.min(time + elapsed, entranceDuration)
+    : entranceDuration;
+}
 
 export function selectMotionSlot<T>(
   slots: readonly { slot: T; near: boolean; visible: number; ready: boolean }[],
@@ -50,7 +57,7 @@ export function storyRanges(
   },
 ): StoryRange[] {
   if (slot === 'wide') {
-    const dance = Math.max(0, invitation - 0.88 * viewport);
+    const dance = Math.max(0.08 * viewport, invitation - 0.88 * viewport);
     const danceEnd = Math.max(
       dance + 0.65 * viewport,
       invitation - 0.14 * viewport,
@@ -87,9 +94,12 @@ export function storyRanges(
       lastVisible,
       Math.max(firstVisible + 0.52 * viewport, invitation - 0.3 * viewport),
     );
+    const reveal = top + height - viewport + 0.06 * height;
     const start = Math.max(
       firstVisible,
+      Math.min(0.07 * viewport, 0.2 * end),
       Math.min(invitation - 0.8 * viewport, end - 0.52 * viewport),
+      Math.min(reveal, end - 0.42 * viewport),
     );
     return [
       {
@@ -123,8 +133,8 @@ export function storyTimeline(
 ) {
   const p = clamp(Number.isFinite(progress) ? progress : 0);
   const wide = layout === 'wide';
-  let clip: Clip = 'idle';
-  let seek = p;
+  let clip: Clip = 'entrance';
+  let seek = 1;
   let stageX = wide ? -walkDistance / 2 : 0;
   const vignette = !wide && (beat === 'arrival' || beat === 'closing');
   const camera = {
@@ -161,6 +171,7 @@ export function storyTimeline(
       break;
     case 'closing':
       clip = 'celebrate';
+      seek = p;
       break;
   }
 

@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import {
+  advanceEntrance,
+  entranceDuration,
   selectMotionSlot,
   storyPosition,
   storyRanges,
@@ -24,10 +26,24 @@ test('resolves the same authored pose in reverse and skips intermediate beats on
   };
   const forward = [0, 530, 750, 1250, 1800, 2520, 2800];
   expect(forward.map(at)).toEqual([...forward].reverse().map(at).reverse());
-  expect(at(0).clip).toBe('idle');
+  expect(at(0)).toMatchObject({ clip: 'entrance', seek: 1 });
   expect(at(750).clip).toBe('dance');
   expect(at(1800)).toEqual(at(2100));
   expect(at(2800)).toMatchObject({ clip: 'celebrate', seek: 1 });
+});
+
+test('the once-per-visit entrance holds after playback or a jump to later choreography', () => {
+  const started = advanceEntrance(0, 'entrance', 800);
+  expect(started).toBe(800);
+  expect(advanceEntrance(started, 'entrance')).toBe(started);
+  expect(advanceEntrance(started, 'entrance', entranceDuration)).toBe(
+    entranceDuration,
+  );
+  for (const clip of ['turn', 'dance', 'walk', 'celebrate'] as const) {
+    const skipped = advanceEntrance(started, clip);
+    expect(skipped).toBe(entranceDuration);
+    expect(advanceEntrance(skipped, 'entrance')).toBe(entranceDuration);
+  }
 });
 
 test('calibrates travel phase to path distance and joins adjacent endpoint frames', () => {
@@ -56,7 +72,7 @@ test.each([
     const [welcome, dance] = storyRanges(slot, measurements);
     expect(welcome.end).toBe(dance.start);
     expect(dance.end - dance.start).toBeGreaterThanOrEqual(
-      0.5 * measurements.viewport,
+      (slot === 'wide' ? 0.65 : 0.42) * measurements.viewport,
     );
     if (slot === 'hero')
       expect(dance.end).toBeLessThanOrEqual(measurements.top);
@@ -67,6 +83,15 @@ test.each([
       );
       return storyTimeline(layout, beat, progress);
     };
+    expect(storyTimeline(layout, 'welcome', 0)).toEqual(
+      storyTimeline(layout, 'welcome', 1),
+    );
+    expect(storyTimeline(layout, 'welcome', 1)).toMatchObject({
+      clip: 'entrance',
+      seek: 1,
+      stageX: at(0).stageX,
+      camera: at(0).camera,
+    });
     expect(at(0)).toMatchObject({ clip: 'turn', seek: 0 });
     expect(at(0.24)).toMatchObject({
       clip: 'dance',
@@ -93,6 +118,24 @@ test('plays shallow in-flow arrival and closing gestures', () => {
     storyPosition(storyRanges('closing', { ...measurements, top: 3100 }), 2800),
   ).toEqual({ beat: 'closing', progress: 1 });
 });
+
+test('lets a visitor reveal the whole phone portrait before scrubbing the dance', () => {
+  const phone = { ...measurements, viewport: 844, top: 482, height: 441 };
+  const ranges = storyRanges('hero', phone);
+  expect(storyPosition(ranges, 100).beat).toBe('welcome');
+  expect(storyPosition(ranges, 120).beat).toBe('dance');
+  const [, dance] = ranges;
+  expect(dance.end - dance.start).toBeGreaterThanOrEqual(0.42 * phone.viewport);
+});
+
+test.each(['wide', 'hero'] as const)(
+  'still plays the entrance on a tall %s viewport that already shows the invitation',
+  (slot) => {
+    const ranges = storyRanges(slot, { ...measurements, viewport: 1440 });
+    expect(storyPosition(ranges, 0).beat).toBe('welcome');
+    expect(storyPosition(ranges, 30).beat).toBe('welcome');
+  },
+);
 
 test('prefers visible artwork, even when its poster is not ready', () => {
   const hero = { slot: 'hero', near: true, visible: 0, ready: true };
