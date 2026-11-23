@@ -26,7 +26,10 @@
 
 @media (min-width: 48rem) {
   .layout {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(var(--space-6), 6vw, 6rem);
+    grid-template-columns: var(
+      --invitation-section-columns,
+      minmax(0, 0.8fr) minmax(0, 1.2fr)
+    );
+    column-gap: clamp(var(--space-6), 6vw, 6rem);
   }
 }

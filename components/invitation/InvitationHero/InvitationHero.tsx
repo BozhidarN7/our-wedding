@@ -1,17 +1,23 @@
 import type { ReactNode } from 'react';
 import styles from './InvitationHero.module.css';
+import { WeddingCountdown } from '@/components/invitation/WeddingCountdown';
 import { invitation } from '@/components/invitation/wedding-content';
 
 type InvitationHeroProps = {
   rsvpLink: ReactNode;
+  animated?: boolean;
 };
 
-export function InvitationHero({ rsvpLink }: InvitationHeroProps) {
+export function InvitationHero({
+  rsvpLink,
+  animated = false,
+}: InvitationHeroProps) {
   const [firstName, secondName] = invitation.names;
+  const { message } = invitation;
 
   return (
     <section
-      className={`site-shell ${styles.hero}`}
+      className={`site-shell ${styles.hero}${animated ? ` ${styles.animated}` : ''}`}
       aria-labelledby="invitation-title"
     >
       <div className={styles.intro}>
@@ -21,14 +27,13 @@ export function InvitationHero({ rsvpLink }: InvitationHeroProps) {
         <h1 className={styles.title} id="invitation-title">
           {firstName}{' '}
           <span>
-            <em>и</em> {secondName}
+            <em>и</em>
+            {` ${secondName}`}
           </span>
         </h1>
-        <p className={styles.lead}>{invitation.message}</p>
         <div className={styles.date}>
           <span className="eyebrow">Сватбена дата</span>
-          <p>{invitation.date ?? invitation.datePlaceholder}</p>
-          {!invitation.date && <p>{invitation.countdownPlaceholder}</p>}
+          <time dateTime={invitation.startsAt}>{invitation.date}</time>
         </div>
         {rsvpLink}
         {invitation.isSample && (
@@ -38,15 +43,34 @@ export function InvitationHero({ rsvpLink }: InvitationHeroProps) {
         )}
       </div>
 
-      <figure className={styles.portrait}>
-        <div className={styles.art} aria-hidden="true" />
-        <figcaption>
-          <span className="eyebrow" aria-hidden="true">
-            Фиг. 01
-          </span>
-          {invitation.artworkCaption}
-        </figcaption>
+      <figure
+        className={styles.dance}
+        aria-label={`Танцът на ${firstName} и ${secondName}`}
+      >
+        <div
+          className={styles.art}
+          data-couple-slot={animated ? 'hero' : undefined}
+          aria-hidden="true"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
+          <img src="/couple/dance.webp" alt="" fetchPriority="high" />
+        </div>
+        {animated && <figcaption data-couple-control />}
       </figure>
+      <div className={styles.letter}>
+        <div className={styles.message}>
+          <h2 data-couple-cue={animated ? 'invitation' : undefined}>
+            {message.title}
+          </h2>
+          {message.paragraphs.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          <p className={styles.signoff}>
+            <strong>{message.closing}</strong> ❤️
+          </p>
+        </div>
+        <WeddingCountdown />
+      </div>
     </section>
   );
 }

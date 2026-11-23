@@ -1,8 +1,18 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import Home from './page';
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () =>
+    Object.assign(new EventTarget(), { matches: true }),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 test('puts the invitation sections, navigation targets, and RSVP links together', () => {
   render(<Home />);
@@ -27,4 +37,54 @@ test('puts the invitation sections, navigation targets, and RSVP links together'
       .map((link) => link.getAttribute('href')),
   ).toEqual(['/rsvp', '/rsvp']);
   expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+});
+
+test('keeps the dance still and invitation when 3D is explicitly disabled', () => {
+  vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', '0');
+  render(<Home />);
+
+  const dance = screen.getByRole('figure', {
+    name: 'Танцът на Божидар и Сиси',
+  });
+  expect(dance.querySelector('img')?.getAttribute('src')).toBe(
+    '/couple/dance.webp',
+  );
+  expect(dance.querySelector('canvas, button')).toBeNull();
+  expect(
+    screen.getByRole('heading', { name: 'Нашата история продължава с вас…' }),
+  ).toBeDefined();
+});
+
+test('enables the dance story by default with a matching still at every stage', () => {
+  vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', undefined);
+  const { container } = render(<Home />);
+
+  const hero = container.querySelector('[data-couple-slot="hero"]')!;
+  const arrival = container.querySelector('[data-couple-slot="arrival"]')!;
+  const closing = container.querySelector('[data-couple-slot="closing"]')!;
+  const stage = container.querySelector('[data-couple-slot="wide"]')!;
+
+  for (const [element, still] of [
+    [hero, 'dance'],
+    [arrival, 'arrival'],
+    [closing, 'closing'],
+    [stage, 'dance'],
+  ] as const) {
+    expect(element.getAttribute('aria-hidden')).toBe('true');
+    const image = element.querySelector('img');
+    expect(image?.getAttribute('src')).toBe(`/couple/${still}.webp`);
+    expect(image?.getAttribute('alt')).toBe('');
+    expect(element.querySelector('a, button')).toBeNull();
+  }
+  expect(
+    container.querySelector('#schedule')!.compareDocumentPosition(arrival) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    arrival.compareDocumentPosition(container.querySelector('#venues')!) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(closing.closest('#contact')).not.toBeNull();
+  expect(closing.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+  expect(container.querySelectorAll('a[href="/rsvp"]')).toHaveLength(2);
 });

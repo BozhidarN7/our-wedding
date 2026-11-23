@@ -1,0 +1,248 @@
+.countdown {
+  inline-size: min(100%, 28rem);
+  margin-block-start: clamp(2.75rem, 6vw, 5rem);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid #d7b9ad;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.eyebrow,
+.unit {
+  font-size: 0.6875rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.countdown h3 {
+  margin-block-start: var(--space-2);
+  font-size: clamp(2.25rem, 1.55rem + 2.6vw, 3.5rem);
+  font-style: italic;
+}
+
+.score {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 400 / 220;
+  margin-block: var(--space-3) var(--space-2);
+  background: radial-gradient(
+    ellipse closest-side,
+    #fff9f0 5%,
+    #fae8dc77 66%,
+    transparent 100%
+  );
+  container-type: inline-size;
+}
+
+.tracks {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.outer,
+.inner,
+.guides {
+  stroke: #b68c71;
+  stroke-opacity: 0.58;
+  stroke-width: 0.75;
+}
+
+.inner {
+  stroke-dasharray: 0.8 4.2;
+  stroke-linecap: round;
+}
+
+.rose,
+.sage {
+  stroke-width: 1.05;
+  stroke-dasharray: 100;
+}
+
+.rose {
+  stroke: #b57b86;
+}
+
+.sage {
+  stroke: #829478;
+}
+
+.spark {
+  fill: #a4775e;
+}
+
+.roseSteps {
+  fill: #b57b86;
+}
+
+.sageSteps {
+  fill: #829478;
+}
+
+.readout {
+  inline-size: 61%;
+  color: var(--text-heading);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.days {
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+}
+
+.dayNumber {
+  font-family: var(--font-heading);
+  font-size: clamp(2.55rem, 15cqi, 4.25rem);
+  font-weight: var(--weight-semibold);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+
+.unit {
+  color: var(--text-secondary);
+  font-size: clamp(0.5625rem, 2.6cqi, 0.6875rem);
+  letter-spacing: 0.11em;
+}
+
+.beats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block-start: min(2.25cqi, 0.625rem);
+}
+
+.beat {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.beat + .beat::before {
+  position: absolute;
+  inset-block-start: 0.48em;
+  inset-inline-start: 0;
+  inline-size: 0.28rem;
+  block-size: 0.28rem;
+  transform: translateX(-50%) rotate(45deg);
+  background: #b68c71;
+  content: '';
+}
+
+.beatNumber {
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 7.5cqi, 2rem);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+
+.inscription {
+  color: var(--text-heading);
+  font-family: var(--font-heading);
+  font-size: clamp(1.65rem, 9cqi, 2.5rem);
+  font-style: italic;
+  line-height: 1;
+}
+
+.footer {
+  font-size: var(--type-small);
+}
+
+.footer time {
+  color: var(--text-heading);
+  font-weight: var(--weight-semibold);
+}
+
+.footer span {
+  white-space: nowrap;
+}
+
+.toggle {
+  min-block-size: var(--control-size);
+  padding-inline: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.toggle:hover {
+  color: var(--text-heading);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rose,
+  .sage {
+    animation: trace 2.4s cubic-bezier(0.35, 0, 0.3, 1) backwards;
+  }
+
+  .sage {
+    animation-delay: 0.3s;
+    animation-direction: reverse;
+    animation-fill-mode: both;
+    animation-name: countertrace;
+  }
+
+  .dayNumber,
+  .inscription {
+    animation: settle 0.7s ease-out both;
+  }
+
+  .roseSteps,
+  .sageSteps {
+    transition: opacity 650ms ease;
+  }
+
+  .tracks[data-beat='0'] .roseSteps,
+  .tracks[data-beat='1'] .sageSteps {
+    opacity: 0.5;
+  }
+
+  @supports (animation-timeline: view()) {
+    .rose,
+    .sage {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-delay: 0s;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes countertrace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.55;
+    transform: translateY(0.12em);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

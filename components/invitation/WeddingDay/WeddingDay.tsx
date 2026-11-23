@@ -1,5 +1,8 @@
 import styles from './WeddingDay.module.css';
-import { schedule, weddingEvents } from '@/components/invitation/wedding-content';
+import {
+  schedule,
+  weddingEvents,
+} from '@/components/invitation/wedding-content';
 
 export function WeddingDay() {
   return (
@@ -45,7 +48,9 @@ export function WeddingDay() {
         <div className={`site-shell ${styles.scheduleLayout}`}>
           <div>
             <p className="eyebrow">02 / Ред на събитията</p>
-            <h2 id="schedule-title">Програма</h2>
+            <h2 id="schedule-title" data-couple-cue="details">
+              Програма
+            </h2>
             <p className={styles.placeholder}>
               Примерна програма. Часовете още не са потвърдени.
             </p>

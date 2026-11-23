@@ -1,0 +1,28 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scene[data-frame='ready'] {
+  opacity: 1;
+}
+
+.control {
+  min-block-size: var(--control-size);
+  padding-inline: var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.control:hover {
+  background: var(--surface-accent);
+}
+
+.control:disabled {
+  visibility: hidden;
+}

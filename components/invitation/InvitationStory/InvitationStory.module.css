@@ -1,0 +1,124 @@
+.story {
+  --couple-bleed: calc((100% - 100cqi) / 2);
+  --couple-light: radial-gradient(
+    ellipse at 50% 45%,
+    #faf1e6 12%,
+    #ebd6ca 100%
+  );
+
+  container-type: inline-size;
+}
+
+.opening {
+  background: linear-gradient(165deg, #f8ece4, var(--surface-page) 84%);
+}
+
+.vignette {
+  position: relative;
+  overflow: hidden;
+  background: var(--couple-light);
+}
+
+.vignette > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.story .arrival {
+  inline-size: 100%;
+  padding-block-start: var(--space-5);
+}
+
+.vignette {
+  block-size: min(58vw, 19rem, 52svh);
+}
+
+.farewell {
+  grid-column: 1 / -1;
+  margin-inline: var(--couple-bleed);
+}
+
+.stage {
+  display: none;
+}
+
+.story [data-couple-slot]:has(> [data-frame='ready']) > img,
+.stage:has(> [data-frame='ready']) > .framing > img {
+  visibility: hidden;
+}
+
+/* Keep this profile in sync with wideStoryQuery. */
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .story {
+    --story-gutter: max(var(--page-gutter), (100% - var(--measure-page)) / 2);
+    --copy-width: min(calc(49% - var(--story-gutter)), 37rem);
+    --stage-inset: calc(
+      var(--story-gutter) + var(--copy-width) + clamp(1.25rem, 3vw, 3rem)
+    );
+
+    display: grid;
+    isolation: isolate;
+  }
+
+  .flow,
+  .stage {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  .flow :global(.site-shell) {
+    --invitation-section-columns: minmax(0, 1fr);
+
+    inline-size: var(--copy-width);
+    margin-inline: var(--story-gutter) auto;
+  }
+
+  .opening {
+    background:
+      linear-gradient(transparent 70%, var(--surface-page)),
+      radial-gradient(
+        ellipse at 76% 44%,
+        #eed7cf,
+        #f8ebe1 43%,
+        var(--surface-page) 82%
+      );
+  }
+
+  .stage {
+    position: sticky;
+    inset-block-start: 0;
+    display: block;
+    align-self: start;
+    block-size: 100svh;
+    pointer-events: none;
+    clip-path: inset(0 0 0 var(--stage-inset));
+  }
+
+  .framing {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--stage-inset) var(--page-gutter);
+    display: grid;
+    place-items: center;
+    background: radial-gradient(
+      ellipse at 50% 55%,
+      #e6bcb84d,
+      #eddbcd30 42%,
+      transparent 72%
+    );
+  }
+
+  .framing > img {
+    inline-size: 100%;
+    block-size: min(72%, 38rem);
+    object-fit: contain;
+  }
+
+  .story .arrival,
+  .farewell {
+    display: none;
+  }
+}

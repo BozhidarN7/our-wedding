@@ -14,11 +14,14 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "@ui-sdk/core": "^0.1.0-beta.13",
     "@ui-sdk/react": "^0.1.0-beta.13",
+    "gsap": "3.15.1",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
@@ -26,10 +29,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "gltf-validator": "2.0.0-dev.3.10",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "typescript": "^5",

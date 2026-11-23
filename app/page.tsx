@@ -1,9 +1,6 @@
 import Link from 'next/link';
-import { GuestInformation } from '@/components/invitation/GuestInformation';
-import { InvitationClosing } from '@/components/invitation/InvitationClosing';
 import { InvitationFrame } from '@/components/invitation/InvitationFrame';
-import { InvitationHero } from '@/components/invitation/InvitationHero';
-import { WeddingDay } from '@/components/invitation/WeddingDay';
+import { InvitationStory } from '@/components/invitation/InvitationStory';
 
 export default function Home() {
   const rsvpLink = (
@@ -15,10 +12,7 @@ export default function Home() {
   return (
     <InvitationFrame>
       <main>
-        <InvitationHero rsvpLink={rsvpLink} />
-        <WeddingDay />
-        <GuestInformation />
-        <InvitationClosing rsvpLink={rsvpLink} />
+        <InvitationStory rsvpLink={rsvpLink} />
       </main>
     </InvitationFrame>
   );

@@ -40,9 +40,19 @@
   font-size: 0.64em;
 }
 
-.lead {
-  max-inline-size: var(--measure-copy);
+.message {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 44ch;
   font-size: var(--type-lead);
+}
+
+.message h2 {
+  font-size: var(--type-heading);
+}
+
+.signoff {
+  color: var(--text-heading);
 }
 
 .date {
@@ -50,15 +60,11 @@
   border-inline-start: 1px solid var(--color-dusty-rose);
 }
 
-.date p {
+.date time {
+  display: block;
   color: var(--text-heading);
   font-size: var(--type-small);
   font-weight: var(--weight-semibold);
-}
-
-.date p + p {
-  color: var(--text-secondary);
-  font-weight: var(--weight-medium);
 }
 
 .demoNote {
@@ -67,35 +73,67 @@
   font-size: var(--type-small);
 }
 
-.portrait {
+.dance {
   inline-size: min(100%, 29rem);
   margin: 0;
 }
 
 .art {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 4 / 5;
-  border: 1px solid #decbbe;
-  background: #f3e7dc url('/invitation-portrait.svg') center / cover no-repeat;
+  background: var(
+    --couple-light,
+    radial-gradient(ellipse at 50% 45%, #faf1e6 12%, #ebd6ca 100%)
+  );
 }
 
-.portrait figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  padding-block-start: var(--space-2);
-  color: var(--text-secondary);
-  font-size: var(--type-small);
+.art > img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.dance figcaption {
+  min-block-size: var(--control-size);
+  margin-block-start: var(--space-3);
+}
+
+.animated {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.animated .art {
+  aspect-ratio: auto;
+  block-size: min(113vw, 65svh);
+  margin-inline: var(--couple-bleed);
+}
+
+.animated .dance {
+  inline-size: 100%;
 }
 
 @media (min-width: 48rem) {
-  .hero {
+  .hero:not(.animated) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
     gap: clamp(var(--space-6), 6vw, 6rem);
   }
 
-  .portrait {
+  .hero:not(.animated) .dance {
+    grid-area: 1 / 2 / span 2;
     justify-self: end;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 36rem) {
+  .animated .art {
+    display: none;
+  }
+
+  .animated .letter {
+    margin-block-start: clamp(var(--space-6), 18svh, 10rem);
   }
 }
