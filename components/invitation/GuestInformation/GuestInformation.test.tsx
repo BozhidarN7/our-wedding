@@ -42,8 +42,25 @@ test('explains the group RSVP preview in a native disclosure', () => {
   expect(question.tagName).toBe('SUMMARY');
   const disclosure = question.closest('details')!;
   expect(disclosure.open).toBe(false);
-  const answer = within(disclosure).getByText(/примерни данни за 1 до 10 гости/);
+  const answer = within(disclosure).getByText(
+    /примерни данни за 1 до 10 гости/,
+  );
   expect(answer.textContent).toContain('не се изпраща и не се запазва');
+});
+
+test('explains accommodation coverage and overnight stays at the venue', () => {
+  render(<GuestInformation />);
+
+  const faq = within(
+    screen.getByRole('region', { name: 'Често задавани въпроси' }),
+  );
+  const question = faq.getByText('Ще има ли настаняване за гостите?');
+  const answer = within(question.closest('details')!).getByText(
+    /ще поемем разходите за настаняването ви/,
+  );
+  expect(answer.textContent).toContain(
+    'Сватбеният дом „Водолей“ също разполага с места за нощувка.',
+  );
 });
 
 test('places the seating plan between guest notes and FAQ', () => {
