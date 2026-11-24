@@ -32,7 +32,7 @@ test('shows the optional dress code and parking without repeating venue directio
   ).toBeDefined();
 });
 
-test('presents answers as native disclosures', () => {
+test('explains the group RSVP preview in a native disclosure', () => {
   render(<GuestInformation />);
 
   const faq = within(
@@ -40,8 +40,10 @@ test('presents answers as native disclosures', () => {
   );
   const question = faq.getByText('Мога ли да потвърдя присъствие сега?');
   expect(question.tagName).toBe('SUMMARY');
-  expect(question.closest('details')?.open).toBe(false);
-  expect(faq.getByText(/не изпраща и не запазва отговори/i)).toBeDefined();
+  const disclosure = question.closest('details')!;
+  expect(disclosure.open).toBe(false);
+  const answer = within(disclosure).getByText(/примерни данни за 1 до 10 гости/);
+  expect(answer.textContent).toContain('не се изпраща и не се запазва');
 });
 
 test('places the seating plan between guest notes and FAQ', () => {

@@ -19,23 +19,25 @@ export function RsvpInvitation({ children }: RsvpInvitationProps) {
 
         <div className={styles.invitation}>
           <header className={styles.intro}>
-            <p className={`eyebrow ${styles.overline}`}>Демонстрация</p>
+            <p className={`eyebrow ${styles.overline}`}>
+              Предварителен преглед
+            </p>
             <h1>Ще празнувате ли с нас?</h1>
             <p className={styles.lead}>
-              Изпробвайте как се отговаря на сватбената покана с двама измислени
-              гости.
+              Изпробвайте как се отговаря на сватбената покана за себе си или за
+              група от до 10 гости.
             </p>
             <p className={styles.note}>
-              Това не е истински отговор на поканата. Нищо не се изпраща и не се
-              запазва.
+              Използвайте примерни имена и данни. Нищо не се изпраща и не се
+              запазва. Двойката няма да получи отговора ви.
             </p>
           </header>
 
           {children}
           <noscript>
             <p className={styles.fallback}>
-              За да изпробвате демонстрацията, включете JavaScript в браузъра
-              си.
+              За да попълните предварителния преглед, включете JavaScript в
+              браузъра си.
             </p>
           </noscript>
         </div>

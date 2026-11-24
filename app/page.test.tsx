@@ -31,11 +31,14 @@ test('puts the invitation sections, navigation targets, and RSVP links together'
     ).toBe(`#${main.getByRole('region', { name: section }).id}`);
   }
 
-  expect(
-    main
-      .getAllByRole('link', { name: 'Пробвайте демото за отговор' })
-      .map((link) => link.getAttribute('href')),
-  ).toEqual(['/rsvp', '/rsvp']);
+  const rsvpLabel = 'Отговорете на поканата';
+  expect(main.getAllByRole('link', { name: rsvpLabel })).toHaveLength(2);
+  for (const name of ['Божидар и Сиси', 'Контакт']) {
+    const section = within(main.getByRole('region', { name }));
+    expect(
+      section.getByRole('link', { name: rsvpLabel }).getAttribute('href'),
+    ).toBe('/rsvp');
+  }
   expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
 });
 

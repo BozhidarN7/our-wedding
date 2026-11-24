@@ -1,14 +1,10 @@
 import { within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import { RsvpInvitation } from '.';
+import RsvpPage from '@/app/rsvp/page';
 
-test('renders the demo shell and no-script fallback on the server', () => {
-  const html = renderToStaticMarkup(
-    <RsvpInvitation>
-      <h2>Демонстрация на отговор</h2>
-    </RsvpInvitation>,
-  );
+test('renders the preview shell and no-script fallback without an unhydrated form', () => {
+  const html = renderToStaticMarkup(<RsvpPage />);
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const main = within(document.adoptNode(parsed.body)).getByRole('main');
   const invitation = within(main);
@@ -20,7 +16,9 @@ test('renders the demo shell and no-script fallback on the server', () => {
     }),
   ).toBeDefined();
   expect(
-    invitation.getByText(/Това не е истински отговор на поканата/),
+    invitation.getByText(
+      /Използвайте примерни имена.*Нищо не се изпраща и не се запазва/,
+    ),
   ).toBeDefined();
   expect(
     invitation
@@ -28,12 +26,12 @@ test('renders the demo shell and no-script fallback on the server', () => {
       .getAttribute('href'),
   ).toBe('/');
   expect(
-    invitation.getByRole('heading', {
-      level: 2,
-      name: 'Демонстрация на отговор',
-    }),
+    invitation.getByText(
+      /Ако не се появи, проверете дали JavaScript е разрешен/,
+    ),
   ).toBeDefined();
   expect(main.querySelector('noscript > p')?.textContent).toBe(
-    'За да изпробвате демонстрацията, включете JavaScript в браузъра си.',
+    'За да попълните предварителния преглед, включете JavaScript в браузъра си.',
   );
+  expect(main.querySelector('form, input, textarea, button')).toBeNull();
 });

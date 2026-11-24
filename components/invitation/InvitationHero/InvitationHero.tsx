@@ -33,11 +33,9 @@ export function InvitationHero({
           <time dateTime={invitation.startsAt}>{invitation.date}</time>
         </div>
         {rsvpLink}
-        {invitation.isSample && (
-          <p className={styles.demoNote}>
-            Демо отговорите не се изпращат и не се запазват.
-          </p>
-        )}
+        <p className={styles.demoNote}>
+          Предварителен преглед: отговорите не се изпращат и не се запазват.
+        </p>
       </div>
 
       <figure

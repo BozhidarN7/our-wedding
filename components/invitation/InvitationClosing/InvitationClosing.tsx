@@ -26,7 +26,10 @@ export function InvitationClosing({
           <p>{contact.description}</p>
         </div>
         <div className={styles.action}>
-          <p>Любопитни сте как би изглеждал отговорът на поканата?</p>
+          <p>
+            Пробвайте да отговорите за един или повече гости (до 10). Няма да
+            получим отговора ви.
+          </p>
           {rsvpLink}
         </div>
         {artwork}

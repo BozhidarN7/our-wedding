@@ -1,18 +1,30 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { InvitationHero } from '.';
+
+vi.mock('@/components/invitation/wedding-content', async (importOriginal) => {
+  const content =
+    await importOriginal<
+      typeof import('@/components/invitation/wedding-content')
+    >();
+  return { ...content, invitation: { ...content.invitation, isSample: false } };
+});
 
 afterEach(cleanup);
 
-test('shows the couple, wedding date, invitation message, and supplied demo link', () => {
-  render(<InvitationHero rsvpLink={<a href="/rsvp">Демо</a>} />);
+test('shows the invitation and RSVP preview notice even for non-sample wedding content', () => {
+  render(
+    <InvitationHero rsvpLink={<a href="/rsvp">Отговорете на поканата</a>} />,
+  );
 
   expect(
     screen.getByRole('heading', { level: 1, name: 'Божидар и Сиси' }),
   ).toBeDefined();
   expect(screen.queryByText('Демонстрационна покана')).toBeNull();
   expect(
-    screen.getByText('Демо отговорите не се изпращат и не се запазват.'),
+    screen.getByText(
+      'Предварителен преглед: отговорите не се изпращат и не се запазват.',
+    ),
   ).toBeDefined();
   expect(screen.getByText('15.05.2027')).toBeDefined();
   expect(screen.getByRole('region', { name: 'До нашето „Да!“' })).toBeDefined();
@@ -38,7 +50,9 @@ test('shows the couple, wedding date, invitation message, and supplied demo link
   expect(signoff.parentElement?.textContent).toBe(
     'Нека отпразнуваме любовта заедно! ❤️',
   );
-  expect(screen.getByRole('link', { name: 'Демо' }).getAttribute('href')).toBe(
-    '/rsvp',
-  );
+  expect(
+    screen
+      .getByRole('link', { name: 'Отговорете на поканата' })
+      .getAttribute('href'),
+  ).toBe('/rsvp');
 });

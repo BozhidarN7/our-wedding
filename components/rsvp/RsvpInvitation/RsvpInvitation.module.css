@@ -29,6 +29,12 @@
   padding-block-start: var(--section-space);
 }
 
+@media (scripting: none) {
+  .invitation noscript {
+    display: contents;
+  }
+}
+
 .intro {
   display: grid;
   align-content: start;
