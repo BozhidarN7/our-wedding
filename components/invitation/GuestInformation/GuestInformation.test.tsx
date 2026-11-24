@@ -43,3 +43,13 @@ test('presents answers as native disclosures', () => {
   expect(question.closest('details')?.open).toBe(false);
   expect(faq.getByText(/не изпраща и не запазва отговори/i)).toBeDefined();
 });
+
+test('places the seating plan between guest notes and FAQ', () => {
+  render(<GuestInformation />);
+
+  const seating = screen.getByRole('region', { name: 'План на местата' });
+  expect(seating.previousElementSibling?.id).toBe('guest-information');
+  expect(seating.nextElementSibling).toBe(
+    screen.getByRole('region', { name: 'Често задавани въпроси' }),
+  );
+});

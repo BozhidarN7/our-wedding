@@ -1,0 +1,100 @@
+.section {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+  padding-block: var(--section-space);
+  border-block-start: var(--border-subtle);
+}
+
+.heading h2 {
+  margin-block-start: var(--space-2);
+  font-size: var(--type-heading);
+}
+
+.notice {
+  max-inline-size: var(--measure-copy);
+  margin-block-start: var(--space-3);
+  font-size: var(--type-lead);
+}
+
+.plan {
+  display: grid;
+  gap: var(--space-3);
+  max-inline-size: 28rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+.diagram {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  padding: var(--space-2);
+  border: var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: color-mix(
+    in srgb,
+    var(--color-classic-sage) 60%,
+    var(--surface-page)
+  );
+}
+
+.table,
+.chair,
+.teamTable {
+  stroke: var(--text-secondary);
+  stroke-width: 1.25;
+}
+
+.table {
+  fill: var(--color-light-rose);
+}
+
+.chair {
+  fill: var(--surface-page);
+}
+
+.teamTable {
+  fill: var(--color-light-sage);
+  stroke-dasharray: 3 3;
+}
+
+.number,
+.teamLabel {
+  fill: var(--text-heading);
+  font-weight: var(--weight-bold);
+}
+
+.number {
+  font-family: var(--font-heading);
+  font-size: 28px;
+}
+
+.teamLabel {
+  font-size: 16px;
+}
+
+@media (min-width: 48rem) {
+  .section {
+    grid-template-columns: var(
+      --invitation-section-columns,
+      minmax(0, 0.8fr) minmax(0, 1.2fr)
+    );
+    column-gap: clamp(var(--space-6), 6vw, 6rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .table,
+  .chair,
+  .teamTable {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .number,
+  .teamLabel {
+    fill: CanvasText;
+  }
+}

@@ -1,4 +1,5 @@
 import styles from './GuestInformation.module.css';
+import { SeatingPlan } from '@/components/invitation/SeatingPlan';
 import { guestNotes, questions } from '@/components/invitation/wedding-content';
 
 export function GuestInformation() {
@@ -38,6 +39,8 @@ export function GuestInformation() {
         </div>
       </section>
 
+      <SeatingPlan />
+
       <section
         className={`site-shell ${styles.faq}`}
         id="faq"
@@ -45,7 +48,7 @@ export function GuestInformation() {
         tabIndex={-1}
       >
         <div>
-          <p className="eyebrow">04 / Добре е да знаете</p>
+          <p className="eyebrow">05 / Добре е да знаете</p>
           <h2 id="faq-title">Често задавани въпроси</h2>
         </div>
         <div className={styles.disclosures}>
