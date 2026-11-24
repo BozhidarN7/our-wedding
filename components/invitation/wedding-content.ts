@@ -1,9 +1,9 @@
 type WeddingEvent = {
-  id: 'ceremony' | 'reception';
+  id: 'church-ceremony' | 'ceremony';
   title: string;
   description: string;
   time: string;
-  place: string;
+  place: { name: string; address: string; mapUrl: string };
 };
 
 export const invitation = {
@@ -23,55 +23,67 @@ export const invitation = {
   timeZone: 'Europe/Sofia',
 } as const;
 
+const churchVenue = {
+  name: 'Храм „Свето Възнесение Господне“',
+  address: 'ул. „Славянска“ 14, Пловдив',
+  mapUrl: 'https://maps.app.goo.gl/6VDKr4M1Vgnqja6Q8',
+};
+
+const weddingVenue = {
+  name: 'Сватбен дом "Водолей"',
+  address: 'бул. „Асеновградско шосе“, разклон за Крумово',
+  mapUrl: 'https://maps.app.goo.gl/w2WZzU9d7jQYWzz1A',
+};
+
 export const weddingEvents: WeddingEvent[] = [
+  {
+    id: 'church-ceremony',
+    title: 'Църковен брак',
+    description: 'Нашето венчание.',
+    time: '15:00',
+    place: churchVenue,
+  },
   {
     id: 'ceremony',
     title: 'Церемония',
     description: 'Моментът, в който ще си кажем „да“.',
-    time: 'Предстои да бъде обявен',
-    place: 'Предстои да бъде обявено',
-  },
-  {
-    id: 'reception',
-    title: 'Празненство',
-    description: 'Вечеря, наздравици и танци с любимите ни хора.',
-    time: 'Предстои да бъде обявен',
-    place: 'Предстои да бъде обявено',
+    time: '17:00',
+    place: weddingVenue,
   },
 ];
 
-export const schedule: ReadonlyArray<{ title: string; description: string }> = [
-  { title: 'Посрещане на гостите', description: 'Време за първите прегръдки.' },
-  { title: 'Сватбена церемония', description: 'Нашето „да“.' },
-  { title: 'Вечеря и танци', description: 'Празнуваме заедно.' },
+export const schedule: ReadonlyArray<{ time: string; title: string }> = [
+  { time: '15:00', title: 'Венчавка' },
+  { time: '16:00', title: 'Welcome drink' },
+  { time: '17:00', title: 'Граждански брак' },
+  { time: '17:30', title: 'Снимки с булката и младоженеца' },
+  { time: '18:30', title: 'Вечеря и танци' },
 ];
 
 export const guestNotes = [
   {
-    id: 'venues',
-    title: 'Места и упътвания',
-    description:
-      'Местата за церемонията и празненството още не са потвърдени. Адреси и упътвания ще бъдат добавени тук.',
-  },
-  {
     id: 'dress-code',
     title: 'Дрескод',
-    description:
-      'Насоки за облеклото ще добавим, когато уточним подробностите.',
+    paragraphs: [
+      'Няма задължителен дрескод. Изберете облекло в цвят, в който се чувствате красиви.',
+      'Ако искате да сте в тон със сватбената ни палитра, можете да изберете един от тези два цвята:',
+    ],
   },
   {
     id: 'parking',
     title: 'Паркиране',
-    description:
-      'Информация за паркирането ще има след потвърждение на местата.',
+    paragraphs: [
+      'Църквата няма собствен паркинг. Можете да паркирате само на свободни места по околните улици.',
+      `За гражданската церемония има обособен паркинг на място в ${weddingVenue.name}.`,
+    ],
   },
 ] as const;
 
 export const questions: ReadonlyArray<{ question: string; answer: string }> = [
   {
-    question: 'Кога ще бъдат обявени часовете?',
+    question: 'В колко часа започват церемониите?',
     answer:
-      'Ще добавим часовете за церемонията и празненството, след като бъдат потвърдени. Засега програмата е само примерна.',
+      'Часовете за двете церемонии са посочени в раздел „Сватбеният ден“.',
   },
   {
     question: 'Мога ли да потвърдя присъствие сега?',
@@ -81,7 +93,7 @@ export const questions: ReadonlyArray<{ question: string; answer: string }> = [
   {
     question: 'Къде ще намеря адресите?',
     answer:
-      'Адресите и упътванията ще се появят в раздел „Места и упътвания“, когато местата бъдат потвърдени.',
+      'В раздел „Сватбеният ден“ ще намерите адрес и връзка към картата за всяко място.',
   },
 ];
 

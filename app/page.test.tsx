@@ -23,7 +23,7 @@ test('puts the invitation sections, navigation targets, and RSVP links together'
   );
   for (const [link, section] of [
     ['Програма', 'Програма'],
-    ['Места', 'Места и упътвания'],
+    ['За гостите', 'За гостите'],
     ['Въпроси', 'Често задавани въпроси'],
   ]) {
     expect(
@@ -81,8 +81,9 @@ test('enables the dance story by default with a matching still at every stage', 
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   expect(
-    arrival.compareDocumentPosition(container.querySelector('#venues')!) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
+    arrival.compareDocumentPosition(
+      container.querySelector('#guest-information')!,
+    ) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   expect(closing.closest('#contact')).not.toBeNull();
   expect(closing.querySelector('img')?.getAttribute('loading')).toBe('lazy');

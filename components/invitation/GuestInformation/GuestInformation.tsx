@@ -4,22 +4,39 @@ import { guestNotes, questions } from '@/components/invitation/wedding-content';
 export function GuestInformation() {
   return (
     <>
-      <div className={`site-shell ${styles.guide}`}>
-        <p className="eyebrow">03 / За гостите</p>
+      <section
+        className={`site-shell ${styles.guide}`}
+        id="guest-information"
+        aria-labelledby="guest-information-title"
+        tabIndex={-1}
+      >
+        <p className="eyebrow" id="guest-information-title">
+          <span aria-hidden="true">03 / </span>За гостите
+        </p>
         <div className={styles.guideGrid}>
-          {guestNotes.map(({ id, title, description }) => (
-            <section
-              key={id}
-              id={id}
-              aria-labelledby={`${id}-title`}
-              tabIndex={id === 'venues' ? -1 : undefined}
-            >
+          {guestNotes.map(({ id, title, paragraphs }) => (
+            <section key={id} id={id} aria-labelledby={`${id}-title`}>
               <h2 id={`${id}-title`}>{title}</h2>
-              <p>{description}</p>
+              {paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              {id === 'dress-code' && (
+                <svg
+                  aria-label="Сватбени цветове: пепел от рози и салвиево зелено"
+                  className={styles.palette}
+                  role="img"
+                  viewBox="0 0 92 40"
+                  width="92"
+                  height="40"
+                >
+                  <circle className={styles.dustyRose} cx="20" cy="20" r="20" />
+                  <circle className={styles.sage} cx="72" cy="20" r="20" />
+                </svg>
+              )}
             </section>
           ))}
         </div>
-      </div>
+      </section>
 
       <section
         className={`site-shell ${styles.faq}`}

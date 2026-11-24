@@ -6,7 +6,7 @@ import { invitation } from '@/components/invitation/wedding-content';
 
 const navigation = [
   { href: '#schedule', label: 'Програма' },
-  { href: '#venues', label: 'Места' },
+  { href: '#guest-information', label: 'За гостите' },
   { href: '#faq', label: 'Въпроси' },
 ];
 

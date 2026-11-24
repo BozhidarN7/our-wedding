@@ -4,16 +4,36 @@ import { GuestInformation } from '.';
 
 afterEach(cleanup);
 
-test('labels unconfirmed guest information and presents answers as native disclosures', () => {
+test('shows the optional dress code and parking without repeating venue directions', () => {
   render(<GuestInformation />);
 
-  const venues = within(
-    screen.getByRole('region', { name: 'Места и упътвания' }),
-  );
-  expect(venues.getByText(/още не са потвърдени/i)).toBeDefined();
-  expect(venues.queryByRole('link')).toBeNull();
-  expect(screen.getByRole('region', { name: 'Дрескод' })).toBeDefined();
-  expect(screen.getByRole('region', { name: 'Паркиране' })).toBeDefined();
+  expect(
+    screen.queryByRole('region', { name: 'Места и упътвания' }),
+  ).toBeNull();
+
+  const dressCode = within(screen.getByRole('region', { name: 'Дрескод' }));
+  expect(dressCode.getByText(/няма задължителен дрескод/i)).toBeDefined();
+  expect(
+    dressCode.getByText(/в цвят, в който се чувствате красиви/i),
+  ).toBeDefined();
+  expect(
+    dressCode.getByRole('img', {
+      name: /пепел от рози и салвиево зелено/i,
+    }),
+  ).toBeDefined();
+
+  const parking = within(screen.getByRole('region', { name: 'Паркиране' }));
+  expect(parking.getByText(/църквата няма собствен паркинг/i)).toBeDefined();
+  expect(
+    parking.getByText(/само на свободни места по околните улици/i),
+  ).toBeDefined();
+  expect(
+    parking.getByText(/за гражданската церемония има обособен паркинг/i),
+  ).toBeDefined();
+});
+
+test('presents answers as native disclosures', () => {
+  render(<GuestInformation />);
 
   const faq = within(
     screen.getByRole('region', { name: 'Често задавани въпроси' }),
