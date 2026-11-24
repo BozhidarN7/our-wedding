@@ -24,7 +24,6 @@ const CoupleScene = dynamic(
   { ssr: false },
 );
 
-const preferenceKey = 'wedding-couple-motion';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 const firstFrameBudget = 8000;
 
@@ -70,19 +69,6 @@ function canShowMotion() {
     !window.matchMedia(reducedMotionQuery).matches &&
     !getConnection()?.saveData
   );
-}
-
-function readPausePreference() {
-  try {
-    return window.localStorage.getItem(preferenceKey) === 'off';
-  } catch {
-    return false;
-  }
-}
-
-function subscribeToPreference(onChange: () => void) {
-  window.addEventListener('storage', onChange);
-  return () => window.removeEventListener('storage', onChange);
 }
 
 class SceneBoundary extends Component<
@@ -152,21 +138,14 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
     canShowMotion,
     () => false,
   );
-  const storedPause = useSyncExternalStore(
-    subscribeToPreference,
-    readPausePreference,
-    () => false,
-  );
   const wide = useSyncExternalStore(subscribeToLayout, isWide, () => false);
-  const [localPause, setLocalPause] = useState<boolean>();
   const [failed, setFailed] = useState(false);
   const [target, setTarget] = useState<MotionTarget | null>(null);
   const [story, setStory] = useState<HTMLDivElement | null>(null);
   const asset = useRef<SceneAsset | null>(null);
   const entrance = useRef(0);
   const handleFailure = useCallback(() => setFailed(true), []);
-  const paused = localPause ?? storedPause;
-  const eligible = allowed && !paused && !failed;
+  const eligible = allowed && !failed;
 
   useEffect(
     () => () => {
@@ -182,18 +161,21 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
     let current: MotionTarget | null = null;
     const slots = [...story.querySelectorAll<HTMLElement>('[data-couple-slot]')]
       .filter((element) => (element.dataset.coupleSlot === 'wide') === wide)
-      .map((element) => ({
-        slot: {
-          slot: element.dataset.coupleSlot as SlotName,
-          element,
-          scope: story,
-        },
-        image: element.querySelector('img'),
-        decoding: false,
-        ready: false,
-        near: false,
-        visible: 0,
-      }));
+      .map((element) => {
+        const image = element.querySelector('img');
+        return {
+          slot: {
+            slot: element.dataset.coupleSlot as SlotName,
+            element,
+            scope: story,
+          },
+          image,
+          decoding: false,
+          ready: !image,
+          near: false,
+          visible: 0,
+        };
+      });
 
     function select() {
       if (cancelled) return;
@@ -246,16 +228,6 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
     };
   }, [eligible, story, wide]);
 
-  function toggleMotion() {
-    setLocalPause(!paused);
-    try {
-      window.localStorage.setItem(preferenceKey, paused ? 'on' : 'off');
-    } catch {
-      // The current page still honors the choice when storage is unavailable.
-    }
-  }
-
-  const control = story?.querySelector('[data-couple-control]');
   return (
     <div className={className} ref={setStory}>
       {children}
@@ -268,18 +240,6 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
           onFailure={handleFailure}
         />
       )}
-      {control &&
-        createPortal(
-          <button
-            className={styles.control}
-            type="button"
-            onClick={toggleMotion}
-            disabled={!allowed || failed}
-          >
-            {paused ? 'Включи анимацията' : 'Спри анимацията'}
-          </button>,
-          control,
-        )}
     </div>
   );
 }

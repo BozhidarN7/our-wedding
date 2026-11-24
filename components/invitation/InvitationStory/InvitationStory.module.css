@@ -45,8 +45,7 @@
   display: none;
 }
 
-.story [data-couple-slot]:has(> [data-frame='ready']) > img,
-.stage:has(> [data-frame='ready']) > .framing > img {
+.vignette:has(> [data-frame='ready']) > img {
   visibility: hidden;
 }
 
@@ -101,20 +100,12 @@
     position: absolute;
     inset-block: 0;
     inset-inline: var(--stage-inset) var(--page-gutter);
-    display: grid;
-    place-items: center;
     background: radial-gradient(
       ellipse at 50% 55%,
       #e6bcb84d,
       #eddbcd30 42%,
       transparent 72%
     );
-  }
-
-  .framing > img {
-    inline-size: 100%;
-    block-size: min(72%, 38rem);
-    object-fit: contain;
   }
 
   .story .arrival,

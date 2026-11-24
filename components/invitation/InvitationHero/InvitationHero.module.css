@@ -14,19 +14,6 @@
   gap: clamp(var(--space-4), 2.5vw, var(--space-5));
 }
 
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.kicker::before {
-  inline-size: 1.25rem;
-  flex: none;
-  border-block-start: 1px solid var(--color-rose-brown);
-  content: '';
-}
-
 .title {
   font-size: var(--type-display);
   letter-spacing: -0.045em;
@@ -99,11 +86,6 @@
   object-fit: contain;
 }
 
-.dance figcaption {
-  min-block-size: var(--control-size);
-  margin-block-start: var(--space-3);
-}
-
 .animated {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
@@ -131,11 +113,14 @@
   }
 }
 
-@media (min-width: 64rem) and (min-height: 36rem) {
-  .animated .art {
+@media (min-width: 64rem) and (min-height: 36rem),
+  (prefers-reduced-motion: reduce) {
+  .animated .dance {
     display: none;
   }
+}
 
+@media (min-width: 64rem) and (min-height: 36rem) {
   .animated .letter {
     margin-block-start: clamp(var(--space-6), 18svh, 10rem);
   }

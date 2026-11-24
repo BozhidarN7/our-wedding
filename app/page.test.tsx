@@ -55,7 +55,7 @@ test('keeps the dance still and invitation when 3D is explicitly disabled', () =
   ).toBeDefined();
 });
 
-test('enables the dance story by default with a matching still at every stage', () => {
+test('enables the dance story without a hero poster or toggle', () => {
   vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', undefined);
   const { container } = render(<Home />);
 
@@ -64,17 +64,19 @@ test('enables the dance story by default with a matching still at every stage', 
   const closing = container.querySelector('[data-couple-slot="closing"]')!;
   const stage = container.querySelector('[data-couple-slot="wide"]')!;
 
+  expect(hero.closest('figure')!.querySelector('img, button')).toBeNull();
+  expect(stage.querySelector('img, button')).toBeNull();
+  for (const element of [hero, arrival, closing, stage]) {
+    expect(element.getAttribute('aria-hidden')).toBe('true');
+    expect(element.querySelector('a, button')).toBeNull();
+  }
   for (const [element, still] of [
-    [hero, 'dance'],
     [arrival, 'arrival'],
     [closing, 'closing'],
-    [stage, 'dance'],
   ] as const) {
-    expect(element.getAttribute('aria-hidden')).toBe('true');
     const image = element.querySelector('img');
     expect(image?.getAttribute('src')).toBe(`/couple/${still}.webp`);
     expect(image?.getAttribute('alt')).toBe('');
-    expect(element.querySelector('a, button')).toBeNull();
   }
   expect(
     container.querySelector('#schedule')!.compareDocumentPosition(arrival) &

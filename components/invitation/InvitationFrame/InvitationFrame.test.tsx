@@ -27,10 +27,7 @@ test('frames the supplied content with invitation branding and section navigatio
     within(banner).getByRole('navigation', { name: 'Раздели на поканата' }),
   ).toBeDefined();
   expect(screen.getByRole('main').textContent).toBe('Съдържание');
-  expect(within(footer).getByText('Божидар и Сиси')).toBeDefined();
-  expect(
-    within(footer).getByText('Демонстрация с примерно съдържание'),
-  ).toBeDefined();
+  expect(footer.textContent).toBe('Божидар и Сиси');
 });
 
 test('uses glass only when the invitation is scrolled', () => {

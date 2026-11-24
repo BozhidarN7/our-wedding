@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { CoupleMotion } from './CoupleMotion';
 
@@ -35,11 +29,6 @@ vi.mock('next/dynamic', () => ({
 const motion = Object.assign(new EventTarget(), { matches: false });
 const layout = Object.assign(new EventTarget(), { matches: false });
 const connection = Object.assign(new EventTarget(), { saveData: false });
-const preferenceKey = 'wedding-couple-motion';
-const storageDescriptor = Object.getOwnPropertyDescriptor(
-  window,
-  'localStorage',
-);
 let proximity: IntersectionObserverCallback;
 let visibility: IntersectionObserverCallback;
 const decoders = new Map<string, () => void>();
@@ -69,14 +58,6 @@ beforeEach(() => {
     configurable: true,
     value: connection,
   });
-  const storage = new Map<string, string>();
-  Object.defineProperty(window, 'localStorage', {
-    configurable: true,
-    value: {
-      getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
-    },
-  });
   Object.defineProperty(HTMLImageElement.prototype, 'decode', {
     configurable: true,
     value(this: HTMLImageElement) {
@@ -95,9 +76,6 @@ afterEach(() => {
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'connection');
   Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
-  if (storageDescriptor)
-    Object.defineProperty(window, 'localStorage', storageDescriptor);
-  else Reflect.deleteProperty(window, 'localStorage');
   motion.matches = false;
   layout.matches = false;
   connection.saveData = false;
@@ -109,16 +87,17 @@ function renderPreview() {
     <CoupleMotion>
       {['hero', 'arrival', 'closing', 'wide'].map((slot) => (
         <div key={slot} data-couple-slot={slot}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- match the decorative hero still */}
-          <img src="/couple/dance.webp" alt="" />
+          {(slot === 'arrival' || slot === 'closing') && (
+            // eslint-disable-next-line @next/next/no-img-element -- match the decorative story stills
+            <img src={`/couple/${slot}.webp`} alt="" />
+          )}
         </div>
       ))}
-      <span data-couple-control />
     </CoupleMotion>,
   );
 }
 
-function decode(slot = 'hero') {
+function decode(slot: string) {
   decoders.get(slot)?.();
 }
 
@@ -145,65 +124,57 @@ function setNear(near: boolean, slot = 'hero') {
   intersect(proximity, Number(near), slot);
 }
 
-test('waits for the poster and proximity, and shows only a completed scene', async () => {
+test('waits for the poster when present and shows only a completed scene', async () => {
   const { container } = renderPreview();
-  setNear(true);
+  setNear(true, 'arrival');
   expect(scene).not.toHaveBeenCalled();
-  await act(async () => decode());
+  await act(async () => decode('arrival'));
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
-  const still = container.querySelector('[data-couple-slot="hero"] img');
-  expect(still?.getAttribute('src')).toBe('/couple/dance.webp');
+  const still = container.querySelector('[data-couple-slot="arrival"] img');
+  expect(still?.getAttribute('src')).toBe('/couple/arrival.webp');
 
   act(() => scene.mock.lastCall?.[0].onFrame());
   expect(container.querySelector('[data-frame="ready"] canvas')).not.toBeNull();
   expect(still?.isConnected).toBe(true);
 
-  setNear(false);
+  setNear(false, 'arrival');
   expect(container.querySelector('canvas')).toBeNull();
-  setNear(true);
+  setNear(true, 'arrival');
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
 });
 
-test('honors stored pause, manual pause, and mid-visit reduced motion', async () => {
-  window.localStorage.setItem(preferenceKey, 'off');
+test('starts the hero despite an old pause preference and honors reduced motion', () => {
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => (key === 'wedding-couple-motion' ? 'off' : null),
+  });
   const { container } = renderPreview();
   expect(scene).not.toHaveBeenCalled();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Включи анимацията' }));
   setNear(true);
-  await act(async () => decode());
-  expect(container.querySelector('canvas')).not.toBeNull();
-  expect(window.localStorage.getItem(preferenceKey)).toBe('on');
-  fireEvent.click(screen.getByRole('button', { name: 'Спри анимацията' }));
-  expect(container.querySelector('canvas')).toBeNull();
-  expect(window.localStorage.getItem(preferenceKey)).toBe('off');
-  fireEvent.click(screen.getByRole('button', { name: 'Включи анимацията' }));
-  setNear(true);
-  await act(async () => decode());
+  expect(
+    container.querySelector('[data-couple-slot="hero"] canvas'),
+  ).not.toBeNull();
 
   act(() => {
     motion.matches = true;
     motion.dispatchEvent(new Event('change'));
   });
   expect(container.querySelector('canvas')).toBeNull();
-  expect(window.localStorage.getItem(preferenceKey)).toBe('on');
 });
 
-test('does not attempt the scene while Save-Data is enabled', async () => {
+test('does not attempt the scene while Save-Data is enabled', () => {
   connection.saveData = true;
   renderPreview();
   expect(scene).not.toHaveBeenCalled();
-  expect(window.localStorage.getItem(preferenceKey)).toBeNull();
 });
 
-test('stops in a hidden tab and waits for a new frame on return', async () => {
+test('stops in a hidden tab and waits for a new frame on return', () => {
   const { container } = renderPreview();
   setNear(true);
-  await act(async () => decode());
   const firstScene = scene.mock.lastCall?.[0];
   expect(firstScene?.entrance.current).toBe(0);
   act(() => {
@@ -220,7 +191,6 @@ test('stops in a hidden tab and waits for a new frame on return', async () => {
   hidden.mockReturnValue(false);
   act(() => document.dispatchEvent(new Event('visibilitychange')));
   setNear(true);
-  await act(async () => decode());
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
@@ -228,12 +198,11 @@ test('stops in a hidden tab and waits for a new frame on return', async () => {
 });
 
 test.each(['asset failure', 'timeout'])(
-  'keeps the poster for the visit after %s',
-  async (failure) => {
+  'removes the hero scene after %s without showing a poster',
+  (failure) => {
     vi.useFakeTimers();
     const { container } = renderPreview();
     setNear(true);
-    await act(async () => decode());
     const callbacks = scene.mock.lastCall?.[0];
     expect(callbacks).toBeDefined();
 
@@ -244,9 +213,7 @@ test.each(['asset failure', 'timeout'])(
     act(() => callbacks?.onFrame());
     expect(scene).toHaveBeenCalledTimes(1);
     expect(container.querySelector('canvas')).toBeNull();
-    expect(
-      container.querySelector('[data-couple-slot="hero"] img'),
-    ).not.toBeNull();
+    expect(container.querySelector('[data-couple-slot="hero"] img')).toBeNull();
   },
 );
 
@@ -255,7 +222,7 @@ test('hands the only canvas from hero to arrival to closing and switches profile
   for (const slot of ['hero', 'arrival', 'closing']) {
     setNear(true, slot);
     intersect(visibility, 0.75, slot);
-    await act(async () => decode(slot));
+    if (slot !== 'hero') await act(async () => decode(slot));
     expect(container.querySelectorAll('canvas')).toHaveLength(1);
     expect(scene.mock.lastCall?.[0].slot).toBe(slot);
     intersect(visibility, 0, slot);
@@ -267,7 +234,6 @@ test('hands the only canvas from hero to arrival to closing and switches profile
     layout.dispatchEvent(new Event('change'));
   });
   setNear(true, 'wide');
-  await act(async () => decode('wide'));
   expect(container.querySelectorAll('canvas')).toHaveLength(1);
   expect(scene.mock.lastCall?.[0].slot).toBe('wide');
 });

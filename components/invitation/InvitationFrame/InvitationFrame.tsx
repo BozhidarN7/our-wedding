@@ -54,10 +54,7 @@ export function InvitationFrame({ children }: InvitationFrameProps) {
       </header>
       <div className={styles.content}>{children}</div>
       <footer className={`site-shell ${styles.footer}`}>
-        <span>
-          {firstName} и {secondName}
-        </span>
-        <p>Демонстрация с примерно съдържание</p>
+        {firstName} и {secondName}
       </footer>
     </div>
   );

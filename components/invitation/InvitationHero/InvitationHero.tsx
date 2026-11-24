@@ -21,9 +21,6 @@ export function InvitationHero({
       aria-labelledby="invitation-title"
     >
       <div className={styles.intro}>
-        {invitation.isSample && (
-          <p className={`eyebrow ${styles.kicker}`}>Демонстрационна покана</p>
-        )}
         <h1 className={styles.title} id="invitation-title">
           {firstName}{' '}
           <span>
@@ -52,10 +49,11 @@ export function InvitationHero({
           data-couple-slot={animated ? 'hero' : undefined}
           aria-hidden="true"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
-          <img src="/couple/dance.webp" alt="" fetchPriority="high" />
+          {!animated && (
+            // eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP
+            <img src="/couple/dance.webp" alt="" fetchPriority="high" />
+          )}
         </div>
-        {animated && <figcaption data-couple-control />}
       </figure>
       <div className={styles.letter}>
         <div className={styles.message}>

@@ -84,17 +84,7 @@
 
 .footer {
   grid-area: 2 / 1;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-5);
   padding-block: var(--space-5);
-  color: var(--text-secondary);
-  font-size: var(--type-small);
-}
-
-.footer span {
   color: var(--text-heading);
   font: var(--weight-semibold) var(--type-brand)/1 var(--font-heading);
 }

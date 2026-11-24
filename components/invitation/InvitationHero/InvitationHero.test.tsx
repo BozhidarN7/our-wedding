@@ -10,7 +10,7 @@ test('shows the couple, wedding date, invitation message, and supplied demo link
   expect(
     screen.getByRole('heading', { level: 1, name: 'Божидар и Сиси' }),
   ).toBeDefined();
-  expect(screen.getByText('Демонстрационна покана')).toBeDefined();
+  expect(screen.queryByText('Демонстрационна покана')).toBeNull();
   expect(
     screen.getByText('Демо отговорите не се изпращат и не се запазват.'),
   ).toBeDefined();

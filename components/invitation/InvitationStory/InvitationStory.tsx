@@ -52,10 +52,7 @@ export function InvitationStory({ rsvpLink }: InvitationStoryProps) {
     <CoupleMotion className={styles.story}>
       <div className={styles.flow}>{flow}</div>
       <div className={styles.stage} data-couple-slot="wide" aria-hidden="true">
-        <div className={styles.framing} data-couple-framing>
-          {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
-          <img src="/couple/dance.webp" alt="" fetchPriority="high" />
-        </div>
+        <div className={styles.framing} data-couple-framing />
       </div>
     </CoupleMotion>
   );
