@@ -228,10 +228,13 @@ export function CoupleScene({
               );
             lastEntranceFrame = now;
           }
-          const seek = opening ? entrance.current / entranceDuration : pose.seek;
+          const seek = opening
+            ? entrance.current / entranceDuration
+            : pose.seek;
           for (const [name, action] of actions) {
             action.setEffectiveWeight(name === pose.clip ? pose.weight : 0);
-            if (name === pose.clip) action.time = seek * action.getClip().duration;
+            if (name === pose.clip)
+              action.time = seek * action.getClip().duration;
           }
           mixer?.update(0);
           stage.position.x = pose.stageX;
@@ -259,7 +262,11 @@ export function CoupleScene({
             );
             center = start * (1 - MathUtils.smoothstep(seek, 0, 0.62));
           }
-          camera.position.set(center, pose.camera.y + (vignette ? 0.12 : 0.48), 4);
+          camera.position.set(
+            center,
+            pose.camera.y + (vignette ? 0.12 : 0.48),
+            4,
+          );
           camera.lookAt(center, pose.camera.y, 0);
           camera.updateProjectionMatrix();
           gl.render(scene, camera);

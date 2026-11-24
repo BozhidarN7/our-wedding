@@ -4,7 +4,13 @@ export type StoryLayout = 'wide' | 'compact';
 export type SlotName = 'wide' | 'hero' | 'arrival' | 'closing';
 export type Beat =
   'welcome' | 'dance' | 'travel' | 'return' | 'arrival' | 'closing';
-export const clips = ['entrance', 'turn', 'dance', 'walk', 'celebrate'] as const;
+export const clips = [
+  'entrance',
+  'turn',
+  'dance',
+  'walk',
+  'celebrate',
+] as const;
 type Clip = (typeof clips)[number];
 export type StoryRange = { beat: Beat; start: number; end: number };
 

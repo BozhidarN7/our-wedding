@@ -254,11 +254,14 @@ function facing(root, index) {
     .clone()
     .applyQuaternion(actors[index].rig.quaternion)
     .applyQuaternion(
-      root.rotation.clone().multiply(neutral[index].root.rotation.clone().invert()),
+      root.rotation
+        .clone()
+        .multiply(neutral[index].root.rotation.clone().invert()),
     );
 }
 
-const entranceAt = (seconds) => sample('entrance', seconds / durations.entrance);
+const entranceAt = (seconds) =>
+  sample('entrance', seconds / durations.entrance);
 const opening = entranceAt(0);
 const startBounds = actors.map(({ mesh }, index) => {
   const { min, max } = new Box3().setFromObject(mesh, true);
@@ -297,9 +300,12 @@ for (const [index, { name }] of actors.entries()) {
   );
 }
 assert.ok(
-  entranceAt(0.333)[0].root.position.distanceTo(opening[0].root.position) < 0.001 &&
-    entranceAt(0.45)[0].root.position.distanceTo(opening[0].root.position) > 0.005 &&
-    entranceAt(0.333)[1].root.position.distanceTo(opening[1].root.position) > 0.03,
+  entranceAt(0.333)[0].root.position.distanceTo(opening[0].root.position) <
+    0.001 &&
+    entranceAt(0.45)[0].root.position.distanceTo(opening[0].root.position) >
+      0.005 &&
+    entranceAt(0.333)[1].root.position.distanceTo(opening[1].root.position) >
+      0.03,
   'Entrance must stagger the approaches: groom first, bride around 0.35s',
 );
 
@@ -510,8 +516,9 @@ for (const [index, { framePalm }] of actors.entries()) {
 }
 
 for (const clip of Object.keys(durations)) {
-  const footAnchors =
-    ['entrance', 'turn', 'dance'].includes(clip) ? buildFootAnchors(clip) : undefined;
+  const footAnchors = ['entrance', 'turn', 'dance'].includes(clip)
+    ? buildFootAnchors(clip)
+    : undefined;
   const poses = [];
   for (let i = 0; i <= count; i += 1) {
     const p = i / count;
@@ -605,7 +612,10 @@ for (const clip of Object.keys(durations)) {
         `${at}: clasp is separated or crossed (${gap} m nearest vertices, ${overlap} m vertical overlap)`,
       );
     }
-    if ((clip === 'dance' && p <= claspEnd) || (clip === 'turn' && i === count)) {
+    if (
+      (clip === 'dance' && p <= claspEnd) ||
+      (clip === 'turn' && i === count)
+    ) {
       for (const [index, { framePalm }] of actors.entries()) {
         const frameGap = closestDistance(
           framePalm(),

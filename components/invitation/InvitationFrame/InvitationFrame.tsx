@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { type ReactNode, useSyncExternalStore } from 'react';
 import styles from './InvitationFrame.module.css';
 import { invitation } from '@/components/invitation/wedding-content';
 
@@ -12,13 +14,27 @@ type InvitationFrameProps = {
   children: ReactNode;
 };
 
+function subscribeToScroll(onScroll: () => void) {
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => window.removeEventListener('scroll', onScroll);
+}
+
+function isScrolled() {
+  return window.scrollY > 8;
+}
+
 export function InvitationFrame({ children }: InvitationFrameProps) {
   const [firstName, secondName] = invitation.names;
+  const scrolled = useSyncExternalStore(
+    subscribeToScroll,
+    isScrolled,
+    () => false,
+  );
 
   return (
-    <>
-      <header className="site-shell">
-        <div className={styles.masthead}>
+    <div className={styles.frame}>
+      <header className={styles.header} data-scrolled={scrolled || undefined}>
+        <div className={`site-shell ${styles.masthead}`}>
           <div className={styles.brand}>
             <span className={styles.monogram} aria-hidden="true">
               {firstName[0]}
@@ -36,13 +52,13 @@ export function InvitationFrame({ children }: InvitationFrameProps) {
           </nav>
         </div>
       </header>
-      {children}
+      <div className={styles.content}>{children}</div>
       <footer className={`site-shell ${styles.footer}`}>
         <span>
           {firstName} и {secondName}
         </span>
         <p>Демонстрация с примерно съдържание</p>
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,8 +1,11 @@
 .hero {
+  --hero-padding: clamp(2.25rem, 5vw, 5rem);
+
   display: grid;
   align-items: center;
   gap: var(--space-6);
-  padding-block: clamp(2.25rem, 5vw, 5rem);
+  padding-block: calc(var(--masthead-clearance, 0px) + var(--hero-padding))
+    var(--hero-padding);
 }
 
 .intro {
