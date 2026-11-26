@@ -30,8 +30,6 @@ const motion = Object.assign(new EventTarget(), { matches: false });
 const layout = Object.assign(new EventTarget(), { matches: false });
 const connection = Object.assign(new EventTarget(), { saveData: false });
 let proximity: IntersectionObserverCallback;
-let visibility: IntersectionObserverCallback;
-const decoders = new Map<string, () => void>();
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', (query: string) =>
@@ -44,10 +42,8 @@ beforeEach(() => {
         callback: IntersectionObserverCallback,
         options: IntersectionObserverInit,
       ) {
-        if (options.rootMargin) {
-          expect(options.rootMargin).toBe('200px');
-          proximity = callback;
-        } else visibility = callback;
+        expect(options.rootMargin).toBe('200px');
+        proximity = callback;
       }
 
       observe() {}
@@ -58,14 +54,6 @@ beforeEach(() => {
     configurable: true,
     value: connection,
   });
-  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
-    configurable: true,
-    value(this: HTMLImageElement) {
-      return new Promise<void>((resolve) => {
-        decoders.set(this.parentElement!.dataset.coupleSlot!, resolve);
-      });
-    },
-  });
 });
 
 afterEach(() => {
@@ -75,44 +63,27 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   Reflect.deleteProperty(navigator, 'connection');
-  Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
   motion.matches = false;
   layout.matches = false;
   connection.saveData = false;
-  decoders.clear();
 });
 
 function renderPreview() {
   return render(
     <CoupleMotion>
-      {['hero', 'arrival', 'closing', 'wide'].map((slot) => (
-        <div key={slot} data-couple-slot={slot}>
-          {(slot === 'arrival' || slot === 'closing') && (
-            // eslint-disable-next-line @next/next/no-img-element -- match the decorative story stills
-            <img src={`/couple/${slot}.webp`} alt="" />
-          )}
-        </div>
-      ))}
+      <div data-couple-slot="hero" />
+      <div data-couple-slot="wide" />
     </CoupleMotion>,
   );
 }
 
-function decode(slot: string) {
-  decoders.get(slot)?.();
-}
-
-function intersect(
-  observer: IntersectionObserverCallback,
-  ratio: number,
-  slot: string,
-) {
+function setNear(near: boolean, bottom = 500) {
   act(() =>
-    observer(
+    proximity(
       [
         {
-          target: document.querySelector(`[data-couple-slot="${slot}"]`),
-          isIntersecting: ratio > 0,
-          intersectionRatio: ratio,
+          isIntersecting: near,
+          boundingClientRect: { bottom },
         } as IntersectionObserverEntry,
       ],
       {} as IntersectionObserver,
@@ -120,30 +91,28 @@ function intersect(
   );
 }
 
-function setNear(near: boolean, slot = 'hero') {
-  intersect(proximity, Number(near), slot);
-}
-
-test('waits for the poster when present and shows only a completed scene', async () => {
+test('shows only a completed scene and keeps the canvas after the portrait scrolls offscreen', () => {
   const { container } = renderPreview();
-  setNear(true, 'arrival');
+  setNear(false);
   expect(scene).not.toHaveBeenCalled();
-  await act(async () => decode('arrival'));
+  setNear(true);
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
-  const still = container.querySelector('[data-couple-slot="arrival"] img');
-  expect(still?.getAttribute('src')).toBe('/couple/arrival.webp');
 
   act(() => scene.mock.lastCall?.[0].onFrame());
-  expect(container.querySelector('[data-frame="ready"] canvas')).not.toBeNull();
-  expect(still?.isConnected).toBe(true);
+  const canvas = container.querySelector('[data-frame="ready"] canvas');
+  expect(canvas).not.toBeNull();
 
-  setNear(false, 'arrival');
-  expect(container.querySelector('canvas')).toBeNull();
-  setNear(true, 'arrival');
+  setNear(false, -200);
+  expect(container.querySelector('canvas')).toBe(canvas);
+});
+
+test('loads the compact scene at a restored scroll position below the portrait', () => {
+  const { container } = renderPreview();
+  setNear(false, -200);
   expect(
-    container.querySelector('[data-frame="pending"] canvas'),
+    container.querySelector('[data-couple-slot="hero"] canvas'),
   ).not.toBeNull();
 });
 
@@ -217,23 +186,17 @@ test.each(['asset failure', 'timeout'])(
   },
 );
 
-test('hands the only canvas from hero to arrival to closing and switches profiles', async () => {
+test('switches between the compact portrait and wide stage without duplicating canvases', () => {
   const { container } = renderPreview();
-  for (const slot of ['hero', 'arrival', 'closing']) {
-    setNear(true, slot);
-    intersect(visibility, 0.75, slot);
-    if (slot !== 'hero') await act(async () => decode(slot));
-    expect(container.querySelectorAll('canvas')).toHaveLength(1);
-    expect(scene.mock.lastCall?.[0].slot).toBe(slot);
-    intersect(visibility, 0, slot);
-    setNear(false, slot);
-  }
+  setNear(true);
+  expect(container.querySelectorAll('canvas')).toHaveLength(1);
+  expect(scene.mock.lastCall?.[0].slot).toBe('hero');
 
   act(() => {
     layout.matches = true;
     layout.dispatchEvent(new Event('change'));
   });
-  setNear(true, 'wide');
+  setNear(true);
   expect(container.querySelectorAll('canvas')).toHaveLength(1);
   expect(scene.mock.lastCall?.[0].slot).toBe('wide');
 });

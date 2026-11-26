@@ -68,7 +68,6 @@ export function CoupleScene({
     const host = surface.current;
     if (!host) return;
     const wide = slot === 'wide';
-    const vignette = slot === 'arrival' || slot === 'closing';
     const framing = element.querySelector<HTMLElement>('[data-couple-framing]');
     const canvas = document.createElement('canvas');
     canvas.style.display = 'block';
@@ -90,7 +89,7 @@ export function CoupleScene({
     let visible = false;
     let entranceVisible = false;
     let lastEntranceFrame: number | undefined;
-    let pose = storyTimeline(wide ? 'wide' : 'compact', 'welcome', 0);
+    let pose = storyTimeline(slot, 'welcome', 0);
     const camera = Object.assign(
       new OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
       { manual: true },
@@ -127,8 +126,8 @@ export function CoupleScene({
           const changed =
             next.clip !== pose.clip ||
             next.seek !== pose.seek ||
-            next.stageX !== pose.stageX ||
             next.camera.height !== pose.camera.height ||
+            next.camera.width !== pose.camera.width ||
             next.camera.y !== pose.camera.y;
           const enteringView =
             isEntranceVisible &&
@@ -219,7 +218,7 @@ export function CoupleScene({
             entranceFrame(entranceTime, strideDuration, framing.center, seek);
           groom.position.x = groomRestX + (frame?.groomOffset ?? 0);
           for (const [name, action] of actions) {
-            action.setEffectiveWeight(name === pose.clip ? pose.weight : 0);
+            action.setEffectiveWeight(name === pose.clip ? 1 : 0);
             if (name === pose.clip)
               action.time = frame?.clipTime ?? seek * action.getClip().duration;
           }
@@ -232,11 +231,7 @@ export function CoupleScene({
           camera.right = right;
           camera.top = halfHeight;
           camera.bottom = -halfHeight;
-          camera.position.set(
-            center,
-            pose.camera.y + (vignette ? 0.12 : 0.48),
-            4,
-          );
+          camera.position.set(center, pose.camera.y + 0.48, 4);
           camera.lookAt(center, pose.camera.y, 0);
           camera.updateProjectionMatrix();
           gl.render(scene, camera);

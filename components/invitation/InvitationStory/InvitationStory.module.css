@@ -1,5 +1,6 @@
 .story {
   --couple-bleed: calc((100% - 100cqi) / 2);
+  --couple-dock-height: clamp(6rem, 21svh, 11rem);
   --couple-light: radial-gradient(
     ellipse at 50% 45%,
     #faf1e6 12%,
@@ -13,40 +14,38 @@
   background: linear-gradient(165deg, #f8ece4, var(--surface-page) 84%);
 }
 
-.vignette {
-  position: relative;
-  overflow: hidden;
-  background: var(--couple-light);
-}
-
-.vignette > img {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-}
-
-.story .arrival {
-  inline-size: 100%;
-  padding-block-start: var(--space-5);
-}
-
-.vignette {
-  block-size: min(58vw, 19rem, 52svh);
-}
-
 .farewell {
-  grid-column: 1 / -1;
-  margin-inline: var(--couple-bleed);
+  display: none;
 }
 
 .stage {
   display: none;
 }
 
-.vignette:has(> [data-frame='ready']) > img {
-  visibility: hidden;
+.story:has([data-couple-slot='hero'] [data-frame='ready'])
+  .flow
+  :where(section[id], :focus-visible) {
+  scroll-margin-block-start: calc(
+    var(--masthead-clearance) + var(--couple-dock-height) + var(--space-3)
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farewell {
+    display: grid;
+    grid-column: 1 / -1;
+    place-items: center;
+    block-size: min(58vw, 19rem, 52svh);
+    margin-inline: var(--couple-bleed);
+    background: var(--couple-light);
+  }
+
+  .farewell > img {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: contain;
+  }
 }
 
 /* Keep this profile in sync with wideStoryQuery. */
@@ -62,8 +61,7 @@
     isolation: isolate;
   }
 
-  .flow,
-  .stage {
+  .flow {
     grid-area: 1 / 1;
     min-inline-size: 0;
   }
@@ -87,11 +85,9 @@
   }
 
   .stage {
-    position: sticky;
-    inset-block-start: 0;
+    position: fixed;
+    inset: 0;
     display: block;
-    align-self: start;
-    block-size: 100svh;
     pointer-events: none;
   }
 
@@ -107,7 +103,6 @@
     );
   }
 
-  .story .arrival,
   .farewell {
     display: none;
   }

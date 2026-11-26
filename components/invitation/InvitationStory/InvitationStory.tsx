@@ -15,28 +15,12 @@ export function InvitationStory({ rsvpLink }: InvitationStoryProps) {
     <>
       {animated ? <div className={styles.opening}>{hero}</div> : hero}
       <WeddingDay />
-      {animated && (
-        <div className={`site-shell ${styles.arrival}`}>
-          <div
-            className={styles.vignette}
-            data-couple-slot="arrival"
-            aria-hidden="true"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
-            <img src="/couple/arrival.webp" alt="" loading="lazy" />
-          </div>
-        </div>
-      )}
       <GuestInformation />
       <InvitationClosing
         rsvpLink={rsvpLink}
         artwork={
           animated && (
-            <div
-              className={`${styles.vignette} ${styles.farewell}`}
-              data-couple-slot="closing"
-              aria-hidden="true"
-            >
+            <div className={styles.farewell} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
               <img src="/couple/closing.webp" alt="" loading="lazy" />
             </div>

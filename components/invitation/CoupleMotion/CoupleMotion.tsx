@@ -12,7 +12,7 @@ import {
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './CoupleMotion.module.css';
-import { selectMotionSlot, wideStoryQuery } from './storyTimeline';
+import { wideStoryQuery } from './storyTimeline';
 import type { SlotName } from './storyTimeline';
 import type { SceneAsset } from '@/components/invitation/CoupleScene';
 
@@ -157,73 +157,30 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
 
   useEffect(() => {
     if (!story || !eligible || !('IntersectionObserver' in window)) return;
-    let cancelled = false;
-    let current: MotionTarget | null = null;
-    const slots = [...story.querySelectorAll<HTMLElement>('[data-couple-slot]')]
-      .filter((element) => (element.dataset.coupleSlot === 'wide') === wide)
-      .map((element) => {
-        const image = element.querySelector('img');
-        return {
-          slot: {
-            slot: element.dataset.coupleSlot as SlotName,
-            element,
-            scope: story,
-          },
-          image,
-          decoding: false,
-          ready: !image,
-          near: false,
-          visible: 0,
-        };
-      });
-
-    function select() {
-      if (cancelled) return;
-      const next = selectMotionSlot(slots, current);
-      if (next === current) return;
-      current = next;
-      setTarget(next);
-    }
-
+    const slot = wide ? 'wide' : 'hero';
+    const element = story.querySelector<HTMLElement>(
+      `[data-couple-slot="${slot}"]`,
+    );
+    if (!element) return;
+    let settled = false;
     const near = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const slot = slots.find(({ slot }) => slot.element === entry.target);
-          if (!slot) continue;
-          slot.near = entry.isIntersecting;
-          if (slot.near && !slot.decoding && slot.image?.decode) {
-            slot.decoding = true;
-            void slot.image.decode().then(
-              () => {
-                slot.ready = true;
-                select();
-              },
-              () => {},
-            );
-          }
-        }
-        select();
+      ([entry]) => {
+        // A restored scroll position may already be below the compact portrait.
+        if (
+          settled ||
+          (!entry.isIntersecting && entry.boundingClientRect.bottom > 0)
+        )
+          return;
+        settled = true;
+        setTarget({ slot, element, scope: story });
+        near.disconnect();
       },
       { rootMargin: '200px' },
     );
-    const visible = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const slot = slots.find(({ slot }) => slot.element === entry.target);
-          if (slot) slot.visible = entry.intersectionRatio;
-        }
-        select();
-      },
-      { threshold: [0, 0.25, 0.5, 0.75, 1] },
-    );
-    for (const { slot } of slots) {
-      near.observe(slot.element);
-      visible.observe(slot.element);
-    }
+    near.observe(element);
     return () => {
-      cancelled = true;
+      settled = true;
       near.disconnect();
-      visible.disconnect();
       setTarget(null);
     };
   }, [eligible, story, wide]);

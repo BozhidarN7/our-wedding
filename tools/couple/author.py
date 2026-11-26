@@ -1,4 +1,4 @@
-"""Rotating waltz couple fixture; Blender 5.3.0 (02f0899d78e3).
+"""Scroll-driven couple choreography; Blender 5.3.0 (02f0899d78e3).
 
 From the repository root, regenerate the editable scene and exported fixture:
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
@@ -8,8 +8,8 @@ From the repository root, regenerate the editable scene and exported fixture:
 To preserve hand edits, save them in the .blend and use the same Blender
 command with `tools/couple/couple-blockout-v4.blend` before `--python-exit-code`
 and `-- --export-only` at the end. Full generation only overwrites v4.
-The Blender timeline previews `entrance`, `turn`, `dance`, `walk`, `celebrate`,
-and the standalone neutral `idle` reference.
+The Blender timeline previews `entrance`, `turn`, `dance`, `walk`, `idle`,
+`underarm-spin`, `cross-body`, and `dip`.
 
 Metre scale; Blender Z-up/-Y front becomes glTF +Y-up/+Z front. Both armature
 objects sit at ground Y=0 and turn a few degrees inward. Export is standard
@@ -25,6 +25,7 @@ by +0.58 m each time it repeats. The rest of `entrance` and all of `turn`
 are floor-anchored and need no external travel.
 `dance` completes two three-count half-turns over 0.00-0.80, then opens and
 releases to the neutral walk seam over 0.80-1.00. No external travel is needed.
+The Latin figures start and end in that same hold, preserving the dip seam.
 """
 
 import sys
@@ -41,7 +42,7 @@ GLB = SOURCE.parent.parent / "public" / "couple" / f"{FIXTURE}.glb"
 BLEND = SOURCE / f"{FIXTURE}.blend"
 LEAD_IN_FRAMES = 20
 CLIPS = {"entrance": LEAD_IN_FRAMES + 96, "turn": 36, "dance": 120, "walk": 60,
-         "celebrate": 60, "idle": 72}
+         "idle": 72, "underarm-spin": 72, "cross-body": 84, "dip": 60}
 WALK_DISTANCE = .55
 LEAD_IN_DISTANCE = .58
 GROOM_START = (-1.95, .34, 0)
@@ -62,6 +63,30 @@ WALTZ_PATH = ((0, 0, 0), (-42, -.145, .025), (-132, -.105, .045), (-180, -.02, .
               (-222, -.169, .02), (-312, -.074, -.015), (-360, 0, 0))
 HOLD_END = .8
 LANDING = .72
+
+# Each landing marks (time, bride (x, y, yaw), groom (x, y, yaw)). The
+# cross-body pass takes separate floor lanes so the couple can trade sides.
+JOINED = ((-.208, -.071, 90), (.208, .071, -90))
+SPIN_STEPS = (
+    (0, *JOINED),
+    (.18, (-.29, -.09, 105), (.18, .04, -94)),
+    (.36, (-.26, -.14, 193), (.12, .035, -112)),
+    (.52, (-.26, -.11, 278), (.14, .06, -104)),
+    (.67, (-.29, -.045, 363), (.16, .095, -86)),
+    (.85, (-.25, -.08, 432), (.21, .08, -90)),
+    (1, (-.208, -.071, 450), JOINED[1]),
+)
+CROSS_STEPS = (
+    (0, *JOINED),
+    (.16, (-.34, -.15, 68), (.33, .08, -111)),
+    (.29, (-.17, -.28, 92), (.20, .24, -84)),
+    (.42, (.124, -.29, 125), (-.11, .23, -51)),
+    (.54, (.31, -.13, 249), (-.29, .09, 57)),
+    (.64, (.34, .04, 276), (-.34, -.085, 86)),
+    (.75, (.11, -.28, 290), (-.13, .15, 67)),
+    (.88, (-.13, -.28, 365), (.13, .22, -12)),
+    (1, (-.208, -.071, 450), JOINED[1]),
+)
 
 
 def material(name, hex_rgb):
@@ -603,6 +628,108 @@ def waltz(pose, p):
              drop, lean, 1, 1, 1)
 
 
+def latin_figure(pose, p, spin):
+    if p == 0 or p == 1:
+        waltz(pose, 0)
+        return
+
+    steps = SPIN_STEPS if spin else CROSS_STEPS
+    actor = 1 if pose.bride else 2
+    first = "L" if pose.bride else "R"
+    shoes = {side: (*ballroom_shoe(pose, side, WALTZ_PATH[0]), 0) for side in ("L", "R")}
+    for index, (start, end) in enumerate(zip(steps, steps[1:])):
+        phase = (p - start[0]) / (end[0] - start[0])
+        side = first if index % 2 == 0 else ("R" if first == "L" else "L")
+        # Gather both feet into the original hold, one landing at a time.
+        landing = steps[-1] if index == len(steps) - 3 else end
+        x, y, angle = landing[actor]
+        target = stance_shoe(pose, side, Vector((x, y, 0)), radians(angle))
+        origin, heading = shoes[side][:2]
+        heading = target[1] + (heading - target[1] + pi) % tau - pi
+        shoes[side] = swing_shoe((origin, heading), target, phase / .86,
+                                .072 if spin else (.086 if index % 3 == 0 else .069))
+        if phase <= 1:
+            break
+
+    blend = smooth(phase)
+    x, y, angle = (a + (b - a) * blend for a, b in zip(start[actor], end[actor]))
+    root = Vector((x, y, 0))
+    yaw = radians(angle)
+    active = sin(pi * phase)
+    open_hold = ramp(p, 0, .18) * (1 - ramp(p, .79, 1))
+    accent = active * (1 if index % 2 == 0 else -1)
+    drop = .034 + open_hold * ((-.022 if spin else .036) + .025 * accent)
+    grounded(pose, root, yaw, shoes, drop, 7 * accent * open_hold, 1 - .7 * open_hold)
+
+    direction = Quaternion(VERTICAL, yaw)
+    sign = pose.sign
+    lead_side = "R" if pose.bride else "L"
+    clasp = Vector((-.008 * sign, -.315, 1.258 + .022 * sign))
+    clasp_dir = Vector((sign, -.18, 0))
+    if spin:
+        lift = ramp(p, .02, .28) * (1 - ramp(p, .69, .97))
+        arc = Vector((-.205 + .035 * sin(tau * p), -.13, 1.736))
+        arc += Vector((0, 0, .017 * sign))
+        cue = Vector((.45, .08, .90) if pose.bride else (-.76, -.12, .64))
+        pose.hand(lead_side, clasp.lerp(arc, lift), clasp_dir.lerp(cue, lift), 1, frame=True)
+    else:
+        release = ramp(p, .05, .23) * (1 - ramp(p, .79, 1))
+        reach = Vector((-.27 * sign, -.30, 1.16 + .08 * accent))
+        pose.hand(lead_side, clasp.lerp(root + direction @ reach, release),
+                  clasp_dir.lerp(direction @ Vector((-.72 * sign, -.66, .12)), release),
+                  1, frame=1 - .8 * release)
+
+    free_side = "L" if pose.bride else "R"
+    support = Vector((.125, .226, 1.346) if pose.bride else (-.224, .091, 1.303))
+    support_dir = Vector((.9, .30, .03) if pose.bride else (-.86, -.49, -.13))
+    flourish = sin(pi * ramp(p, .12, .82))
+    reach = Vector((sign * (.40 + .12 * flourish), -.075 - .06 * accent,
+                    (1.04 if pose.bride else 1.13) + (.23 if spin else .09) * flourish))
+    pose.hand(free_side, support.lerp(root + direction @ reach, open_hold),
+              support_dir.lerp(direction @ Vector((sign, -.27, .38 * flourish)), open_hold),
+              1, frame=1 - open_hold)
+
+
+def romantic_dip(pose, p):
+    if p == 0:
+        waltz(pose, 0)
+        return
+
+    turn = ramp(p, 0, .68)
+    lower = ramp(p, .12, 1)
+    mark = (-20 * turn, 0, 0)
+    rotation, _ = frame_at(mark)
+    sign = pose.sign
+    root = ballroom_root(pose, mark) + rotation @ Vector(((-.016 if pose.bride else -.12) * lower, 0, 0))
+    yaw = radians(mark[0] + 90 * sign)
+    shoes = {}
+    for side in ("L", "R"):
+        first = side == ("L" if pose.bride else "R")
+        start = ballroom_shoe(pose, side, WALTZ_PATH[0])
+        ankle, heading = ballroom_shoe(pose, side, (-20, 0, 0))
+        offset = (-.16, -.044, 0) if pose.bride else (-.21, .05, 0)
+        if first:
+            ankle += Quaternion(VERTICAL, radians(-20)) @ Vector(offset)
+        lo, hi = (0, .29) if first else (.31, .57)
+        shoes[side] = swing_shoe(start, (ankle, heading), (p - lo) / (hi - lo), .06)
+
+    grounded(pose, root, yaw, shoes, .034 + (.128 if pose.bride else .065) * lower, 0, 1)
+    axis = pose.inverse.to_3x3() @ (rotation @ Vector((0, -1, 0)))
+    pose.rotate("spine", axis, (37 if pose.bride else 12) * lower)
+    pose.rotate("chest", axis, (23 if pose.bride else 4) * lower)
+    pose.rotate("head", axis, (-17 if pose.bride else 9) * lower)
+
+    start = Vector((-.008 * sign, -.315, 1.258 + .022 * sign))
+    clasp = Vector((-.08 - .008 * sign, -.30, 1.16 + .022 * sign))
+    pose.hand("R" if pose.bride else "L", rotation @ start.lerp(clasp, lower),
+              rotation @ Vector((sign, -.18, 0)), 1, frame=True)
+    start = Vector((.125, .226, 1.346) if pose.bride else (-.224, .091, 1.303))
+    support = Vector((-.025, .186, 1.28) if pose.bride else (-.36, .021, 1.04))
+    direction = (.9, .30, .03) if pose.bride else (-.86, -.49, -.13)
+    pose.hand("L" if pose.bride else "R", rotation @ start.lerp(support, lower),
+              rotation @ Vector(direction), 1, frame=True)
+
+
 def stance_shoe(pose, side, root, yaw):
     return root + Quaternion(VERTICAL, yaw) @ pose.rest[f"foot_{side}"].translation, yaw
 
@@ -788,14 +915,10 @@ def animate(pose, clip, p):
         waltz(pose, p)
     elif clip == "walk" and 0 < p < 1:
         walk(pose, p)
-    elif clip == "celebrate" and p > 0:
-        rise = ramp(p, .04, .53)
-        wave = rise * sin(4 * pi * ramp(p, .48, 1))
-        pose.rotate("chest", (0, 1, 0), -sign * 6 * rise)
-        pose.rotate("head", (1, 0, 0), -5 * rise)
-        pose.hand("R" if bride else "L",
-                  (-sign * (.55 + .023 * wave), -.16, (1.49 if bride else 1.64) + .035 * wave),
-                  (-sign * (.4 + .18 * wave), -.12, 1), rise)
+    elif clip == "dip":
+        romantic_dip(pose, p)
+    elif clip in ("underarm-spin", "cross-body"):
+        latin_figure(pose, p, clip == "underarm-spin")
 
 
 def author_animation(rig):
@@ -859,6 +982,8 @@ def author_scene():
         elif name == "dance":
             for label, beat in (("waltz: second figure", 3), ("waltz: release", 6)):
                 scene.timeline_markers.new(label, frame=frame + int(HOLD_END * duration * beat / 6))
+        elif name == "dip":
+            scene.timeline_markers.new("dip: final pose", frame=frame + duration)
         frame += duration
     scene.frame_set(0)
     bpy.context.view_layer.objects.active = None

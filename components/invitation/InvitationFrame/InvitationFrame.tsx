@@ -33,7 +33,11 @@ export function InvitationFrame({ children }: InvitationFrameProps) {
 
   return (
     <div className={styles.frame}>
-      <header className={styles.header} data-scrolled={scrolled || undefined}>
+      <header
+        className={styles.header}
+        data-invitation-masthead
+        data-scrolled={scrolled || undefined}
+      >
         <div className={`site-shell ${styles.masthead}`}>
           <div className={styles.brand}>
             <span className={styles.monogram} aria-hidden="true">

@@ -20,9 +20,7 @@ export function InvitationClosing({
       <div className={`site-shell ${styles.layout}`}>
         <div>
           <p className="eyebrow">06 / Връзка с нас</p>
-          <h2 id="contact-title" data-couple-cue="closing">
-            {contact.title}
-          </h2>
+          <h2 id="contact-title">{contact.title}</h2>
           <p>{contact.description}</p>
         </div>
         <div className={styles.action}>

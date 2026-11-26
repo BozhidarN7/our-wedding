@@ -70,9 +70,7 @@ export function WeddingDay() {
         <div className={`site-shell ${styles.scheduleLayout}`}>
           <div>
             <p className="eyebrow">02 / Ред на събитията</p>
-            <h2 id="schedule-title" data-couple-cue="details">
-              Програма
-            </h2>
+            <h2 id="schedule-title">Програма</h2>
           </div>
           <ol className={styles.timeline}>
             {schedule.map(({ time, title }) => (

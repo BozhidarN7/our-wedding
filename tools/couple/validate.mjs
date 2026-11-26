@@ -10,8 +10,10 @@ const durations = {
   entrance: 4,
   turn: 1.5,
   dance: 5,
+  'underarm-spin': 3,
+  'cross-body': 3.5,
   walk: 2.5,
-  celebrate: 2.5,
+  dip: 2.5,
   idle: 3,
 };
 const leadInDuration = 20 / 24;
@@ -43,7 +45,7 @@ assert.equal(
   0,
   JSON.stringify(issues.messages, null, 2),
 );
-assert.ok(bytes.length <= 600 * 1024, 'Blockout exceeds 600 KiB');
+assert.ok(bytes.length <= 700 * 1024, 'Blockout exceeds 700 KiB');
 assert.ok(info.drawCallCount <= 25, 'Blockout exceeds 25 draw calls');
 assert.ok(info.totalTriangleCount <= 12_000, 'Blockout exceeds 12k triangles');
 
@@ -156,6 +158,7 @@ const actors = ['Bride', 'Groom'].map((name) => {
     ),
     palm: verticesFor(primitives, joints[claspHand]),
     framePalm: verticesFor(primitives, joints[frameHand]),
+    backCloth: name === 'Bride' ? verticesFor(primitives, joints.chest) : null,
     frameCloth: verticesFor(
       primitives,
       joints[name === 'Bride' ? 'upperArm_L' : 'upperArm_R'],
@@ -241,7 +244,6 @@ for (const [clip, p] of [
   ['dance', 1],
   ['walk', 0],
   ['walk', 1],
-  ['celebrate', 0],
 ]) {
   matches(sample(clip, p), neutral, `${clip} ${p === 0 ? 'start' : 'end'}`);
 }
@@ -249,9 +251,27 @@ const joined = sample('turn', 1);
 const portrait = sample('entrance', 1);
 matches(sample('turn', 0), portrait, 'entrance -> turn', 1e-6);
 matches(sample('dance', 0), joined, 'turn -> dance', 1e-6);
+matches(sample('dance', claspEnd), joined, 'waltz loop seam');
+matches(sample('dip', 0), joined, 'waltz -> dip');
+const latinLandings = {
+  'underarm-spin': [0, 0.18, 0.36, 0.52, 0.67, 0.85, 1],
+  'cross-body': [0, 0.16, 0.29, 0.42, 0.54, 0.64, 0.75, 0.88, 1],
+};
+for (const clip of Object.keys(latinLandings)) {
+  matches(sample(clip, 0), joined, `waltz -> ${clip}`);
+  matches(sample(clip, 1), joined, `${clip} -> waltz`);
+}
 
 const midpoint = sample('idle', 0.5);
-const celebration = sample('celebrate', 1);
+const [dippedBride, supportingGroom] = sample('dip', 1);
+const dipDrop = joined[0].head.position.y - dippedBride.head.position.y;
+const dipReach = joined[0].head.position.x - dippedBride.head.position.x;
+const dipHeightGap =
+  supportingGroom.head.position.y - dippedBride.head.position.y;
+assert.ok(
+  dipDrop > 0.25 && dipReach > 0.35 && dipHeightGap > 0.35,
+  `The final dip must visibly lower the bride while the groom supports her (${dipDrop} drop, ${dipReach} lean, ${dipHeightGap} head-height difference)`,
+);
 const front = new Vector3(0, 0, 1);
 function facing(root, index) {
   return front
@@ -317,7 +337,7 @@ assert.ok(
   'Entrance must stagger the approaches: groom first, bride around 0.35s',
 );
 
-for (const [index, { name, claspHand }] of actors.entries()) {
+for (const [index, { name }] of actors.entries()) {
   const breath = midpoint[index].head.position.distanceTo(
     neutral[index].head.position,
   );
@@ -331,12 +351,6 @@ for (const [index, { name, claspHand }] of actors.entries()) {
   assert.ok(
     front.clone().applyQuaternion(turnAngle).x * (index === 0 ? 1 : -1) > 0.35,
     `${name}: not turning toward partner`,
-  );
-  assert.ok(
-    celebration[index][claspHand].position.y -
-      neutral[index][claspHand].position.y >
-      0.35,
-    `${name}: no celebration gesture`,
   );
 }
 
@@ -401,6 +415,16 @@ function stepWindows(clip, actor, side) {
       .map((window) => window.map((t) => t / durations.entrance));
   }
   if (clip === 'turn') return turnSteps.filter((_, i) => i % 2 === offset);
+  if (clip === 'dip') return offset === 0 ? [[0, 0.29]] : [[0.31, 0.57]];
+  if (latinLandings[clip]) {
+    return latinLandings[clip]
+      .slice(0, -1)
+      .flatMap((start, index) =>
+        index % 2 === offset
+          ? [[start, start + 0.86 * (latinLandings[clip][index + 1] - start)]]
+          : [],
+      );
+  }
   const exit = releaseSteps[offset].map((p) => claspEnd + (1 - claspEnd) * p);
   return [offset, offset + 2, offset + 4]
     .map((beat) => [beat * beatLength, (beat + landing) * beatLength])
@@ -427,11 +451,12 @@ function buildFootAnchors(clip) {
             anchors[i + 1].position,
           );
           const transition = clip !== 'dance' || start >= claspEnd;
+          const latin = Boolean(latinLandings[clip]);
           assert.ok(
-            stride > (transition ? 0.025 : 0.06) &&
-              stride < 0.64 &&
-              peak > 0.033 &&
-              peak < 0.1,
+            stride > (latin ? 0.012 : transition ? 0.025 : 0.06) &&
+              stride < (clip === 'cross-body' ? 0.7 : 0.64) &&
+              peak > (latin ? 0.018 : 0.033) &&
+              peak < (latin ? 0.115 : 0.1),
             `${clip} ${actors[index].name} ${side} swing ${i + 1}: invalid stride (${stride} m) or lift (${peak} m)`,
           );
         }
@@ -528,12 +553,15 @@ for (const [index, { framePalm }] of actors.entries()) {
 }
 
 for (const clip of [...Object.keys(durations), 'groom-lead-in']) {
-  const footAnchors = ['groom-lead-in', 'entrance', 'turn', 'dance'].includes(
-    clip,
-  )
-    ? buildFootAnchors(clip)
-    : undefined;
+  const latin = Boolean(latinLandings[clip]);
+  const footAnchors =
+    latin ||
+    ['groom-lead-in', 'entrance', 'turn', 'dance', 'dip'].includes(clip)
+      ? buildFootAnchors(clip)
+      : undefined;
   const poses = [];
+  const latinBounds = new Box3();
+  let overheadGap = 0;
   for (let i = 0; i <= count; i += 1) {
     const p = i / count;
     const at = `${clip} p=${p.toFixed(4)}`;
@@ -550,15 +578,22 @@ for (const clip of [...Object.keys(durations), 'groom-lead-in']) {
     pose.forEach((joints, index) =>
       inspectFeet(joints, at, clip, p, index, footAnchors),
     );
+    if (clip === 'underarm-spin' && p >= 0.28 && p <= 0.69) {
+      const [a, b] = actors.map(({ palm }) => palm());
+      overheadGap = Math.max(overheadGap, closestDistance(a, b));
+    }
     if (clip === 'dance' ? i % 2 === 0 : i % 8 === 0) {
       for (const { mesh, name } of actors) {
         const box = new Box3().setFromObject(mesh, true);
         const { min, max } = box;
+        const minHeight =
+          clip === 'dip' && name === 'Bride' ? 1.25 : latin ? 1.48 : 1.58;
         assert.ok(
-          Math.abs(min.y) < 0.006 && max.y >= 1.58 && max.y <= 2,
+          Math.abs(min.y) < 0.006 && max.y >= minHeight && max.y <= 2,
           `${at}, ${name}: invalid body bounds (${min.y} to ${max.y} m)`,
         );
         if (clip === 'dance') danceBounds.union(box);
+        if (latin) latinBounds.union(box);
       }
     }
     if (clip === 'dance' && p <= claspEnd) {
@@ -610,6 +645,7 @@ for (const clip of [...Object.keys(durations), 'groom-lead-in']) {
     }
     if (
       (clip === 'dance' && p <= claspEnd) ||
+      clip === 'dip' ||
       clip === 'turn' ||
       (clip === 'entrance' && seconds >= 3.04)
     ) {
@@ -650,6 +686,66 @@ for (const clip of [...Object.keys(durations), 'groom-lead-in']) {
         `${at}: did not release the clasp`,
       );
     }
+    if (clip === 'dip' && p >= 0.5) {
+      const supportGap = closestDistance(
+        actors[1].framePalm(),
+        actors[0].backCloth(),
+      );
+      assert.ok(
+        supportGap < 0.045,
+        `${at}: groom loses contact with the bride's back (${supportGap} m)`,
+      );
+    }
+  }
+  if (latin) {
+    const envelope = latinBounds.getSize(new Vector3());
+    assert.ok(
+      envelope.x < 1.62 && envelope.y < 2,
+      `${clip}: exceeds portrait framing (${envelope.toArray()})`,
+    );
+  }
+  if (clip === 'underarm-spin') {
+    let rotation = 0;
+    for (let i = 1; i <= count; i += 1) {
+      const previous = front
+        .clone()
+        .applyQuaternion(poses[i - 1][0].root.rotation);
+      const next = front.clone().applyQuaternion(poses[i][0].root.rotation);
+      rotation += Math.atan2(
+        new Vector3().crossVectors(previous, next).dot(vertical),
+        previous.dot(next),
+      );
+    }
+    const [bride] = sample(clip, 0.44);
+    const [a, b] = actors.map(({ palm }) => palm());
+    const height = Math.min(
+      ...[a, b].map((hand) => Math.max(...hand.map(({ y }) => y))),
+    );
+    assert.ok(
+      Math.abs(Math.abs(rotation) - 2 * Math.PI) < 0.05,
+      'Bride must make a full underarm turn',
+    );
+    assert.ok(
+      height - bride.head.position.y > 0.18,
+      'The underarm turn must read as an overhead lead',
+    );
+    assert.ok(
+      overheadGap < 0.045,
+      `The raised clasp separates (${overheadGap} m)`,
+    );
+  }
+  if (clip === 'cross-body') {
+    const [bride, groom] = sample(clip, 0.6);
+    assert.ok(
+      bride.root.position.x - groom.root.position.x > 0.55,
+      'The cross-body pass must visibly trade sides',
+    );
+    assert.ok(
+      poses.every(
+        ([a, b]) => a.root.position.distanceTo(b.root.position) > 0.34,
+      ),
+      'The dancers must use separate passing lanes',
+    );
   }
   if (clip === 'dance') {
     for (const [index, actor] of actors.entries()) {
@@ -770,6 +866,12 @@ console.log(
 );
 console.log(
   `Dance clasp p=0.00-${claspEnd.toFixed(2)} then release, max nearest hand-vertex gap ${(maxClaspGap * 1000).toFixed(2)} mm; secondary frame ${maxFrameGap.map((gap) => (gap * 1000).toFixed(1)).join('/')} mm`,
+);
+console.log(
+  'Underarm spin and cross-body pass: foot plants, framing, and entry/exit seams pass',
+);
+console.log(
+  `Final dip lowers the bride ${(dipDrop * 100).toFixed(1)} cm with a planted stance and continuous contact`,
 );
 console.log(
   `Dance envelope ${envelope

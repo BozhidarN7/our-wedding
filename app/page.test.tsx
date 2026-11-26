@@ -63,34 +63,19 @@ test('enables the dance story without a hero poster or toggle', () => {
   const { container } = render(<Home />);
 
   const hero = container.querySelector('[data-couple-slot="hero"]')!;
-  const arrival = container.querySelector('[data-couple-slot="arrival"]')!;
-  const closing = container.querySelector('[data-couple-slot="closing"]')!;
   const stage = container.querySelector('[data-couple-slot="wide"]')!;
 
   expect(hero.closest('figure')!.querySelector('img, button')).toBeNull();
   expect(stage.querySelector('img, button')).toBeNull();
-  for (const element of [hero, arrival, closing, stage]) {
+  expect(container.querySelectorAll('[data-couple-slot]')).toHaveLength(2);
+  for (const element of [hero, stage]) {
     expect(element.getAttribute('aria-hidden')).toBe('true');
     expect(element.querySelector('a, button')).toBeNull();
   }
-  for (const [element, still] of [
-    [arrival, 'arrival'],
-    [closing, 'closing'],
-  ] as const) {
-    const image = element.querySelector('img');
-    expect(image?.getAttribute('src')).toBe(`/couple/${still}.webp`);
-    expect(image?.getAttribute('alt')).toBe('');
-  }
-  expect(
-    container.querySelector('#schedule')!.compareDocumentPosition(arrival) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  expect(
-    arrival.compareDocumentPosition(
-      container.querySelector('#guest-information')!,
-    ) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  expect(closing.closest('#contact')).not.toBeNull();
-  expect(closing.querySelector('img')?.getAttribute('loading')).toBe('lazy');
+  const still = container.querySelector(
+    '#contact img[src="/couple/closing.webp"]',
+  );
+  expect(still?.getAttribute('alt')).toBe('');
+  expect(still?.getAttribute('loading')).toBe('lazy');
   expect(container.querySelectorAll('a[href="/rsvp"]')).toHaveLength(2);
 });

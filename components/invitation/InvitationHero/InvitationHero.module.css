@@ -95,6 +95,7 @@
   aspect-ratio: auto;
   block-size: min(113vw, 65svh);
   margin-inline: var(--couple-bleed);
+  scroll-margin-block-end: var(--couple-dock-height);
 }
 
 .animated .dance {

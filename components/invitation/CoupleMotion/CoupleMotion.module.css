@@ -8,3 +8,11 @@
 .scene[data-frame='ready'] {
   opacity: 1;
 }
+
+[data-couple-docked] > .scene {
+  position: fixed;
+  z-index: 2;
+  inset: var(--couple-dock-top) 0 auto;
+  block-size: var(--couple-portrait-visible);
+  background: var(--couple-light);
+}
