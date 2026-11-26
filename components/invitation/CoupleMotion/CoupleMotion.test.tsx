@@ -10,7 +10,7 @@ const scene = vi.hoisted(() =>
       onFailure,
       slot,
     }: {
-      entrance: { current: number };
+      entrance: { current: number | null };
       onFrame: () => void;
       onFailure: () => void;
       slot: string;
@@ -176,9 +176,9 @@ test('stops in a hidden tab and waits for a new frame on return', () => {
   const { container } = renderPreview();
   setNear(true);
   const firstScene = scene.mock.lastCall?.[0];
-  expect(firstScene?.entrance.current).toBe(0);
+  expect(firstScene?.entrance.current).toBeNull();
   act(() => {
-    firstScene!.entrance.current = 1600;
+    firstScene!.entrance.current = -800;
     firstScene!.onFrame();
   });
   expect(container.querySelector('[data-frame="ready"] canvas')).not.toBeNull();
@@ -194,7 +194,7 @@ test('stops in a hidden tab and waits for a new frame on return', () => {
   expect(
     container.querySelector('[data-frame="pending"] canvas'),
   ).not.toBeNull();
-  expect(scene.mock.lastCall?.[0].entrance.current).toBe(1600);
+  expect(scene.mock.lastCall?.[0].entrance.current).toBe(-800);
 });
 
 test.each(['asset failure', 'timeout'])(

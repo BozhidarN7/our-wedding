@@ -121,6 +121,13 @@
 }
 
 @media (min-width: 64rem) and (min-height: 36rem) {
+  .animated .intro,
+  .animated .letter {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 0.18em var(--surface-page);
+  }
+
   .animated .letter {
     margin-block-start: clamp(var(--space-6), 18svh, 10rem);
   }

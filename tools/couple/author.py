@@ -20,7 +20,9 @@ emit root-level meshes as recommended by the Khronos glTF Validator.
 
 `walk` is in place: add +0.55 m on stage X linearly with progress. Reverse
 both clip and stage progress to travel back. Final gather: 0.80-1.00.
-`entrance` and `turn` are floor-anchored; no external travel is needed.
+`entrance` starts with a repeatable two-step lead-in: advance the groom rig
+by +0.58 m each time it repeats. The rest of `entrance` and all of `turn`
+are floor-anchored and need no external travel.
 `dance` completes two three-count half-turns over 0.00-0.80, then opens and
 releases to the neutral walk seam over 0.80-1.00. No external travel is needed.
 """
@@ -37,13 +39,18 @@ SOURCE = Path(__file__).resolve().parent
 FIXTURE = "couple-blockout-v4"
 GLB = SOURCE.parent.parent / "public" / "couple" / f"{FIXTURE}.glb"
 BLEND = SOURCE / f"{FIXTURE}.blend"
-CLIPS = {"entrance": 96, "turn": 36, "dance": 120, "walk": 60, "celebrate": 60, "idle": 72}
+LEAD_IN_FRAMES = 20
+CLIPS = {"entrance": LEAD_IN_FRAMES + 96, "turn": 36, "dance": 120, "walk": 60,
+         "celebrate": 60, "idle": 72}
 WALK_DISTANCE = .55
+LEAD_IN_DISTANCE = .58
+GROOM_START = (-1.95, .34, 0)
 VERTICAL = Vector((0, 0, 1))
 # Entrance cue times in seconds; each pair is one swing and its landing.
 APPROACH = {
     "Bride": ((.35, .70), (.71, 1.09), (1.10, 1.48), (1.49, 1.85)),
-    "Groom": ((0, .48), (.50, 1.04), (1.06, 1.63), (1.65, 2.24), (2.26, 2.85)),
+    "Groom": ((0, .46), (.48, .90), (.92, 1.26), (1.28, 1.58),
+              (1.60, 1.93), (1.95, 2.35), (2.37, 2.85)),
 }
 PORTRAIT_PIVOT = ((3.12, 3.51), (3.54, 3.94))
 PORTRAIT_DROP = .012
@@ -600,17 +607,59 @@ def stance_shoe(pose, side, root, yaw):
     return root + Quaternion(VERTICAL, yaw) @ pose.rest[f"foot_{side}"].translation, yaw
 
 
+def approach_stance(pose, root, yaw):
+    shoes = {}
+    for side in ("L", "R"):
+        position, heading = stance_shoe(pose, side, root, yaw)
+        if not pose.bride:
+            position.x += LEAD_IN_DISTANCE / 4 * (1 if side == "L" else -1)
+        shoes[side] = (position, heading, 0)
+    return shoes
+
+
+def approach_gait(pose, root, yaw, shoes, gait, pivot=0):
+    grounded(pose, root, yaw, shoes, PORTRAIT_DROP + .022 * abs(gait), 2.1 * gait, .52 * pivot)
+    pose.rotate("chest", VERTICAL, -6 * gait)
+    pose.rotate("head", VERTICAL, -pose.sign * (1 - pivot) * (8 if pose.bride else 9))
+    lateral = Quaternion(VERTICAL, yaw - pose.yaw) @ Vector((1, 0, 0))
+    for side, swing in (("L", 1), ("R", -1)):
+        pose.rotate(f"upperArm_{side}", lateral, 11 * swing * gait)
+
+
+def groom_lead_in(pose, p):
+    if pose.bride:
+        entrance(pose, 0)
+        return
+
+    stride = Vector((LEAD_IN_DISTANCE, 0, 0))
+    start = Vector(GROOM_START) - stride
+    yaw = radians(69)
+    shoes = approach_stance(pose, start, yaw)
+    for side, offset in (("R", 0), ("L", 1)):
+        position, heading, _ = shoes[side]
+        shoes[side] = swing_shoe((position, heading), (position + stride, heading),
+                                 2 * p - offset, .065)
+    gait = (-1 if p < .5 else 1) * sin(tau * p) ** 2
+    approach_gait(pose, start + stride * p, yaw, shoes, gait)
+
+
 def entrance(pose, t):
     sign = pose.sign
     steps = APPROACH["Bride" if pose.bride else "Groom"]
-    start = Vector((1.20, .015, 0) if pose.bride else (-1.23, .34, 0))
+    start = Vector((1.20, .015, 0) if pose.bride else GROOM_START)
     greeting = Vector((.315 * sign, -.015 * sign, 0))
     portrait = Vector((.315 * sign, 0, 0))
     pivot = ramp(t, PORTRAIT_PIVOT[0][0], PORTRAIT_PIVOT[-1][1])
     final_yaw = radians(-4 * sign)
 
     def approach(at):
-        travel = ramp(at, steps[0][0], steps[-1][-1])
+        progress = min(1, max(0, (at - steps[0][0]) / (steps[-1][-1] - steps[0][0])))
+        travel = smooth(progress)
+        if not pose.bride:
+            # Match the speed of the desktop lead-in and ease to a stop at the greeting.
+            speed = LEAD_IN_DISTANCE * 24 / LEAD_IN_FRAMES
+            slope = speed * steps[-1][-1] / (greeting.x - start.x)
+            travel += slope * progress * (1 - progress) ** 2
         heading = -84 * sign if pose.bride else 69 + 8 * travel
         return start.lerp(greeting, travel), radians(heading)
 
@@ -619,7 +668,7 @@ def entrance(pose, t):
     yaw += (final_yaw - yaw) * pivot
     first = "L" if pose.bride else "R"
     other = "R" if pose.bride else "L"
-    shoes = {side: (*stance_shoe(pose, side, *approach(0)), 0) for side in ("L", "R")}
+    shoes = approach_stance(pose, *approach(0))
     gait = 0
     for i, (lo, hi) in enumerate(steps):
         if t < lo:
@@ -636,12 +685,7 @@ def entrance(pose, t):
     for side, (lo, hi) in zip((other, first), PORTRAIT_PIVOT):
         shoes[side] = swing_shoe(shoes[side][:2], stance_shoe(pose, side, portrait, final_yaw),
                                  (t - lo) / (hi - lo), .049)
-    grounded(pose, root, yaw, shoes, PORTRAIT_DROP + .022 * abs(gait), 2.1 * gait, .52 * pivot)
-    pose.rotate("chest", VERTICAL, -6 * gait)
-    pose.rotate("head", VERTICAL, -sign * (1 - pivot) * (8 if pose.bride else 9))
-    lateral = Quaternion(VERTICAL, yaw - pose.yaw) @ Vector((1, 0, 0))
-    for side, swing in (("L", 1), ("R", -1)):
-        pose.rotate(f"upperArm_{side}", lateral, 11 * swing * gait)
+    approach_gait(pose, root, yaw, shoes, gait, pivot)
     # Reach before the final approach step lands. The joined hands turn downstage
     # between the two bodies as their feet pivot to the portrait stance.
     clasp = ramp(t, 2.48 if pose.bride else 2.56, 3.04)
@@ -733,7 +777,11 @@ def animate(pose, clip, p):
     pose.local("chest", x=breath * (-1.35 if bride else -1.15))
     pose.local("head", x=(-.7 if bride else 1) - .65 * breath, y=sign * (-2.5 + .75 * breath))
     if clip == "entrance":
-        entrance(pose, 4 * p)
+        frame = round(CLIPS["entrance"] * p)
+        if frame < LEAD_IN_FRAMES:
+            groom_lead_in(pose, frame / LEAD_IN_FRAMES)
+        else:
+            entrance(pose, (frame - LEAD_IN_FRAMES) / 24)
     elif clip == "turn":
         joined_turn(pose, p)
     elif clip == "dance" and p < 1:
@@ -804,9 +852,10 @@ def author_scene():
     for name, duration in CLIPS.items():
         scene.timeline_markers.new(name, frame=frame)
         if name == "entrance":
+            scene.timeline_markers.new("groom: approach", frame=frame + LEAD_IN_FRAMES)
             for label, seconds in (("bride: enter", .35), ("bride: wait", 1.85),
-                                   ("groom: arrive", 2.85), ("hands: joined", 3.04)):
-                scene.timeline_markers.new(label, frame=frame + round(seconds * scene.render.fps))
+                                    ("groom: arrive", 2.85), ("hands: joined", 3.04)):
+                scene.timeline_markers.new(label, frame=frame + LEAD_IN_FRAMES + round(seconds * scene.render.fps))
         elif name == "dance":
             for label, beat in (("waltz: second figure", 3), ("waltz: release", 6)):
                 scene.timeline_markers.new(label, frame=frame + int(HOLD_END * duration * beat / 6))

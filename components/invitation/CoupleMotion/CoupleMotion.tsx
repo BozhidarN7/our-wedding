@@ -104,7 +104,7 @@ function PreviewFrame({
 }: {
   target: MotionTarget;
   asset: React.RefObject<SceneAsset | null>;
-  entrance: React.RefObject<number>;
+  entrance: React.RefObject<number | null>;
   onFailure: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -143,7 +143,7 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
   const [target, setTarget] = useState<MotionTarget | null>(null);
   const [story, setStory] = useState<HTMLDivElement | null>(null);
   const asset = useRef<SceneAsset | null>(null);
-  const entrance = useRef(0);
+  const entrance = useRef<number | null>(null);
   const handleFailure = useCallback(() => setFailed(true), []);
   const eligible = allowed && !failed;
 

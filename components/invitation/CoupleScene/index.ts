@@ -1,1 +1,2 @@
-export { CoupleScene, type SceneAsset } from './CoupleScene';
+export { CoupleScene } from './CoupleScene';
+export type { SceneAsset } from './sceneAsset';

@@ -93,7 +93,6 @@
     align-self: start;
     block-size: 100svh;
     pointer-events: none;
-    clip-path: inset(0 0 0 var(--stage-inset));
   }
 
   .framing {

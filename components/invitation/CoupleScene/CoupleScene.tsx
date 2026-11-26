@@ -8,14 +8,13 @@ import {
   Group,
   HemisphereLight,
   LoopOnce,
-  MathUtils,
-  Mesh,
   OrthographicCamera,
   SkinnedMesh,
   WebGLRenderer,
 } from 'three';
-import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createContactShadow } from './contactShadow';
+import { entranceFrame, entranceFraming } from './entranceFraming';
+import { type SceneAsset, loadSceneAsset } from './sceneAsset';
 import { watchStoryScroll } from './storyScroll';
 import {
   type SlotName,
@@ -25,53 +24,14 @@ import {
   storyTimeline,
 } from '@/components/invitation/CoupleMotion/storyTimeline';
 
-const modelUrl = '/couple/couple-blockout-v4.glb';
-const openingGroomX = -1.23;
-const openingBrideX = 1.2;
-const openingClearance = 0.32;
-
 extend({ DirectionalLight, HemisphereLight });
-
-export type SceneAsset = { model: Promise<GLTF>; dispose: () => void };
-
-function loadAsset(): SceneAsset {
-  const abort = new AbortController();
-  const model = (async () => {
-    const response = await fetch(modelUrl, { signal: abort.signal });
-    if (!response.ok) throw new Error('Couple model unavailable');
-    const bytes = await response.arrayBuffer();
-    // The self-contained fixture needs no decoder or remote assets.
-    return new GLTFLoader().parseAsync(bytes, '/couple/');
-  })();
-
-  return {
-    model,
-    dispose() {
-      abort.abort();
-      void model.then(
-        ({ scene }) => {
-          scene.traverse((object) => {
-            if (!(object instanceof Mesh)) return;
-            if (object instanceof SkinnedMesh) object.skeleton.dispose();
-            object.geometry.dispose();
-            const materials = Array.isArray(object.material)
-              ? object.material
-              : [object.material];
-            for (const material of materials) material.dispose();
-          });
-        },
-        () => {},
-      );
-    },
-  };
-}
 
 type CoupleSceneProps = {
   slot: SlotName;
   element: HTMLElement;
   scope: HTMLElement;
   asset: RefObject<SceneAsset | null>;
-  entrance: RefObject<number>;
+  entrance: RefObject<number | null>;
   onFailure: () => void;
   onFrame: () => void;
 };
@@ -159,7 +119,11 @@ export function CoupleScene({
         element,
         slot,
         (next, isVisible, isEntranceVisible) => {
-          entrance.current = advanceEntrance(entrance.current, next.clip);
+          if (next.clip !== 'entrance' || entrance.current !== null)
+            entrance.current = advanceEntrance(
+              entrance.current ?? 0,
+              next.clip,
+            );
           const changed =
             next.clip !== pose.clip ||
             next.seek !== pose.seek ||
@@ -169,7 +133,7 @@ export function CoupleScene({
           const enteringView =
             isEntranceVisible &&
             !entranceVisible &&
-            entrance.current < entranceDuration;
+            (entrance.current ?? 0) < entranceDuration;
           if (!isEntranceVisible) lastEntranceFrame = undefined;
           if (isVisible && (!visible || changed || enteringView))
             store?.getState().invalidate();
@@ -178,16 +142,20 @@ export function CoupleScene({
           pose = next;
         },
       );
-      asset.current ??= loadAsset();
+      asset.current ??= loadSceneAsset();
       const model = await asset.current.model;
       if (retired) return;
 
       const stage = new Group();
+      const groom = model.scene.getObjectByName('GroomRig');
+      if (!groom) throw new Error('Missing groom rig');
+      const groomRestX = groom.position.x;
       const shadow = createContactShadow(model.scene);
       stage.add(shadow.mesh, model.scene);
       mixer = new AnimationMixer(model.scene);
       releaseStage = () => {
         stage.remove(model.scene);
+        groom.position.x = groomRestX;
         mixer?.stopAllAction();
         mixer?.uncacheRoot(model.scene);
         shadow.dispose();
@@ -206,6 +174,9 @@ export function CoupleScene({
       model.scene.traverse((object) => {
         if (object instanceof SkinnedMesh) object.frustumCulled = false;
       });
+      const strideDuration =
+        actions.get('entrance')!.getClip().duration * 1000 - entranceDuration;
+      if (strideDuration <= 0) throw new Error('Missing groom lead-in');
 
       const draw: Parameters<typeof useFrame>[0] = ({
         gl,
@@ -216,52 +187,51 @@ export function CoupleScene({
         if (retired || (!visible && drawn)) return;
         try {
           const opening = pose.clip === 'entrance';
+          // The canvas is viewport-wide; keep the portrait aligned to the artwork area.
+          const scale = Math.max(
+            pose.camera.height / size.height,
+            pose.camera.width / framingWidth,
+          );
+          const left = -framingCenter * scale;
+          const right = (size.width - framingCenter) * scale;
+          const framing = opening
+            ? entranceFraming(left, right, pose.stageX, strideDuration)
+            : null;
+          if (framing) entrance.current ??= framing.start;
+          let entranceTime = entrance.current ?? entranceDuration;
           const playing =
-            opening && entranceVisible && entrance.current < entranceDuration;
+            opening && entranceVisible && entranceTime < entranceDuration;
           if (playing) {
             const now = performance.now();
             if (lastEntranceFrame !== undefined)
-              entrance.current = advanceEntrance(
-                entrance.current,
+              entrance.current = entranceTime = advanceEntrance(
+                entranceTime,
                 pose.clip,
                 now - lastEntranceFrame,
               );
             lastEntranceFrame = now;
           }
           const seek = opening
-            ? entrance.current / entranceDuration
+            ? Math.max(0, entranceTime / entranceDuration)
             : pose.seek;
+          const frame =
+            framing &&
+            entranceFrame(entranceTime, strideDuration, framing.center, seek);
+          groom.position.x = groomRestX + (frame?.groomOffset ?? 0);
           for (const [name, action] of actions) {
             action.setEffectiveWeight(name === pose.clip ? pose.weight : 0);
             if (name === pose.clip)
-              action.time = seek * action.getClip().duration;
+              action.time = frame?.clipTime ?? seek * action.getClip().duration;
           }
           mixer?.update(0);
           stage.position.x = pose.stageX;
           shadow.sample(opening ? seek : 1, pose.stageX);
-          // The canvas is viewport-wide; project into the CSS-defined safe artwork area.
-          const scale = Math.max(
-            pose.camera.height / size.height,
-            pose.camera.width / framingWidth,
-          );
+          const center = frame?.center ?? 0;
           const halfHeight = (scale * size.height) / 2;
-          camera.left = -framingCenter * scale;
-          camera.right = (size.width - framingCenter) * scale;
+          camera.left = left;
+          camera.right = right;
           camera.top = halfHeight;
           camera.bottom = -halfHeight;
-          let center = 0;
-          if (opening && seek < 0.62) {
-            // Frame the groom inside the safe lane and keep the bride beyond the canvas edge.
-            const start = Math.min(
-              0,
-              pose.stageX +
-                openingGroomX -
-                openingClearance +
-                (framingWidth * scale) / 2,
-              pose.stageX + openingBrideX - openingClearance - camera.right,
-            );
-            center = start * (1 - MathUtils.smoothstep(seek, 0, 0.62));
-          }
           camera.position.set(
             center,
             pose.camera.y + (vignette ? 0.12 : 0.48),
@@ -274,7 +244,7 @@ export function CoupleScene({
             drawn = true;
             frameRequest = requestAnimationFrame(onFrame);
           }
-          if (playing && entrance.current < entranceDuration) invalidate();
+          if (playing && entranceTime < entranceDuration) invalidate();
         } catch {
           onFailure();
         }

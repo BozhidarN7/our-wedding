@@ -14,6 +14,7 @@ const durations = {
   celebrate: 2.5,
   idle: 3,
 };
+const leadInDuration = 20 / 24;
 const walkDistance = 0.55;
 const claspEnd = 0.8;
 const beatLength = claspEnd / 6;
@@ -60,7 +61,7 @@ assert.equal(
 );
 assert.deepEqual(
   Object.fromEntries(animations.map((clip) => [clip.name, clip.duration])),
-  durations,
+  { ...durations, entrance: Math.fround(durations.entrance + leadInDuration) },
 );
 assert.equal(
   animations.length,
@@ -175,14 +176,17 @@ const actions = new Map(
 );
 let current;
 function sample(name, progress) {
-  const action = actions.get(name);
+  const action = actions.get(name === 'groom-lead-in' ? 'entrance' : name);
   if (action !== current) {
     current?.stop();
     action.reset().play();
     action.paused = true;
     current = action;
   }
-  action.time = progress * durations[name];
+  action.time =
+    name === 'groom-lead-in'
+      ? progress * leadInDuration
+      : progress * durations[name] + (name === 'entrance' ? leadInDuration : 0);
   mixer.update(0);
   scene.updateMatrixWorld(true);
   return actors.map(({ joints }) =>
@@ -263,6 +267,10 @@ function facing(root, index) {
 const entranceAt = (seconds) =>
   sample('entrance', seconds / durations.entrance);
 const opening = entranceAt(0);
+const strideStart = sample('groom-lead-in', 0);
+for (const joint of Object.values(strideStart[1])) joint.position.x += 0.58;
+matches(strideStart, opening, 'lead-in loop seam');
+entranceAt(0);
 const startBounds = actors.map(({ mesh }, index) => {
   const { min, max } = new Box3().setFromObject(mesh, true);
   return index === 0 ? min.x : max.x;
@@ -275,7 +283,7 @@ const greeting = entranceAt(2.85);
 for (const [index, { name }] of actors.entries()) {
   const bride = index === 0;
   const sign = bride ? 1 : -1;
-  const start = new Vector3(bride ? 1.2 : -1.23, 0, bride ? -0.015 : -0.34);
+  const start = new Vector3(bride ? 1.2 : -1.95, 0, bride ? -0.015 : -0.34);
   const arrived = new Vector3(0.315 * sign, 0, 0.015 * sign);
   const t = bride ? 1.85 : 2.85;
   assert.ok(
@@ -361,11 +369,13 @@ const approachSteps = [
     [1.49, 1.85],
   ],
   [
-    [0, 0.48],
-    [0.5, 1.04],
-    [1.06, 1.63],
-    [1.65, 2.24],
-    [2.26, 2.85],
+    [0, 0.46],
+    [0.48, 0.9],
+    [0.92, 1.26],
+    [1.28, 1.58],
+    [1.6, 1.93],
+    [1.95, 2.35],
+    [2.37, 2.85],
   ],
 ];
 const pivotSteps = [
@@ -382,6 +392,8 @@ const turnAngles = [];
 
 function stepWindows(clip, actor, side) {
   const offset = side === (actor === 0 ? 'L' : 'R') ? 0 : 1;
+  if (clip === 'groom-lead-in')
+    return actor === 0 ? [] : [[offset / 2, (offset + 1) / 2]];
   if (clip === 'entrance') {
     return approachSteps[actor]
       .filter((_, i) => i % 2 === offset)
@@ -467,7 +479,7 @@ function inspectFeet(joints, at, clip, p, index, footAnchors) {
     const tilt = foot.rotation.angleTo(planted.rotation);
     if (clip === 'walk') maxStanceDrift = Math.max(maxStanceDrift, drift);
     if (clip === 'dance') maxWaltzDrift = Math.max(maxWaltzDrift, drift);
-    if (clip === 'entrance' || clip === 'turn') {
+    if (clip === 'groom-lead-in' || clip === 'entrance' || clip === 'turn') {
       maxEntranceDrift = Math.max(maxEntranceDrift, drift);
     }
     const tolerance = footAnchors ? 0.006 : clip === 'walk' ? 0.002 : 0.001;
@@ -515,8 +527,10 @@ for (const [index, { framePalm }] of actors.entries()) {
   );
 }
 
-for (const clip of Object.keys(durations)) {
-  const footAnchors = ['entrance', 'turn', 'dance'].includes(clip)
+for (const clip of [...Object.keys(durations), 'groom-lead-in']) {
+  const footAnchors = ['groom-lead-in', 'entrance', 'turn', 'dance'].includes(
+    clip,
+  )
     ? buildFootAnchors(clip)
     : undefined;
   const poses = [];
@@ -525,7 +539,8 @@ for (const clip of Object.keys(durations)) {
     const at = `${clip} p=${p.toFixed(4)}`;
     const pose = sample(clip, p);
     poses.push(pose);
-    const seconds = p * durations[clip];
+    const seconds =
+      p * (clip === 'groom-lead-in' ? leadInDuration : durations[clip]);
     if (clip === 'entrance' && seconds >= 1.85 && seconds <= 2.85) {
       assert.ok(
         pose[0].root.position.distanceTo(greeting[0].root.position) < 0.002,
