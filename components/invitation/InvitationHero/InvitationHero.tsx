@@ -22,11 +22,32 @@ export function InvitationHero({
     >
       <div className={styles.intro}>
         <h1 className={styles.title} id="invitation-title">
-          {firstName}{' '}
-          <span>
-            <em>и</em>
-            {` ${secondName}`}
+          <span className={styles.titleLine}>
+            <span className={styles.titleInk}>{firstName}</span>
+          </span>{' '}
+          <span className={styles.titleLine}>
+            <span className={styles.titleInk}>
+              <em>и</em>{' '}
+              {secondName}
+            </span>
           </span>
+          {animated && (
+            <svg
+              className={styles.flourish}
+              viewBox="0 0 240 30"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                pathLength="1"
+                d="M2 24C47 3 95 3 145 16c24 6 60 10 93-5"
+              />
+              <path
+                pathLength="1"
+                d="M220 8c-32 21-65 22-103 11C75 7 47 10 24 19"
+              />
+            </svg>
+          )}
         </h1>
         <div className={styles.date}>
           <span className="eyebrow">Сватбена дата</span>

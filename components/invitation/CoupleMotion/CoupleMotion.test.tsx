@@ -9,16 +9,18 @@ const scene = vi.hoisted(() =>
     ({
       entrance,
       asset,
+      onClasp,
       onFrame,
       onFailure,
       profile,
     }: {
       entrance: { current: number | null };
       asset: { current: unknown };
+      onClasp: () => void;
       onFrame: () => void;
       onFailure: () => void;
       profile: StoryProfile;
-    }) => ({ entrance, asset, onFrame, onFailure, profile }),
+    }) => ({ entrance, asset, onClasp, onFrame, onFailure, profile }),
   ),
 );
 
@@ -121,6 +123,24 @@ test('defers the scene until the story is near and shows only a completed frame'
 
   setNear(false, -200);
   expect(container.querySelector('canvas')).toBe(canvas);
+});
+
+test('keeps the handclasp cue on the story when the scene is reframed', () => {
+  const { container } = renderPreview();
+  setNear(true);
+  const sceneCallbacks = scene.mock.lastCall![0];
+  act(() => sceneCallbacks.onFrame());
+  expect(container.querySelector('[data-couple-clasped]')).toBeNull();
+
+  act(() => sceneCallbacks.onClasp());
+  const story = container.querySelector('[data-couple-clasped]');
+  expect(story).not.toBeNull();
+
+  act(() => {
+    layout.matches = true;
+    layout.dispatchEvent(new Event('change'));
+  });
+  expect(container.querySelector('[data-couple-clasped]')).toBe(story);
 });
 
 test.each([

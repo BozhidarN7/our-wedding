@@ -103,12 +103,14 @@ function PreviewFrame({
   profile,
   asset,
   entrance,
+  onClasp,
   onFailure,
 }: {
   target: MotionTarget;
   profile: StoryProfile;
   asset: React.RefObject<SceneAsset | null>;
   entrance: React.RefObject<number | null>;
+  onClasp: () => void;
   onFailure: () => void;
 }) {
   const [ready, setReady] = useState(false);
@@ -128,6 +130,7 @@ function PreviewFrame({
           profile={profile}
           asset={asset}
           entrance={entrance}
+          onClasp={onClasp}
           onFailure={onFailure}
           onFrame={onFrame}
         />
@@ -147,10 +150,12 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
     ? 'wide'
     : 'compact';
   const [failed, setFailed] = useState(false);
+  const [clasped, setClasped] = useState(false);
   const [target, setTarget] = useState<MotionTarget | null>(null);
   const [story, setStory] = useState<HTMLDivElement | null>(null);
   const asset = useRef<SceneAsset | null>(null);
   const entrance = useRef<number | null>(null);
+  const handleClasp = useCallback(() => setClasped(true), []);
   const handleFailure = useCallback(() => setFailed(true), []);
   const unavailable = failed || availability === 'unavailable';
   const eligible = availability === 'allowed' && !failed;
@@ -192,6 +197,7 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
   return (
     <div
       className={className}
+      data-couple-clasped={clasped || undefined}
       data-couple-unavailable={unavailable || undefined}
       ref={setStory}
     >
@@ -203,6 +209,7 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
           profile={profile}
           asset={asset}
           entrance={entrance}
+          onClasp={handleClasp}
           onFailure={handleFailure}
         />
       )}

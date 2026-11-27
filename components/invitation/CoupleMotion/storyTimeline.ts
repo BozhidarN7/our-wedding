@@ -14,6 +14,8 @@ type Beat = Exclude<Clip, 'entrance' | 'dip'> | 'welcome' | 'finale';
 export type StoryRange = { beat: Beat; start: number; end: number };
 
 export const entranceDuration = 4000;
+// The authored entrance finishes the handclasp at 3.04s, after the lead-in.
+export const entranceClaspTime = 3040;
 const waltzHoldEnd = 0.8;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 

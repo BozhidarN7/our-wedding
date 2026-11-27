@@ -20,6 +20,7 @@ import {
   type StoryProfile,
   advanceEntrance,
   clips,
+  entranceClaspTime,
   entranceDuration,
   storyTimeline,
 } from '@/components/invitation/CoupleMotion/storyTimeline';
@@ -32,6 +33,7 @@ type CoupleSceneProps = {
   scope: HTMLElement;
   asset: RefObject<SceneAsset | null>;
   entrance: RefObject<number | null>;
+  onClasp: () => void;
   onFailure: () => void;
   onFrame: () => void;
 };
@@ -59,6 +61,7 @@ export function CoupleScene({
   scope,
   asset,
   entrance,
+  onClasp,
   onFailure,
   onFrame,
 }: CoupleSceneProps) {
@@ -199,6 +202,7 @@ export function CoupleScene({
             : null;
           if (framing) entrance.current ??= framing.start;
           let entranceTime = entrance.current ?? entranceDuration;
+          const beforeClasp = entranceTime < entranceClaspTime;
           const playing =
             opening && entranceVisible && entranceTime < entranceDuration;
           if (playing) {
@@ -236,6 +240,7 @@ export function CoupleScene({
           camera.lookAt(center, pose.camera.y, 0);
           camera.updateProjectionMatrix();
           gl.render(scene, camera);
+          if (beforeClasp && entranceTime >= entranceClaspTime) onClasp();
           if (!drawn) {
             drawn = true;
             frameRequest = requestAnimationFrame(onFrame);
@@ -276,7 +281,7 @@ export function CoupleScene({
       root.unmount();
       canvas.remove();
     };
-  }, [asset, element, entrance, onFailure, onFrame, profile, scope]);
+  }, [asset, element, entrance, onClasp, onFailure, onFrame, profile, scope]);
 
   return <div ref={surface} style={{ position: 'absolute', inset: 0 }} />;
 }
