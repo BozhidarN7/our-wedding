@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  type SlotName,
+  type StoryProfile,
   type StoryRange,
   storyPosition,
   storyRanges,
@@ -10,75 +10,84 @@ import {
 
 export function watchStoryScroll(
   scope: HTMLElement,
-  element: HTMLElement,
-  slot: SlotName,
+  profile: StoryProfile,
   onPose: (
     pose: ReturnType<typeof storyTimeline>,
-    visible: boolean,
     entranceVisible: boolean,
+    offsetY: number,
   ) => void,
 ) {
   const invitation = scope.querySelector('[data-couple-cue="invitation"]');
-  if (!invitation) throw new Error('Missing couple story cue');
+  const compact = profile === 'compact';
+  const opening = compact && scope.querySelector('[data-couple-opening]');
+  if (!invitation || (compact && !opening))
+    throw new Error('Missing couple story cue');
   const masthead =
-    slot === 'hero' && document.querySelector('[data-invitation-masthead]');
+    compact && document.querySelector('[data-invitation-masthead]');
 
   gsap.registerPlugin(ScrollTrigger);
   let ranges: StoryRange[] = [];
-  let dockTop = 0;
-  let dockHeight = 0;
-  let docked = false;
-  let portraitHeight = 0;
+  let openingTop = 0;
+  let openingBottom = 0;
+  let mastheadHeight = 0;
+  let viewport = 0;
   let frame = 0;
   let retired = false;
   const measure = () => {
     const scroll = window.scrollY;
-    const viewport = window.innerHeight;
-    const { top, height } = element.getBoundingClientRect();
-    if (slot === 'hero') {
-      dockTop = masthead ? masthead.getBoundingClientRect().height : 0;
-      dockHeight = parseFloat(getComputedStyle(element).scrollMarginBlockEnd);
-      element.style.setProperty('--couple-dock-top', `${dockTop}px`);
+    viewport = window.innerHeight;
+    if (opening) {
+      const { top, bottom } = opening.getBoundingClientRect();
+      openingTop = top + scroll;
+      openingBottom = bottom + scroll;
+      mastheadHeight = masthead ? masthead.getBoundingClientRect().height : 0;
     }
-    ranges = storyRanges(slot, {
+    ranges = storyRanges(profile, {
       viewport,
       maxScroll: ScrollTrigger.maxScroll(window),
-      top: top + scroll,
-      height,
+      openingBottom,
       invitation: invitation.getBoundingClientRect().top + scroll,
     });
   };
-  const entranceVisibility = 0.35;
   const sample = () => {
-    const { top, bottom, height } = element.getBoundingClientRect();
-    if (slot === 'hero') {
-      const nextDocked = top <= dockTop;
-      if (nextDocked !== docked) {
-        docked = nextDocked;
-        element.toggleAttribute('data-couple-docked', docked);
-      }
-      if (docked) {
-        const nextHeight = Math.min(
-          height,
-          Math.max(dockHeight, Math.round(bottom - dockTop)),
-        );
-        if (nextHeight !== portraitHeight) {
-          portraitHeight = nextHeight;
-          element.style.setProperty(
-            '--couple-portrait-visible',
-            `${nextHeight}px`,
-          );
-        }
-      }
-    }
-    const visibleHeight =
-      Math.min(bottom, window.innerHeight) - Math.max(top, 0);
-    const { beat, progress } = storyPosition(ranges, window.scrollY);
-    onPose(
-      storyTimeline(slot, beat, progress),
-      docked || visibleHeight > 0,
-      visibleHeight > 0 && visibleHeight >= entranceVisibility * height,
+    const scroll = window.scrollY;
+    const { beat, progress } = storyPosition(ranges, scroll);
+    const pose = storyTimeline(profile, beat, progress);
+    // Match the camera's width constraint before reserving space for heads.
+    const frameHeight = Math.min(
+      viewport,
+      (window.innerWidth * pose.camera.height) / pose.camera.width,
     );
+    const danceOffset = Math.max(
+      0,
+      Math.min(
+        mastheadHeight / 2,
+        mastheadHeight + 8 + 0.365 * frameHeight - viewport / 2,
+      ),
+    );
+    let offsetY = danceOffset;
+    let entranceVisible = !compact;
+    if (opening && (beat === 'welcome' || beat === 'turn')) {
+      const height = openingBottom - openingTop;
+      const visibleHeight =
+        Math.min(openingBottom - scroll, viewport) -
+        Math.max(openingTop - scroll, mastheadHeight);
+      entranceVisible =
+        beat === 'welcome' && height > 0 && visibleHeight >= 0.35 * height;
+
+      // Frame the opening as it scrolls in, then center the camera during the turn.
+      const half = Math.min(height, Math.max(0, viewport - mastheadHeight)) / 2;
+      const openingCenter =
+        openingTop + height / 2 - Math.min(scroll, ranges[0].end);
+      const center = Math.max(
+        mastheadHeight + half,
+        Math.min(openingCenter, viewport - half),
+      );
+      const blend =
+        beat === 'turn' ? progress * progress * (3 - 2 * progress) : 0;
+      offsetY += (center - viewport / 2 - danceOffset) * (1 - blend);
+    }
+    onPose(pose, entranceVisible, offsetY);
   };
   const context = gsap.context(() => {
     measure();
@@ -104,12 +113,9 @@ export function watchStoryScroll(
   }
 
   const resize = new ResizeObserver(refresh);
-  for (const node of [scope, element, invitation]) resize.observe(node);
+  for (const node of [scope, invitation]) resize.observe(node);
+  if (opening) resize.observe(opening);
   if (masthead) resize.observe(masthead);
-  const visibility = new IntersectionObserver(sample, {
-    threshold: [0, entranceVisibility],
-  });
-  visibility.observe(element);
   for (const event of ['hashchange', 'popstate', 'pageshow', 'resize']) {
     window.addEventListener(event, refresh);
   }
@@ -121,10 +127,6 @@ export function watchStoryScroll(
     retired = true;
     cancelAnimationFrame(frame);
     resize.disconnect();
-    visibility.disconnect();
-    element.removeAttribute('data-couple-docked');
-    element.style.removeProperty('--couple-dock-top');
-    element.style.removeProperty('--couple-portrait-visible');
     for (const event of ['hashchange', 'popstate', 'pageshow', 'resize']) {
       window.removeEventListener(event, refresh);
     }

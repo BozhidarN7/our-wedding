@@ -1,6 +1,5 @@
 .story {
   --couple-bleed: calc((100% - 100cqi) / 2);
-  --couple-dock-height: clamp(6rem, 21svh, 11rem);
   --couple-light: radial-gradient(
     ellipse at 50% 45%,
     #faf1e6 12%,
@@ -8,6 +7,7 @@
   );
 
   container-type: inline-size;
+  isolation: isolate;
 }
 
 .opening {
@@ -19,18 +19,43 @@
 }
 
 .stage {
-  display: none;
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
 }
 
-.story:has([data-couple-slot='hero'] [data-frame='ready'])
-  .flow
-  :where(section[id], :focus-visible) {
-  scroll-margin-block-start: calc(
-    var(--masthead-clearance) + var(--couple-dock-height) + var(--space-3)
-  );
+@media not all and (min-width: 64rem) and (min-height: 36rem) {
+  /* Raise the copy without raising the page washes over the stage. */
+  .flow :global(.site-shell) > :not([data-couple-opening]) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .story:has([data-frame='ready']) {
+    --wedding-event-surface: color-mix(
+      in srgb,
+      var(--color-warm-beige) 60%,
+      transparent
+    );
+  }
+
+  .story:has([data-frame='ready'])
+    .flow
+    :where(h1, h2, h3, p, summary, li, time, dt, dd, :global(.eyebrow)) {
+    --copy-halo: var(--couple-copy-surface, var(--surface-page));
+
+    text-shadow:
+      0 0 0.26em var(--copy-halo),
+      0 0 0.38em var(--copy-halo);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .stage {
+    display: none;
+  }
+
   .farewell {
     display: grid;
     grid-column: 1 / -1;
@@ -58,7 +83,6 @@
     );
 
     display: grid;
-    isolation: isolate;
   }
 
   .flow {
@@ -82,13 +106,6 @@
         #f8ebe1 43%,
         var(--surface-page) 82%
       );
-  }
-
-  .stage {
-    position: fixed;
-    inset: 0;
-    display: block;
-    pointer-events: none;
   }
 
   .framing {

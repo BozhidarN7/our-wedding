@@ -27,7 +27,7 @@
   padding: clamp(var(--space-4), 3vw, var(--space-6));
   border: var(--border-subtle);
   border-block-start-color: var(--color-dusty-rose);
-  background: var(--color-warm-beige);
+  background: var(--wedding-event-surface, var(--color-warm-beige));
 }
 
 .event h3 {
@@ -82,7 +82,35 @@
   flex: none;
 }
 
+@media not all and (min-width: 64rem) and (min-height: 36rem) {
+  :global(:has(> [data-couple-stage] [data-frame='ready']))
+    :is(
+      .celebration > :is(p, h2),
+      .event > :is(h3, p),
+      .event :is(dt, dd:not(.location)),
+      .location > span,
+      .mapLink > span
+    ) {
+    position: relative;
+    isolation: isolate;
+    inline-size: fit-content;
+
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0 -0.4rem;
+      border-radius: 0.3rem;
+      background: color-mix(in srgb, var(--surface-page) 82%, transparent);
+      filter: blur(0.32rem);
+      pointer-events: none;
+      content: '';
+    }
+  }
+}
+
 .schedule {
+  --couple-copy-surface: var(--color-light-rose);
+
   background: var(--color-light-rose);
 }
 

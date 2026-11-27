@@ -38,21 +38,23 @@ export function InvitationHero({
         </p>
       </div>
 
-      <figure
-        className={styles.dance}
-        aria-label={`Танцът на ${firstName} и ${secondName}`}
-      >
+      {animated ? (
         <div
-          className={styles.art}
-          data-couple-slot={animated ? 'hero' : undefined}
+          className={styles.opening}
+          data-couple-opening
           aria-hidden="true"
+        />
+      ) : (
+        <figure
+          className={styles.dance}
+          aria-label={`Танцът на ${firstName} и ${secondName}`}
         >
-          {!animated && (
-            // eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP
+          <div className={styles.art} aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
             <img src="/couple/dance.webp" alt="" fetchPriority="high" />
-          )}
-        </div>
-      </figure>
+          </div>
+        </figure>
+      )}
       <div className={styles.letter}>
         <div className={styles.message}>
           <h2 data-couple-cue={animated ? 'invitation' : undefined}>

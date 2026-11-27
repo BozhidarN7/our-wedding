@@ -10,12 +10,11 @@ import {
 const measurements = {
   viewport: 800,
   maxScroll: 4200,
-  top: 600,
-  height: 450,
+  openingBottom: 1050,
   invitation: 1130,
 };
 
-test.each(['wide', 'hero'] as const)(
+test.each(['wide', 'compact'] as const)(
   'keeps the countdown moving and each dance figure fills its scroll range (%s)',
   (slot) => {
     const ranges = storyRanges(slot, measurements);
@@ -49,7 +48,7 @@ test.each(['wide', 'hero'] as const)(
   },
 );
 
-test.each(['wide', 'hero'] as const)(
+test.each(['wide', 'compact'] as const)(
   'stages the spin and cross-body pass once each in the middle, between waltz figures (%s)',
   (slot) => {
     const ranges = storyRanges(slot, measurements);
@@ -74,7 +73,7 @@ test.each(['wide', 'hero'] as const)(
   },
 );
 
-test.each(['wide', 'hero'] as const)(
+test.each(['wide', 'compact'] as const)(
   'scrubs into the dip and only reaches the full pose at page bottom (%s)',
   (slot) => {
     const { maxScroll } = measurements;
@@ -118,18 +117,54 @@ test('the once-per-visit entrance holds after playback or a jump to later choreo
   }
 });
 
-test('lets a visitor reveal the whole phone portrait before scrubbing the turn', () => {
-  const phone = { ...measurements, viewport: 844, top: 482, height: 441 };
-  const ranges = storyRanges('hero', phone);
-  expect(storyPosition(ranges, 100).beat).toBe('welcome');
-  expect(storyPosition(ranges, 120).beat).toBe('turn');
+test('keeps the short phone in the welcome beat through the opening reveal', () => {
+  const phone = {
+    ...measurements,
+    viewport: 568,
+    openingBottom: 805,
+    invitation: 829,
+  };
+  const ranges = storyRanges('compact', phone);
+  const fullyRevealed = phone.openingBottom - phone.viewport;
+  const turnStart = ranges[0].end;
+  expect(turnStart).toBeGreaterThan(fullyRevealed);
+  expect(turnStart).toBeLessThan(fullyRevealed + 0.15 * phone.viewport);
+  expect(storyPosition(ranges, fullyRevealed).beat).toBe('welcome');
+  expect(storyPosition(ranges, turnStart)).toEqual({
+    beat: 'turn',
+    progress: 0,
+  });
 });
 
-test.each(['wide', 'hero'] as const)(
-  'still plays the entrance on a tall %s viewport that already shows the invitation',
-  (slot) => {
-    const ranges = storyRanges(slot, { ...measurements, viewport: 1440 });
-    expect(storyPosition(ranges, 0).beat).toBe('welcome');
-    expect(storyPosition(ranges, 30).beat).toBe('welcome');
-  },
-);
+test('keeps the welcome on a tall phone even with the letter peeking into view', () => {
+  const ranges = storyRanges('compact', {
+    ...measurements,
+    viewport: 1024,
+    openingBottom: 879,
+    invitation: 903,
+  });
+  expect(storyPosition(ranges, 0).beat).toBe('welcome');
+  expect(storyPosition(ranges, 80).beat).toBe('welcome');
+  expect(storyPosition(ranges, 130).beat).toBe('turn');
+});
+
+test('preserves the desktop welcome thresholds', () => {
+  expect(storyRanges('wide', measurements)[0].end).toBe(426);
+  const ranges = storyRanges('wide', { ...measurements, viewport: 1440 });
+  expect(ranges[0].end).toBe(0.08 * 1440);
+  expect(storyPosition(ranges, 30).beat).toBe('welcome');
+});
+
+test('a compact deep link seeks the current pose and consumes the entrance on return', () => {
+  const ranges = storyRanges('compact', measurements);
+  const { beat, progress } = storyPosition(ranges, 2400);
+  const current = storyTimeline('compact', beat, progress);
+  expect(current.clip).not.toBe('entrance');
+  expect(current.seek).toBeGreaterThan(0);
+
+  const skipped = advanceEntrance(0, current.clip);
+  const welcome = storyPosition(ranges, 0);
+  const { clip } = storyTimeline('compact', welcome.beat, welcome.progress);
+  expect(clip).toBe('entrance');
+  expect(advanceEntrance(skipped, clip)).toBe(entranceDuration);
+});

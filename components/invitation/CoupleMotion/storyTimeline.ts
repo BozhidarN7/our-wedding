@@ -1,6 +1,6 @@
 export const wideStoryQuery = '(min-width: 64rem) and (min-height: 36rem)';
 
-export type SlotName = 'wide' | 'hero';
+export type StoryProfile = 'wide' | 'compact';
 export const clips = [
   'entrance',
   'turn',
@@ -24,29 +24,26 @@ export function advanceEntrance(time: number, clip: Clip, elapsed = 0) {
 }
 
 export function storyRanges(
-  slot: SlotName,
+  profile: StoryProfile,
   {
     viewport,
     maxScroll,
-    top,
-    height,
+    openingBottom,
     invitation,
   }: {
     viewport: number;
     maxScroll: number;
-    top: number;
-    height: number;
+    openingBottom: number;
     invitation: number;
   },
 ): StoryRange[] {
-  const reveal = top + height - viewport + 0.06 * height;
   const opening =
-    slot === 'wide'
+    profile === 'wide'
       ? Math.max(0.08 * viewport, invitation - 0.88 * viewport)
       : Math.max(
-          top - 0.66 * viewport,
-          Math.min(0.14 * viewport, 0.24 * top),
-          Math.min(reveal, top - 0.42 * viewport),
+          0.1 * viewport,
+          openingBottom - 0.9 * viewport,
+          invitation - viewport,
         );
   const start = Math.max(0, Math.min(opening, maxScroll * 0.5));
   if (maxScroll <= 0) return [{ beat: 'welcome', start: 0, end: 0 }];
@@ -92,13 +89,17 @@ export function storyPosition(ranges: readonly StoryRange[], scroll: number) {
   };
 }
 
-export function storyTimeline(slot: SlotName, beat: Beat, progress: number) {
+export function storyTimeline(
+  profile: StoryProfile,
+  beat: Beat,
+  progress: number,
+) {
   const p = clamp(Number.isFinite(progress) ? progress : 0);
-  const wide = slot === 'wide';
+  const wide = profile === 'wide';
   const camera = {
     y: wide ? 0.91 : 0.93,
-    height: wide ? 2.42 : 2.12,
-    width: wide ? 2.24 : 1.62,
+    height: wide ? 2.42 : 2.65,
+    width: wide ? 2.24 : 1.86,
   };
   let clip: Clip = 'entrance';
   let seek = 1;

@@ -17,7 +17,7 @@ import { entranceFrame, entranceFraming } from './entranceFraming';
 import { type SceneAsset, loadSceneAsset } from './sceneAsset';
 import { watchStoryScroll } from './storyScroll';
 import {
-  type SlotName,
+  type StoryProfile,
   advanceEntrance,
   clips,
   entranceDuration,
@@ -27,7 +27,7 @@ import {
 extend({ DirectionalLight, HemisphereLight });
 
 type CoupleSceneProps = {
-  slot: SlotName;
+  profile: StoryProfile;
   element: HTMLElement;
   scope: HTMLElement;
   asset: RefObject<SceneAsset | null>;
@@ -54,7 +54,7 @@ function SceneContents({
 }
 
 export function CoupleScene({
-  slot,
+  profile,
   element,
   scope,
   asset,
@@ -67,8 +67,10 @@ export function CoupleScene({
   useEffect(() => {
     const host = surface.current;
     if (!host) return;
-    const wide = slot === 'wide';
-    const framing = element.querySelector<HTMLElement>('[data-couple-framing]');
+    const wide = profile === 'wide';
+    const framing = wide
+      ? element.querySelector<HTMLElement>('[data-couple-framing]')
+      : null;
     const canvas = document.createElement('canvas');
     canvas.style.display = 'block';
     host.append(canvas);
@@ -86,10 +88,10 @@ export function CoupleScene({
     let height = 0;
     let framingWidth = 0;
     let framingCenter = 0;
-    let visible = false;
     let entranceVisible = false;
+    let offsetY = 0;
     let lastEntranceFrame: number | undefined;
-    let pose = storyTimeline(slot, 'welcome', 0);
+    let pose = storyTimeline(profile, 'welcome', 0);
     const camera = Object.assign(
       new OrthographicCamera(-1, 1, 1, -1, 0.1, 20),
       { manual: true },
@@ -115,9 +117,8 @@ export function CoupleScene({
       if (retired) return;
       releaseScroll = watchStoryScroll(
         scope,
-        element,
-        slot,
-        (next, isVisible, isEntranceVisible) => {
+        profile,
+        (next, isEntranceVisible, nextOffsetY) => {
           if (next.clip !== 'entrance' || entrance.current !== null)
             entrance.current = advanceEntrance(
               entrance.current ?? 0,
@@ -128,16 +129,16 @@ export function CoupleScene({
             next.seek !== pose.seek ||
             next.camera.height !== pose.camera.height ||
             next.camera.width !== pose.camera.width ||
-            next.camera.y !== pose.camera.y;
+            next.camera.y !== pose.camera.y ||
+            nextOffsetY !== offsetY;
           const enteringView =
             isEntranceVisible &&
             !entranceVisible &&
             (entrance.current ?? 0) < entranceDuration;
           if (!isEntranceVisible) lastEntranceFrame = undefined;
-          if (isVisible && (!visible || changed || enteringView))
-            store?.getState().invalidate();
-          visible = isVisible;
+          if (changed || enteringView) store?.getState().invalidate();
           entranceVisible = isEntranceVisible;
+          offsetY = nextOffsetY;
           pose = next;
         },
       );
@@ -183,7 +184,7 @@ export function CoupleScene({
         scene,
         size,
       }) => {
-        if (retired || (!visible && drawn)) return;
+        if (retired) return;
         try {
           const opening = pose.clip === 'entrance';
           // The canvas is viewport-wide; keep the portrait aligned to the artwork area.
@@ -229,8 +230,8 @@ export function CoupleScene({
           const halfHeight = (scale * size.height) / 2;
           camera.left = left;
           camera.right = right;
-          camera.top = halfHeight;
-          camera.bottom = -halfHeight;
+          camera.top = halfHeight + offsetY * scale;
+          camera.bottom = -halfHeight + offsetY * scale;
           camera.position.set(center, pose.camera.y + 0.48, 4);
           camera.lookAt(center, pose.camera.y, 0);
           camera.updateProjectionMatrix();
@@ -275,7 +276,7 @@ export function CoupleScene({
       root.unmount();
       canvas.remove();
     };
-  }, [asset, element, entrance, onFailure, onFrame, scope, slot]);
+  }, [asset, element, entrance, onFailure, onFrame, profile, scope]);
 
   return <div ref={surface} style={{ position: 'absolute', inset: 0 }} />;
 }

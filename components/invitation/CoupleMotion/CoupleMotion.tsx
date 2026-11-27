@@ -12,8 +12,7 @@ import {
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './CoupleMotion.module.css';
-import { wideStoryQuery } from './storyTimeline';
-import type { SlotName } from './storyTimeline';
+import { type StoryProfile, wideStoryQuery } from './storyTimeline';
 import type { SceneAsset } from '@/components/invitation/CoupleScene';
 
 const CoupleScene = dynamic(
@@ -63,12 +62,16 @@ function subscribeToEligibility(onChange: () => void) {
   };
 }
 
-function canShowMotion() {
-  return (
-    !document.hidden &&
-    !window.matchMedia(reducedMotionQuery).matches &&
-    !getConnection()?.saveData
-  );
+function motionAvailability() {
+  if (
+    window.matchMedia(reducedMotionQuery).matches ||
+    getConnection()?.saveData ||
+    typeof IntersectionObserver === 'undefined' ||
+    typeof ResizeObserver === 'undefined'
+  ) {
+    return 'unavailable';
+  }
+  return document.hidden ? 'suspended' : 'allowed';
 }
 
 class SceneBoundary extends Component<
@@ -91,18 +94,19 @@ class SceneBoundary extends Component<
 }
 
 type MotionTarget = {
-  slot: SlotName;
   element: HTMLElement;
   scope: HTMLElement;
 };
 
 function PreviewFrame({
   target,
+  profile,
   asset,
   entrance,
   onFailure,
 }: {
   target: MotionTarget;
+  profile: StoryProfile;
   asset: React.RefObject<SceneAsset | null>;
   entrance: React.RefObject<number | null>;
   onFailure: () => void;
@@ -121,6 +125,7 @@ function PreviewFrame({
       <SceneBoundary onFailure={onFailure}>
         <CoupleScene
           {...target}
+          profile={profile}
           asset={asset}
           entrance={entrance}
           onFailure={onFailure}
@@ -133,19 +138,22 @@ function PreviewFrame({
 }
 
 export function CoupleMotion({ className, children }: CoupleMotionProps) {
-  const allowed = useSyncExternalStore(
+  const availability = useSyncExternalStore(
     subscribeToEligibility,
-    canShowMotion,
-    () => false,
+    motionAvailability,
+    () => 'checking',
   );
-  const wide = useSyncExternalStore(subscribeToLayout, isWide, () => false);
+  const profile = useSyncExternalStore(subscribeToLayout, isWide, () => false)
+    ? 'wide'
+    : 'compact';
   const [failed, setFailed] = useState(false);
   const [target, setTarget] = useState<MotionTarget | null>(null);
   const [story, setStory] = useState<HTMLDivElement | null>(null);
   const asset = useRef<SceneAsset | null>(null);
   const entrance = useRef<number | null>(null);
   const handleFailure = useCallback(() => setFailed(true), []);
-  const eligible = allowed && !failed;
+  const unavailable = failed || availability === 'unavailable';
+  const eligible = availability === 'allowed' && !failed;
 
   useEffect(
     () => () => {
@@ -156,42 +164,43 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
   );
 
   useEffect(() => {
-    if (!story || !eligible || !('IntersectionObserver' in window)) return;
-    const slot = wide ? 'wide' : 'hero';
-    const element = story.querySelector<HTMLElement>(
-      `[data-couple-slot="${slot}"]`,
-    );
+    if (!story || !eligible || target?.scope === story) return;
+    const element = story.querySelector<HTMLElement>('[data-couple-stage]');
     if (!element) return;
     let settled = false;
     const near = new IntersectionObserver(
       ([entry]) => {
-        // A restored scroll position may already be below the compact portrait.
+        // A restored scroll position can already be below the story.
         if (
           settled ||
           (!entry.isIntersecting && entry.boundingClientRect.bottom > 0)
         )
           return;
         settled = true;
-        setTarget({ slot, element, scope: story });
+        setTarget({ element, scope: story });
         near.disconnect();
       },
       { rootMargin: '200px' },
     );
-    near.observe(element);
+    near.observe(story);
     return () => {
       settled = true;
       near.disconnect();
-      setTarget(null);
     };
-  }, [eligible, story, wide]);
+  }, [eligible, story, target]);
 
   return (
-    <div className={className} ref={setStory}>
+    <div
+      className={className}
+      data-couple-unavailable={unavailable || undefined}
+      ref={setStory}
+    >
       {children}
-      {eligible && target && (target.slot === 'wide') === wide && (
+      {eligible && target && target.scope === story && (
         <PreviewFrame
-          key={target.slot}
+          key={profile}
           target={target}
+          profile={profile}
           asset={asset}
           entrance={entrance}
           onFailure={handleFailure}

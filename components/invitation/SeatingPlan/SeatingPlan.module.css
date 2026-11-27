@@ -27,17 +27,19 @@
 }
 
 .diagram {
+  --diagram-surface: color-mix(
+    in srgb,
+    var(--color-classic-sage) 60%,
+    var(--surface-page)
+  );
+
   display: block;
   inline-size: 100%;
   block-size: auto;
   padding: var(--space-2);
   border: var(--border-subtle);
   border-radius: var(--radius-panel);
-  background: color-mix(
-    in srgb,
-    var(--color-classic-sage) 60%,
-    var(--surface-page)
-  );
+  background: var(--diagram-surface);
 }
 
 .table,
@@ -73,6 +75,23 @@
 
 .teamLabel {
   font-size: 16px;
+}
+
+@media (forced-colors: none) and ((width < 64rem) or (height < 36rem)) {
+  :global(:has(> [data-couple-stage] [data-frame='ready'])) .diagram {
+    background: color-mix(in srgb, var(--diagram-surface) 30%, transparent);
+
+    :is(.table, .chair, .teamTable) {
+      fill-opacity: 0.45;
+    }
+
+    :is(.number, .teamLabel) {
+      paint-order: stroke;
+      stroke: var(--surface-page);
+      stroke-width: 2px;
+      stroke-linejoin: round;
+    }
+  }
 }
 
 @media (min-width: 48rem) {

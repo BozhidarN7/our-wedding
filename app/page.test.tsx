@@ -44,7 +44,7 @@ test('puts the invitation sections, navigation targets, and RSVP links together'
 
 test('keeps the dance still and invitation when 3D is explicitly disabled', () => {
   vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', '0');
-  render(<Home />);
+  const { container } = render(<Home />);
 
   const dance = screen.getByRole('figure', {
     name: 'Танцът на Божидар и Сиси',
@@ -54,21 +54,33 @@ test('keeps the dance still and invitation when 3D is explicitly disabled', () =
   );
   expect(dance.querySelector('canvas, button')).toBeNull();
   expect(
+    container.querySelector('[data-couple-opening], [data-couple-stage]'),
+  ).toBeNull();
+  expect(
     screen.getByRole('heading', { name: 'Нашата история продължава с вас…' }),
   ).toBeDefined();
 });
 
-test('enables the dance story without a hero poster or toggle', () => {
+test('keeps a decorative opening between the intro and letter and a separate stage', () => {
   vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', undefined);
   const { container } = render(<Home />);
 
-  const hero = container.querySelector('[data-couple-slot="hero"]')!;
-  const stage = container.querySelector('[data-couple-slot="wide"]')!;
+  const opening = container.querySelector('[data-couple-opening]')!;
+  const stage = container.querySelector('[data-couple-stage]')!;
+  const hero = screen.getByRole('region', { name: 'Божидар и Сиси' });
 
-  expect(hero.closest('figure')!.querySelector('img, button')).toBeNull();
-  expect(stage.querySelector('img, button')).toBeNull();
-  expect(container.querySelectorAll('[data-couple-slot]')).toHaveLength(2);
-  for (const element of [hero, stage]) {
+  expect(
+    hero.querySelector('figure, img[src="/couple/dance.webp"], canvas'),
+  ).toBeNull();
+  expect(
+    opening.previousElementSibling?.querySelector('a[href="/rsvp"]'),
+  ).not.toBeNull();
+  expect(
+    opening.nextElementSibling?.querySelector('[data-couple-cue="invitation"]'),
+  ).not.toBeNull();
+  expect(hero.contains(stage)).toBe(false);
+  expect(container.querySelectorAll('[data-couple-stage]')).toHaveLength(1);
+  for (const element of [opening, stage]) {
     expect(element.getAttribute('aria-hidden')).toBe('true');
     expect(element.querySelector('a, button')).toBeNull();
   }

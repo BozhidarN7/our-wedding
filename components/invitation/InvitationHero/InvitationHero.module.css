@@ -91,15 +91,12 @@
   gap: var(--space-5);
 }
 
-.animated .art {
-  aspect-ratio: auto;
-  block-size: min(113vw, 65svh);
-  margin-inline: var(--couple-bleed);
-  scroll-margin-block-end: var(--couple-dock-height);
+.opening {
+  block-size: min(110vw, 72svh, 30rem);
 }
 
-.animated .dance {
-  inline-size: 100%;
+:global([data-couple-unavailable]) .opening {
+  display: none;
 }
 
 @media (min-width: 48rem) {
@@ -116,7 +113,7 @@
 
 @media (min-width: 64rem) and (min-height: 36rem),
   (prefers-reduced-motion: reduce) {
-  .animated .dance {
+  .opening {
     display: none;
   }
 }

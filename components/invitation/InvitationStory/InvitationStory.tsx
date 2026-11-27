@@ -35,7 +35,7 @@ export function InvitationStory({ rsvpLink }: InvitationStoryProps) {
   return (
     <CoupleMotion className={styles.story}>
       <div className={styles.flow}>{flow}</div>
-      <div className={styles.stage} data-couple-slot="wide" aria-hidden="true">
+      <div className={styles.stage} data-couple-stage aria-hidden="true">
         <div className={styles.framing} data-couple-framing />
       </div>
     </CoupleMotion>

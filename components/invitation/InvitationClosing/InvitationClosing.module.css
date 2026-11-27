@@ -1,4 +1,6 @@
 .closing {
+  --couple-copy-surface: var(--color-light-sage);
+
   padding-block: var(--section-space);
   background: var(--color-light-sage);
 }
