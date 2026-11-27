@@ -1,5 +1,5 @@
 .frame {
-  --masthead-clearance: 4.5rem;
+  --masthead-clearance: 7.5rem;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -30,11 +30,10 @@
 }
 
 .masthead {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-1) var(--space-6);
+  gap: var(--space-1) clamp(var(--space-2), 3vw, var(--space-6));
   padding-block: var(--space-3);
 }
 
@@ -64,8 +63,8 @@
 }
 
 .nav {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
   column-gap: clamp(var(--space-4), 3.8vw, var(--space-6));
 }
 
@@ -89,23 +88,18 @@
   font: var(--weight-semibold) var(--type-brand)/1 var(--font-heading);
 }
 
-@media (width < 32rem) {
-  .frame {
-    --masthead-clearance: 7rem;
-  }
-
-  .nav {
-    flex-basis: 100%;
-  }
-}
-
 @media (min-width: 48rem) {
   .frame {
     --masthead-clearance: 5rem;
   }
 
   .masthead {
+    grid-template-columns: minmax(0, 1fr) auto auto;
     padding-block: var(--space-4);
+  }
+
+  .nav {
+    grid-column: auto;
   }
 }
 

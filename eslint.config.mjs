@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ['**/*.test.{js,ts,jsx,tsx}'],
+    files: ['**/*.test.{js,ts,jsx,tsx}', './tools/*'],
     rules: {
       'max-lines': 'off',
     },

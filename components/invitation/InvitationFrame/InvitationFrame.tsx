@@ -2,6 +2,7 @@
 
 import { type ReactNode, useSyncExternalStore } from 'react';
 import styles from './InvitationFrame.module.css';
+import { InvitationMusic } from '@/components/invitation/InvitationMusic';
 import { invitation } from '@/components/invitation/wedding-content';
 
 const navigation = [
@@ -47,6 +48,7 @@ export function InvitationFrame({ children }: InvitationFrameProps) {
             </span>
             <span className="eyebrow">Сватбена покана</span>
           </div>
+          <InvitationMusic />
           <nav className={styles.nav} aria-label="Раздели на поканата">
             {navigation.map(({ href, label }) => (
               <a key={href} href={href}>

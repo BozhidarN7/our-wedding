@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import Home from './page';
+import RsvpPage from './rsvp/page';
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () =>
@@ -90,4 +91,42 @@ test('keeps a decorative opening between the intro and letter and a separate sta
   expect(still?.getAttribute('alt')).toBe('');
   expect(still?.getAttribute('loading')).toBe('lazy');
   expect(container.querySelectorAll('a[href="/rsvp"]')).toHaveLength(2);
+});
+
+test.each(['0', '1'])(
+  'renders the silent music control and letter cue with 3D set to %s',
+  (enabled) => {
+    vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', enabled);
+    const { container } = render(<Home />);
+
+    const masthead = within(screen.getByRole('banner'));
+    const play = masthead.getByRole('button', { name: 'Пусни музика' });
+    expect(
+      play
+        .closest('[data-invitation-music]')
+        ?.getAttribute('data-invitation-music'),
+    ).toBe('idle');
+
+    const letter = screen.getByRole('heading', {
+      name: 'Нашата история продължава с вас…',
+    });
+    expect(container.querySelector('[data-invitation-letter]')).toBe(letter);
+    expect(letter.getAttribute('data-couple-cue')).toBe(
+      enabled === '1' ? 'invitation' : null,
+    );
+  },
+);
+
+test('keeps the invitation music and letter cue off the RSVP page', () => {
+  const { container } = render(<RsvpPage />);
+
+  expect(
+    screen.getByRole('heading', { name: 'Ще празнувате ли с нас?' }),
+  ).toBeDefined();
+  expect(screen.queryByRole('button', { name: 'Пусни музика' })).toBeNull();
+  expect(
+    container.querySelector(
+      '[data-invitation-music], [data-invitation-letter]',
+    ),
+  ).toBeNull();
 });

@@ -82,7 +82,11 @@
     inset-inline: 0 6%;
     inset-block-end: var(--fold-half-gap);
     block-size: 1px;
-    background: linear-gradient(90deg, var(--color-dusty-rose) 55%, transparent);
+    background: linear-gradient(
+      90deg,
+      var(--color-dusty-rose) 55%,
+      transparent
+    );
     pointer-events: none;
     transform-origin: 0 50%;
     animation: fold-crease 1100ms ease-in-out both;

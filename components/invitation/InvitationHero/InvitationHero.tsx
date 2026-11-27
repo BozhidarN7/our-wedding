@@ -27,8 +27,7 @@ export function InvitationHero({
           </span>{' '}
           <span className={styles.titleLine}>
             <span className={styles.titleInk}>
-              <em>и</em>{' '}
-              {secondName}
+              <em>и</em> {secondName}
             </span>
           </span>
           {animated && (
@@ -38,10 +37,7 @@ export function InvitationHero({
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path
-                pathLength="1"
-                d="M2 24C47 3 95 3 145 16c24 6 60 10 93-5"
-              />
+              <path pathLength="1" d="M2 24C47 3 95 3 145 16c24 6 60 10 93-5" />
               <path
                 pathLength="1"
                 d="M220 8c-32 21-65 22-103 11C75 7 47 10 24 19"
@@ -78,7 +74,10 @@ export function InvitationHero({
       )}
       <div className={styles.letter}>
         <div className={styles.message}>
-          <h2 data-couple-cue={animated ? 'invitation' : undefined}>
+          <h2
+            data-invitation-letter
+            data-couple-cue={animated ? 'invitation' : undefined}
+          >
             {message.title}
           </h2>
           {message.paragraphs.map((paragraph) => (
