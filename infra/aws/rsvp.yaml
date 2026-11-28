@@ -1,0 +1,180 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Production wedding RSVP storage, administrator login, and Vercel federation in Frankfurt.
+
+Parameters:
+  ProductionOrigin:
+    Type: String
+    Description: Canonical public HTTPS site origin, without a port, path, or trailing slash.
+    AllowedPattern: 'https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+    MaxLength: 261
+  VercelTeamSlug:
+    Type: String
+    Description: Vercel team URL slug used in the Team issuer and token claims (not the team ID).
+    AllowedPattern: '[a-z0-9][a-z0-9-]*'
+  VercelProjectName:
+    Type: String
+    Description: Exact Vercel project name used in the OIDC subject (not the project ID).
+    AllowedPattern: '(?!.*---)[a-z0-9._-]+'
+    MaxLength: 100
+  VercelOidcProviderArn:
+    Type: String
+    Description: ARN of the existing Vercel Team issuer IAM OIDC provider in this AWS account.
+    AllowedPattern: 'arn:aws:iam::[0-9]{12}:oidc-provider/oidc\.vercel\.com/[a-z0-9][a-z0-9-]*'
+  CognitoDomainPrefix:
+    Type: String
+    Description: Available Cognito managed login domain prefix, without the DNS suffix.
+    AllowedPattern: '(?!.*(?:aws|amazon|cognito))[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?'
+
+Rules:
+  FrankfurtOnly:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', eu-central-1]
+        AssertDescription: Deploy the RSVP stack in eu-central-1.
+
+Resources:
+  RsvpTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableClass: STANDARD
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      AttributeDefinitions:
+        - AttributeName: submissionId
+          AttributeType: S
+        - AttributeName: eventKey
+          AttributeType: S
+        - AttributeName: submittedOrder
+          AttributeType: S
+      KeySchema:
+        - AttributeName: submissionId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: bySubmittedAt
+          KeySchema:
+            - AttributeName: eventKey
+              KeyType: HASH
+            - AttributeName: submittedOrder
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes:
+              - createdAt
+              - expiresAt
+              - submitterName
+              - guests
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+        RecoveryPeriodInDays: 7
+      # Omit SSESpecification to use DynamoDB's default AWS-owned key.
+
+  AdminUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolTier: ESSENTIALS
+      IssuerConfiguration:
+        Type: ORIGINAL
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      UsernameConfiguration:
+        CaseSensitive: false
+      Policies:
+        SignInPolicy:
+          AllowedFirstAuthFactors:
+            - PASSWORD
+      MfaConfiguration: 'ON'
+      EnabledMfas:
+        - SOFTWARE_TOKEN_MFA
+
+  AdminAppClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref AdminUserPool
+      GenerateSecret: true
+      PreventUserExistenceErrors: ENABLED
+      SupportedIdentityProviders:
+        - COGNITO
+      # Do not enable the default SRP/custom SDK sign-in flows.
+      ExplicitAuthFlows:
+        - ALLOW_REFRESH_TOKEN_AUTH
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthScopes:
+        - openid
+        - profile
+        - email
+      CallbackURLs:
+        - !Sub '${ProductionOrigin}/api/auth/callback/cognito'
+      LogoutURLs:
+        - !Sub '${ProductionOrigin}/admin/login'
+
+  AdminLoginDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref AdminUserPool
+      Domain: !Ref CognitoDomainPrefix
+      ManagedLoginVersion: 2
+
+  AdminLoginBranding:
+    Type: AWS::Cognito::ManagedLoginBranding
+    DependsOn: AdminLoginDomain
+    Properties:
+      UserPoolId: !Ref AdminUserPool
+      ClientId: !Ref AdminAppClient
+      UseCognitoProvidedValues: true
+
+  VercelRuntimeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      # Substitute the issuer path in the condition key names, not just their values.
+      AssumeRolePolicyDocument: !Sub |
+        {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Principal": {"Federated": "${VercelOidcProviderArn}"},
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+              "StringEquals": {
+                "oidc.vercel.com/${VercelTeamSlug}:aud": "https://vercel.com/${VercelTeamSlug}",
+                "oidc.vercel.com/${VercelTeamSlug}:sub": "owner:${VercelTeamSlug}:project:${VercelProjectName}:environment:production"
+              }
+            }
+          }]
+        }
+      Policies:
+        - PolicyName: RsvpRuntimeDataAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:GetItem
+                Resource: !GetAtt RsvpTable.Arn
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !Sub '${RsvpTable.Arn}/index/bySubmittedAt'
+
+Outputs:
+  ProductionOrigin:
+    Value: !Ref ProductionOrigin
+  DynamoDbRegion:
+    Value: !Ref 'AWS::Region'
+  DynamoDbTableName:
+    Value: !Ref RsvpTable
+  RuntimeRoleArn:
+    Value: !GetAtt VercelRuntimeRole.Arn
+  CognitoUserPoolId:
+    Value: !Ref AdminUserPool
+  CognitoIssuer:
+    Value: !Sub 'https://cognito-idp.${AWS::Region}.${AWS::URLSuffix}/${AdminUserPool}'
+  CognitoDomain:
+    Value: !Sub 'https://${AdminLoginDomain}.auth.${AWS::Region}.amazoncognito.com'
+  CognitoClientId:
+    Value: !Ref AdminAppClient
