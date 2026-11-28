@@ -1,5 +1,7 @@
+import { after } from 'next/server';
 import { parseRsvpSubmission } from '@/components/rsvp/server/parseRsvpSubmission';
 import { saveRsvpSubmission } from '@/components/rsvp/server/rsvpStorage';
+import { sendRsvpTelegramNotification } from '@/components/rsvp/server/sendRsvpTelegramNotification';
 
 const MAX_BODY_BYTES = 32 * 1024;
 
@@ -87,10 +89,28 @@ export async function POST(request: Request) {
   if (!submission) return result(400, 'invalid');
   if (expiresAt * 1000 <= Date.now()) return result(503, 'unavailable');
 
+  let outcome;
   try {
-    const outcome = await saveRsvpSubmission(submission, expiresAt);
-    return outcome === 'saved' ? result(200) : result(409, 'conflict');
+    outcome = await saveRsvpSubmission(submission, expiresAt);
   } catch {
     return result(503, 'unavailable');
   }
+
+  if (outcome === 'conflict') return result(409, 'conflict');
+  if (outcome === 'created') {
+    const { submitterName, guests } = submission;
+    const guestCount = guests.length;
+    try {
+      after(async () => {
+        try {
+          await sendRsvpTelegramNotification(submitterName, guestCount);
+        } catch {
+          console.warn('RSVP Telegram notification failed');
+        }
+      });
+    } catch {
+      console.warn('RSVP Telegram notification could not be scheduled');
+    }
+  }
+  return result(200);
 }

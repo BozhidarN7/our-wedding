@@ -100,18 +100,17 @@ describe.skipIf(process.env.RSVP_TEST_DYNAMODB_LOCAL !== '1')(
       });
 
       const expiresAt = Math.floor(Date.now() / 1000) + 86400;
-      expect(
-        await Promise.all(
-          Array.from({ length: 8 }, () => storage.save(first, expiresAt)),
-        ),
-      ).toEqual(Array(8).fill('saved'));
+      const outcomes = await Promise.all(
+        Array.from({ length: 8 }, () => storage.save(first, expiresAt)),
+      );
+      expect(outcomes.sort()).toEqual(['created', ...Array(7).fill('replayed')]);
       expect(
         await storage.save(
           { ...first, guests: [{ name: 'Different', attendance: 'no' }] },
           expiresAt,
         ),
       ).toBe('conflict');
-      expect(await storage.save(first, expiresAt + 1)).toBe('saved');
+      expect(await storage.save(first, expiresAt + 1)).toBe('replayed');
 
       const { Item: original } = await document.send(
         new GetCommand({

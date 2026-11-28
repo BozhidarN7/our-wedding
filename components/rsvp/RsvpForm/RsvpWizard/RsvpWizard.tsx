@@ -207,7 +207,8 @@ export function RsvpWizard() {
   const reviewStep = stage.kind === 'review';
   const editingGuest = stage.kind === 'edit';
   let submitLabel = 'Напред';
-  if (reviewStep) submitLabel = error ? 'Опитайте отново' : 'Изпратете отговора';
+  if (reviewStep)
+    submitLabel = error ? 'Опитайте отново' : 'Изпратете отговора';
   else if (editingGuest) submitLabel = 'Запазете промените';
   else if (rosterStep && stage.fromReview) submitLabel = 'Потвърдете имената';
   else if (guest && pathIndex + 1 === path.length) submitLabel = 'Към прегледа';

@@ -76,7 +76,7 @@ export function createRsvpStorage(
             ConditionExpression: 'attribute_not_exists(submissionId)',
           }),
         );
-        return 'saved' as const;
+        return 'created' as const;
       } catch (error) {
         if (!(error instanceof ConditionalCheckFailedException)) throw error;
       }
@@ -92,7 +92,7 @@ export function createRsvpStorage(
         existing?.submitterName === submission.submitterName &&
         isDeepStrictEqual(existing.guests, submission.guests)
       )
-        return 'saved' as const;
+        return 'replayed' as const;
       return 'conflict' as const;
     },
 

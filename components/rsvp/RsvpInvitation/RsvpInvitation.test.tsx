@@ -22,6 +22,11 @@ test('renders the RSVP shell, privacy instructions, and fallback without an unhy
   ).toBeDefined();
   expect(
     invitation.getByText(
+      /Ако известията са включени, организаторите получават в частен чат в Telegram само името на подателя и броя на гостите, за които се отнася отговорът\./,
+    ),
+  ).toBeDefined();
+  expect(
+    invitation.getByText(
       /За алергии, корекции.*лично по канала, по който сте получили поканата/,
     ),
   ).toBeDefined();

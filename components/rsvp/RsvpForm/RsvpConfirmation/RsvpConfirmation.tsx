@@ -13,7 +13,9 @@ export function RsvpConfirmation({ id }: RsvpConfirmationProps) {
       >
         Отговорът ви е запазен
       </h2>
-      <p id={`${id}-confirmation`}>Благодарим, че отговорихте на поканата ни!</p>
+      <p id={`${id}-confirmation`}>
+        Благодарим, че отговорихте на поканата ни!
+      </p>
       <Link
         className={`button-primary ${styles.returnAction}`}
         href="/"

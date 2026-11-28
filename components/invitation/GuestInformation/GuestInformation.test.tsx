@@ -38,7 +38,9 @@ test('explains who can be included in one RSVP in a native disclosure', () => {
   const faq = within(
     screen.getByRole('region', { name: 'Често задавани въпроси' }),
   );
-  const question = faq.getByText('Мога ли да отговоря от името на други гости?');
+  const question = faq.getByText(
+    'Мога ли да отговоря от името на други гости?',
+  );
   expect(question.tagName).toBe('SUMMARY');
   const disclosure = question.closest('details')!;
   expect(disclosure.open).toBe(false);

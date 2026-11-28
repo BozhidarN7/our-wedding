@@ -156,7 +156,13 @@ export function submissionSnapshot(
     if (diet === 'other') {
       const description = other?.trim();
       if (!description) return;
-      guests.push({ name, attendance, accommodation, diet, other: description });
+      guests.push({
+        name,
+        attendance,
+        accommodation,
+        diet,
+        other: description,
+      });
     } else {
       guests.push({ name, attendance, accommodation, diet });
     }
