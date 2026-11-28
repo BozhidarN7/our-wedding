@@ -22,7 +22,11 @@ test('frames the supplied content with invitation branding and section navigatio
 
   const banner = screen.getByRole('banner');
   const footer = screen.getByRole('contentinfo');
-  expect(within(banner).getByText('Сватбена покана')).toBeDefined();
+  expect(
+    within(banner)
+      .getByRole('link', { name: 'Сватбена покана' })
+      .getAttribute('href'),
+  ).toBe('#top');
   expect(
     within(banner).getByRole('navigation', { name: 'Раздели на поканата' }),
   ).toBeDefined();

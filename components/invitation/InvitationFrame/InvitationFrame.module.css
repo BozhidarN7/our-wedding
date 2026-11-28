@@ -40,7 +40,9 @@
 .brand {
   display: flex;
   align-items: center;
+  justify-self: start;
   gap: var(--space-3);
+  text-decoration: none;
 }
 
 .monogram {

@@ -40,14 +40,14 @@ export function InvitationFrame({ children }: InvitationFrameProps) {
         data-scrolled={scrolled || undefined}
       >
         <div className={`site-shell ${styles.masthead}`}>
-          <div className={styles.brand}>
+          <a className={styles.brand} href="#top">
             <span className={styles.monogram} aria-hidden="true">
               {firstName[0]}
               <i>·</i>
               {secondName[0]}
             </span>
             <span className="eyebrow">Сватбена покана</span>
-          </div>
+          </a>
           <InvitationMusic />
           <nav className={styles.nav} aria-label="Раздели на поканата">
             {navigation.map(({ href, label }) => (
