@@ -22,7 +22,8 @@ const fakeToken = '123456:fake_test-token';
 const fakeChatId = '-1001234567890';
 const sender = 'Synthetic *sender* \u0410';
 const deliveryWarning = 'RSVP Telegram notification failed';
-const configurationWarning = 'RSVP Telegram notification configuration is invalid';
+const configurationWarning =
+  'RSVP Telegram notification configuration is invalid';
 
 function respond(status: number) {
   const response = new IncomingMessage(new Socket());
@@ -100,13 +101,16 @@ describe('sendRsvpTelegramNotification', () => {
     ['0', 'production'],
     ['1', 'preview'],
     ['1', 'development'],
-  ])('does not send outside Vercel Production (%s, %s)', async (vercel, env) => {
-    vi.stubEnv('VERCEL', vercel);
-    vi.stubEnv('VERCEL_ENV', env);
-    await sendRsvpTelegramNotification(sender, 1);
-    expect(httpsRequest).not.toHaveBeenCalled();
-    expect(console.warn).not.toHaveBeenCalled();
-  });
+  ])(
+    'does not send outside Vercel Production (%s, %s)',
+    async (vercel, env) => {
+      vi.stubEnv('VERCEL', vercel);
+      vi.stubEnv('VERCEL_ENV', env);
+      await sendRsvpTelegramNotification(sender, 1);
+      expect(httpsRequest).not.toHaveBeenCalled();
+      expect(console.warn).not.toHaveBeenCalled();
+    },
+  );
 
   it('is quietly disabled when both variables are absent', async () => {
     vi.stubEnv('RSVP_TELEGRAM_BOT_TOKEN', undefined);
@@ -149,14 +153,17 @@ describe('sendRsvpTelegramNotification', () => {
     },
   );
 
-  it.each([302, 429])('rejects HTTP %d without following or retrying', async (status) => {
-    const delivery = sendRsvpTelegramNotification(sender, 1);
-    const response = respond(status);
-    await delivery;
-    expect(response.destroy).toHaveBeenCalledTimes(1);
-    expect(httpsRequest).toHaveBeenCalledTimes(1);
-    expect(console.warn).toHaveBeenCalledExactlyOnceWith(deliveryWarning);
-  });
+  it.each([302, 429])(
+    'rejects HTTP %d without following or retrying',
+    async (status) => {
+      const delivery = sendRsvpTelegramNotification(sender, 1);
+      const response = respond(status);
+      await delivery;
+      expect(response.destroy).toHaveBeenCalledTimes(1);
+      expect(httpsRequest).toHaveBeenCalledTimes(1);
+      expect(console.warn).toHaveBeenCalledExactlyOnceWith(deliveryWarning);
+    },
+  );
 
   it.each([
     '{"ok":',

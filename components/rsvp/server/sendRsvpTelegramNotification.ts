@@ -12,10 +12,8 @@ export async function sendRsvpTelegramNotification(
   if (process.env.VERCEL !== '1' || process.env.VERCEL_ENV !== 'production')
     return;
 
-  const {
-    RSVP_TELEGRAM_BOT_TOKEN: token,
-    RSVP_TELEGRAM_CHAT_ID: chatId,
-  } = process.env;
+  const { RSVP_TELEGRAM_BOT_TOKEN: token, RSVP_TELEGRAM_CHAT_ID: chatId } =
+    process.env;
   if (token === undefined && chatId === undefined) return;
   const numericChatId = Number(chatId);
   if (

@@ -103,7 +103,10 @@ describe.skipIf(process.env.RSVP_TEST_DYNAMODB_LOCAL !== '1')(
       const outcomes = await Promise.all(
         Array.from({ length: 8 }, () => storage.save(first, expiresAt)),
       );
-      expect(outcomes.sort()).toEqual(['created', ...Array(7).fill('replayed')]);
+      expect(outcomes.sort()).toEqual([
+        'created',
+        ...Array(7).fill('replayed'),
+      ]);
       expect(
         await storage.save(
           { ...first, guests: [{ name: 'Different', attendance: 'no' }] },
