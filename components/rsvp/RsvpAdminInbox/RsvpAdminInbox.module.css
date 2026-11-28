@@ -1,0 +1,58 @@
+.inbox {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 54rem;
+}
+
+.toolbar,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.submissions {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.submission {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-subtle);
+  border-radius: var(--radius-panel);
+}
+
+.submission time {
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+.guests {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 0;
+}
+
+.answers dt {
+  color: var(--text-secondary);
+  font-size: var(--type-small);
+}
+
+.answers dd {
+  margin: 0;
+}

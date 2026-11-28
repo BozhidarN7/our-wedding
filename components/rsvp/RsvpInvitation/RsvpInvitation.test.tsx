@@ -1,9 +1,9 @@
 import { within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import RsvpPage from '@/app/rsvp/page';
+import RsvpPage, { metadata } from '@/app/rsvp/page';
 
-test('renders the preview shell and no-script fallback without an unhydrated form', () => {
+test('renders the RSVP shell, privacy instructions, and fallback without an unhydrated form', () => {
   const html = renderToStaticMarkup(<RsvpPage />);
   const parsed = new DOMParser().parseFromString(html, 'text/html');
   const main = within(document.adoptNode(parsed.body)).getByRole('main');
@@ -17,9 +17,16 @@ test('renders the preview shell and no-script fallback without an unhydrated for
   ).toBeDefined();
   expect(
     invitation.getByText(
-      /Използвайте примерни имена.*Нищо не се изпраща и не се запазва/,
+      /Запазваме имената и отговорите само за организацията на сватбата/,
     ),
   ).toBeDefined();
+  expect(
+    invitation.getByText(
+      /За алергии, корекции.*лично по канала, по който сте получили поканата/,
+    ),
+  ).toBeDefined();
+  expect(metadata.title).toBe('Отговор на поканата');
+  expect(metadata.description).toContain('до 10 гости');
   expect(
     invitation
       .getByRole('link', { name: 'Обратно към поканата' })
@@ -31,7 +38,7 @@ test('renders the preview shell and no-script fallback without an unhydrated for
     ),
   ).toBeDefined();
   expect(main.querySelector('noscript > p')?.textContent).toBe(
-    'За да попълните предварителния преглед, включете JavaScript в браузъра си.',
+    'За да попълните формуляра, включете JavaScript в браузъра си.',
   );
   expect(main.querySelector('form, input, textarea, button')).toBeNull();
 });

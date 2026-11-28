@@ -1,19 +1,16 @@
-export const MAX_GUESTS = 10;
-export const NAME_LIMIT = 120;
-export const OTHER_LIMIT = 200;
-export const NOTES_LIMIT = 500;
+import type {
+  Diet,
+  RsvpSubmission,
+  YesNo,
+} from '@/components/rsvp/rsvpSubmission';
 
-export const yesNoOptions = [
-  { value: 'yes', label: 'Да' },
-  { value: 'no', label: 'Не' },
-] as const;
-
-export const dietOptions = [
-  { value: 'meat', label: 'Ям месо' },
-  { value: 'vegetarian', label: 'Вегетариански режим' },
-  { value: 'vegan', label: 'Вегански режим' },
-  { value: 'other', label: 'Друг режим' },
-] as const;
+export {
+  MAX_GUESTS,
+  NAME_LIMIT,
+  OTHER_LIMIT,
+  dietOptions,
+  yesNoOptions,
+} from '@/components/rsvp/rsvpSubmission';
 
 export type Guest = { id: number; name: string };
 export type Roster = {
@@ -23,11 +20,10 @@ export type Roster = {
 };
 
 export type Answers = {
-  attendance?: (typeof yesNoOptions)[number]['value'];
-  accommodation?: (typeof yesNoOptions)[number]['value'];
-  diet?: (typeof dietOptions)[number]['value'];
+  attendance?: YesNo;
+  accommodation?: YesNo;
+  diet?: Diet;
   other?: string;
-  notes?: string;
 };
 
 export type AnswersByGuest = Partial<Record<number, Answers>>;
@@ -139,9 +135,32 @@ export function incompleteGuestIds(guests: Guest[], answers: AnswersByGuest) {
 }
 
 export function trimAnswers(answers: Answers): Answers {
-  return {
-    ...answers,
-    other: answers.other?.trim(),
-    notes: answers.notes?.trim(),
-  };
+  return { ...answers, other: answers.other?.trim() };
+}
+
+export function submissionSnapshot(
+  roster: Roster,
+  answers: AnswersByGuest,
+): Omit<RsvpSubmission, 'submissionId'> | undefined {
+  const guests: RsvpSubmission['guests'] = [];
+
+  for (const guest of listedGuests(roster)) {
+    const { attendance, accommodation, diet, other } = answers[guest.id] ?? {};
+    const name = guest.name.trim();
+    if (attendance === 'no') {
+      guests.push({ name, attendance });
+      continue;
+    }
+    if (attendance !== 'yes' || !accommodation || !diet) return;
+
+    if (diet === 'other') {
+      const description = other?.trim();
+      if (!description) return;
+      guests.push({ name, attendance, accommodation, diet, other: description });
+    } else {
+      guests.push({ name, attendance, accommodation, diet });
+    }
+  }
+
+  return { submitterName: roster.submitter.name.trim(), guests };
 }

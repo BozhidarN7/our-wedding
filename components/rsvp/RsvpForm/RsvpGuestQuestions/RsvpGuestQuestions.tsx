@@ -2,7 +2,6 @@ import styles from '../RsvpForm.module.css';
 import {
   type Answers,
   type FieldIssue,
-  NOTES_LIMIT,
   OTHER_LIMIT,
   dietOptions,
   yesNoOptions,
@@ -131,7 +130,11 @@ export function RsvpGuestQuestions({
                 maxLength={OTHER_LIMIT}
                 value={answers.other ?? ''}
                 aria-invalid={otherError ? true : undefined}
-                aria-describedby={otherError ? `${id}-other-error` : undefined}
+                aria-describedby={
+                  otherError
+                    ? `${id}-other-error ${id}-other-hint`
+                    : `${id}-other-hint`
+                }
                 onChange={(event) =>
                   onChange({
                     ...answers,
@@ -144,27 +147,11 @@ export function RsvpGuestQuestions({
                   {otherError}
                 </p>
               )}
+              <p className={styles.hint} id={`${id}-other-hint`}>
+                Не включвайте алергии или друга медицинска информация.
+              </p>
             </div>
           )}
-          <div className={styles.field}>
-            <label htmlFor={`${id}-notes`}>
-              Алергии или непоносимости{' '}
-              <span className={styles.cue}>По желание</span>
-            </label>
-            <textarea
-              className={styles.textControl}
-              id={`${id}-notes`}
-              rows={3}
-              maxLength={NOTES_LIMIT}
-              value={answers.notes ?? ''}
-              onChange={(event) =>
-                onChange({
-                  ...answers,
-                  notes: event.target.value.slice(0, NOTES_LIMIT),
-                })
-              }
-            />
-          </div>
         </>
       )}
     </div>

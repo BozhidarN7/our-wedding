@@ -1,0 +1,1 @@
+export { RsvpAdminPrivateContent } from './RsvpAdminPrivateContent';

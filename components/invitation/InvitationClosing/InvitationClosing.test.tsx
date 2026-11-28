@@ -4,15 +4,21 @@ import { InvitationClosing } from '.';
 
 afterEach(cleanup);
 
-test('shows the contact placeholder and explains the group RSVP preview', () => {
+test('explains how to contact the couple privately and respond for a group', () => {
   render(
     <InvitationClosing rsvpLink={<a href="/rsvp">Отговорете на поканата</a>} />,
   );
 
   const contact = within(screen.getByRole('region', { name: 'Контакт' }));
-  expect(contact.getByText(/канал за връзка ще бъде добавен/i)).toBeDefined();
   expect(
-    contact.getByText(/до 10\)\. Няма да получим отговора ви\./),
+    contact.getByText(
+      /За алергии, корекции.*по канала, по който сте получили поканата/,
+    ),
+  ).toBeDefined();
+  expect(
+    contact.getByText(
+      'Отговорете за себе си или от името на други гости (до 10 души).',
+    ),
   ).toBeDefined();
   expect(
     contact

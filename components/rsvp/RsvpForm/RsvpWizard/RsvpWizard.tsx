@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import {
   type Answers,
@@ -13,9 +12,12 @@ import {
   incompleteGuestIds,
   listedGuests,
   rosterIssues,
+  submissionSnapshot,
   trimAnswers,
 } from '../rsvpDraft';
 import styles from '../RsvpForm.module.css';
+import { useRsvpSubmission } from './useRsvpSubmission';
+import { RsvpConfirmation } from '@/components/rsvp/RsvpForm/RsvpConfirmation';
 import { RsvpGuestQuestions } from '@/components/rsvp/RsvpForm/RsvpGuestQuestions';
 import { RsvpReview } from '@/components/rsvp/RsvpForm/RsvpReview';
 import { RsvpRoster } from '@/components/rsvp/RsvpForm/RsvpRoster';
@@ -40,6 +42,7 @@ export function RsvpWizard() {
   const [showErrors, setShowErrors] = useState(false);
   const [focusRequest, setFocusRequest] = useState<{ id: string }>();
   const [announcement, setAnnouncement] = useState('');
+  const { isSubmitting, error, clearError, save } = useRsvpSubmission();
 
   const guests = listedGuests(roster);
   const guestIndex =
@@ -65,6 +68,7 @@ export function RsvpWizard() {
     setStage(next);
     setShowErrors(false);
     setAnnouncement('');
+    clearError();
     setFocusRequest({ id: `${id}-heading` });
   }
 
@@ -151,7 +155,7 @@ export function RsvpWizard() {
     }
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (stage.kind === 'roster') {
@@ -186,46 +190,24 @@ export function RsvpWizard() {
         move({ kind: 'roster', fromReview: true });
         return block(issue);
       }
-      if (incompleteGuestIds(guests, answers).length) {
-        return reviewWhenComplete(guests, answers);
+      const snapshot = submissionSnapshot(roster, answers);
+      if (!snapshot) return reviewWhenComplete(guests, answers);
+      if (await save(snapshot)) {
+        setRoster(emptyRoster);
+        setConfirmedGuests([]);
+        setAnswers({});
+        move({ kind: 'complete' });
       }
-
-      setRoster(emptyRoster);
-      setConfirmedGuests([]);
-      setAnswers({});
-      move({ kind: 'complete' });
     }
   }
 
-  if (stage.kind === 'complete') {
-    return (
-      <section className={styles.panel} aria-labelledby={`${id}-heading`}>
-        <h2
-          id={`${id}-heading`}
-          aria-describedby={`${id}-confirmation`}
-          tabIndex={-1}
-        >
-          Отговорът е попълнен успешно
-        </h2>
-        <p id={`${id}-confirmation`}>
-          Това е предварителен преглед. Отговорът не е изпратен и не е запазен.
-        </p>
-        <Link
-          className={`button-primary ${styles.returnAction}`}
-          href="/"
-          prefetch={false}
-        >
-          Към поканата
-        </Link>
-      </section>
-    );
-  }
+  if (stage.kind === 'complete') return <RsvpConfirmation id={id} />;
 
   const rosterStep = stage.kind === 'roster';
   const reviewStep = stage.kind === 'review';
   const editingGuest = stage.kind === 'edit';
   let submitLabel = 'Напред';
-  if (reviewStep) submitLabel = 'Завършете отговора';
+  if (reviewStep) submitLabel = error ? 'Опитайте отново' : 'Изпратете отговора';
   else if (editingGuest) submitLabel = 'Запазете промените';
   else if (rosterStep && stage.fromReview) submitLabel = 'Потвърдете имената';
   else if (guest && pathIndex + 1 === path.length) submitLabel = 'Към прегледа';
@@ -272,7 +254,7 @@ export function RsvpWizard() {
             : guest.name}
       </h2>
       <p className={styles.srOnly} role="status">
-        {announcement}
+        {isSubmitting ? 'Отговорът се изпраща.' : announcement}
       </p>
 
       {stage.kind === 'roster' ? (
@@ -290,6 +272,7 @@ export function RsvpWizard() {
           submitter={roster.submitter.name}
           guests={guests}
           answers={answers}
+          isSubmitting={isSubmitting}
           onEditNames={() => move({ kind: 'roster', fromReview: true })}
           onEditGuest={(guestId) =>
             move({ kind: 'edit', guestId, answers: answers[guestId] ?? {} })
@@ -304,14 +287,23 @@ export function RsvpWizard() {
           onChange={changeAnswers}
         />
       )}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
       <div className={styles.actions}>
         {guest && (
           <button className={styles.secondary} type="button" onClick={goBack}>
             {editingGuest ? 'Откажете промените' : 'Назад'}
           </button>
         )}
-        <button className="button-primary" type="submit">
-          {submitLabel}
+        <button
+          className="button-primary"
+          type="submit"
+          aria-disabled={isSubmitting || undefined}
+        >
+          {isSubmitting ? 'Изпращане…' : submitLabel}
         </button>
       </div>
     </form>

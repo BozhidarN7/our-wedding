@@ -114,10 +114,6 @@
   color: var(--text-body);
 }
 
-textarea.textControl {
-  resize: vertical;
-}
-
 .option,
 .check {
   display: flex;
@@ -233,6 +229,10 @@ textarea.textControl {
   max-inline-size: 100%;
   margin-inline-start: auto;
   cursor: pointer;
+}
+
+.actions button[aria-disabled='true'] {
+  cursor: wait;
 }
 
 .returnAction {

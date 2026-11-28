@@ -32,20 +32,21 @@ test('shows the optional dress code and parking without repeating venue directio
   ).toBeDefined();
 });
 
-test('explains the group RSVP preview in a native disclosure', () => {
+test('explains who can be included in one RSVP in a native disclosure', () => {
   render(<GuestInformation />);
 
   const faq = within(
     screen.getByRole('region', { name: 'Често задавани въпроси' }),
   );
-  const question = faq.getByText('Мога ли да потвърдя присъствие сега?');
+  const question = faq.getByText('Мога ли да отговоря от името на други гости?');
   expect(question.tagName).toBe('SUMMARY');
   const disclosure = question.closest('details')!;
   expect(disclosure.open).toBe(false);
-  const answer = within(disclosure).getByText(
-    /примерни данни за 1 до 10 гости/,
-  );
-  expect(answer.textContent).toContain('не се изпраща и не се запазва');
+  expect(
+    within(disclosure).getByText(
+      /за 1 до 10 гости, със или без да включите себе си/,
+    ),
+  ).toBeDefined();
 });
 
 test('explains accommodation coverage and overnight stays at the venue', () => {
@@ -61,6 +62,7 @@ test('explains accommodation coverage and overnight stays at the venue', () => {
   expect(answer.textContent).toContain(
     'Сватбеният дом „Водолей“ също разполага с места за нощувка.',
   );
+  expect(answer.textContent).toContain('не е резервация');
 });
 
 test('places the seating plan between guest notes and FAQ', () => {

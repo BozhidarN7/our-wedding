@@ -19,25 +19,23 @@ export function RsvpInvitation({ children }: RsvpInvitationProps) {
 
         <div className={styles.invitation}>
           <header className={styles.intro}>
-            <p className={`eyebrow ${styles.overline}`}>
-              Предварителен преглед
-            </p>
+            <p className={`eyebrow ${styles.overline}`}>Отговор на поканата</p>
             <h1>Ще празнувате ли с нас?</h1>
             <p className={styles.lead}>
-              Изпробвайте как се отговаря на сватбената покана за себе си или за
-              група от до 10 гости.
+              Отговорете за себе си или от името на други гости. Можете да
+              включите до 10 души в един отговор.
             </p>
             <p className={styles.note}>
-              Използвайте примерни имена и данни. Нищо не се изпраща и не се
-              запазва. Двойката няма да получи отговора ви.
+              Запазваме имената и отговорите само за организацията на сватбата.
+              За алергии, корекции на отговора или въпроси за личните данни се
+              свържете с нас лично по канала, по който сте получили поканата.
             </p>
           </header>
 
           {children}
           <noscript>
             <p className={styles.fallback}>
-              За да попълните предварителния преглед, включете JavaScript в
-              браузъра си.
+              За да попълните формуляра, включете JavaScript в браузъра си.
             </p>
           </noscript>
         </div>

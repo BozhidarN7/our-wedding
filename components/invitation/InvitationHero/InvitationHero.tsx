@@ -50,8 +50,8 @@ export function InvitationHero({
           <time dateTime={invitation.startsAt}>{invitation.date}</time>
         </div>
         {rsvpLink}
-        <p className={styles.demoNote}>
-          Предварителен преглед: отговорите не се изпращат и не се запазват.
+        <p className={styles.rsvpNote}>
+          Можете да изпратите един отговор за до 10 гости.
         </p>
       </div>
 

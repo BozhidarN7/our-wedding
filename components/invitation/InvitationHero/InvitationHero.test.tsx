@@ -1,18 +1,10 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
 import { InvitationHero } from '.';
-
-vi.mock('@/components/invitation/wedding-content', async (importOriginal) => {
-  const content =
-    await importOriginal<
-      typeof import('@/components/invitation/wedding-content')
-    >();
-  return { ...content, invitation: { ...content.invitation, isSample: false } };
-});
 
 afterEach(cleanup);
 
-test('shows the invitation and RSVP preview notice even for non-sample wedding content', () => {
+test('shows the invitation and group RSVP action', () => {
   render(
     <InvitationHero rsvpLink={<a href="/rsvp">Отговорете на поканата</a>} />,
   );
@@ -20,11 +12,8 @@ test('shows the invitation and RSVP preview notice even for non-sample wedding c
   expect(
     screen.getByRole('heading', { level: 1, name: 'Божидар и Сиси' }),
   ).toBeDefined();
-  expect(screen.queryByText('Демонстрационна покана')).toBeNull();
   expect(
-    screen.getByText(
-      'Предварителен преглед: отговорите не се изпращат и не се запазват.',
-    ),
+    screen.getByText('Можете да изпратите един отговор за до 10 гости.'),
   ).toBeDefined();
   expect(screen.getByText('15.05.2027')).toBeDefined();
   expect(screen.getByRole('region', { name: 'До нашето „Да!“' })).toBeDefined();

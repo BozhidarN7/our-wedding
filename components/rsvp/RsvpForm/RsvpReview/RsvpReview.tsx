@@ -5,6 +5,7 @@ type RsvpReviewProps = {
   submitter: string;
   guests: Guest[];
   answers: AnswersByGuest;
+  isSubmitting: boolean;
   onEditNames: () => void;
   onEditGuest: (guestId: number) => void;
 };
@@ -13,6 +14,7 @@ export function RsvpReview({
   submitter,
   guests,
   answers,
+  isSubmitting,
   onEditNames,
   onEditGuest,
 }: RsvpReviewProps) {
@@ -25,6 +27,7 @@ export function RsvpReview({
         <button
           className={styles.secondary}
           type="button"
+          disabled={isSubmitting}
           onClick={onEditNames}
         >
           Редактирайте имената
@@ -60,21 +63,16 @@ export function RsvpReview({
                           dietOptions.find(({ value }) => value === answer.diet)
                             ?.label
                         }
-                        {answer.other && `: ${answer.other}`}
+                        {answer.diet === 'other' && `: ${answer.other}`}
                       </dd>
                     </div>
-                    {answer.notes && (
-                      <div>
-                        <dt>Алергии или непоносимости</dt>
-                        <dd>{answer.notes}</dd>
-                      </div>
-                    )}
                   </>
                 )}
               </dl>
               <button
                 className={styles.secondary}
                 type="button"
+                disabled={isSubmitting}
                 aria-label={`Редактирайте отговорите за гост ${index + 1}: ${guest.name}`}
                 onClick={() => onEditGuest(guest.id)}
               >
