@@ -3,6 +3,31 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
 import RsvpPage, { metadata } from '@/app/rsvp/page';
 
+test('provides an RSVP-specific social preview', () => {
+  expect(metadata.metadataBase?.toString()).toBe(
+    'https://our-wedding-peach.vercel.app/',
+  );
+  expect(metadata.openGraph).toMatchObject({
+    title: 'Отговор на поканата | Божидар и Сиси',
+    description: 'Отговорете на поканата и ни кажете дали ще празнувате с нас.',
+    type: 'website',
+    locale: 'bg_BG',
+    images: [
+      {
+        url: '/couple/sharing-preview-v1.png',
+        width: 1200,
+        height: 630,
+        alt: 'Божидар и Сиси танцуват заедно',
+      },
+    ],
+  });
+  expect(metadata.twitter).toMatchObject({
+    card: 'summary_large_image',
+    title: 'Отговор на поканата | Божидар и Сиси',
+    images: ['/couple/sharing-preview-v1.png'],
+  });
+});
+
 test('renders the RSVP shell, privacy instructions, and fallback without an unhydrated form', () => {
   const html = renderToStaticMarkup(<RsvpPage />);
   const parsed = new DOMParser().parseFromString(html, 'text/html');
