@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import Home from './page';
+import Home, { metadata } from './page';
 import RsvpPage from './rsvp/page';
 
 beforeEach(() => {
@@ -13,6 +13,30 @@ afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+test('provides a dedicated social preview for the invitation', () => {
+  expect(metadata.metadataBase?.toString()).toBe(
+    'https://our-wedding-peach.vercel.app/',
+  );
+  expect(metadata.openGraph).toMatchObject({
+    title: 'Сватбата на Божидар и Сиси',
+    description: 'Каним ви да отпразнуваме любовта заедно!',
+    type: 'website',
+    locale: 'bg_BG',
+    images: [
+      {
+        url: '/couple/sharing-preview-v1.png',
+        width: 1200,
+        height: 630,
+        alt: 'Божидар и Сиси танцуват заедно',
+      },
+    ],
+  });
+  expect(metadata.twitter).toMatchObject({
+    card: 'summary_large_image',
+    images: ['/couple/sharing-preview-v1.png'],
+  });
 });
 
 test('puts the invitation sections, navigation targets, and RSVP links together', () => {

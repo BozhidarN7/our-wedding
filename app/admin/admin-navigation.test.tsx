@@ -16,10 +16,14 @@ afterEach(cleanup);
 test.each([AdminLoginPage, AdminRsvpsPage])(
   'admin page links back to the invitation',
   (Page) => {
-    render(<Page params={Promise.resolve({})} searchParams={Promise.resolve({})} />);
+    render(
+      <Page params={Promise.resolve({})} searchParams={Promise.resolve({})} />,
+    );
 
     expect(
-      screen.getByRole('link', { name: /Обратно към поканата/ }).getAttribute('href'),
+      screen
+        .getByRole('link', { name: /Обратно към поканата/ })
+        .getAttribute('href'),
     ).toBe('/');
   },
 );
