@@ -75,14 +75,11 @@ export function watchStoryScroll(
       entranceVisible =
         beat === 'welcome' && height > 0 && visibleHeight >= 0.35 * height;
 
-      // Frame the opening as it scrolls in, then center the camera during the turn.
+      // Let the opening scroll in from below the fold instead of pulling it over the date.
       const half = Math.min(height, Math.max(0, viewport - mastheadHeight)) / 2;
       const openingCenter =
         openingTop + height / 2 - Math.min(scroll, ranges[0].end);
-      const center = Math.max(
-        mastheadHeight + half,
-        Math.min(openingCenter, viewport - half),
-      );
+      const center = Math.max(mastheadHeight + half, openingCenter);
       const blend =
         beat === 'turn' ? progress * progress * (3 - 2 * progress) : 0;
       offsetY += (center - viewport / 2 - danceOffset) * (1 - blend);

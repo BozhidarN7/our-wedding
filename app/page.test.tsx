@@ -86,7 +86,7 @@ test('keeps the dance still and invitation when 3D is explicitly disabled', () =
   ).toBeDefined();
 });
 
-test('keeps a decorative opening between the intro and letter and a separate stage', () => {
+test('keeps a decorative opening between the date and RSVP and a separate stage', () => {
   vi.stubEnv('NEXT_PUBLIC_WEDDING_3D', undefined);
   const { container } = render(<Home />);
 
@@ -97,12 +97,11 @@ test('keeps a decorative opening between the intro and letter and a separate sta
   expect(
     hero.querySelector('figure, img[src="/couple/dance.webp"], canvas'),
   ).toBeNull();
-  expect(
-    opening.previousElementSibling?.querySelector('a[href="/rsvp"]'),
-  ).not.toBeNull();
-  expect(
-    opening.nextElementSibling?.querySelector('[data-couple-cue="invitation"]'),
-  ).not.toBeNull();
+  expect(opening.previousElementSibling?.querySelector('time')).not.toBeNull();
+  expect(opening.parentElement?.nextElementSibling?.getAttribute('href')).toBe(
+    '/rsvp',
+  );
+  expect(hero.querySelector('[data-couple-cue="invitation"]')).not.toBeNull();
   expect(hero.contains(stage)).toBe(false);
   expect(container.querySelectorAll('[data-couple-stage]')).toHaveLength(1);
   for (const element of [opening, stage]) {

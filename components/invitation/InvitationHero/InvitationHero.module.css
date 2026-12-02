@@ -1,17 +1,27 @@
 .hero {
   --hero-padding: clamp(2.25rem, 5vw, 5rem);
+  --hero-inset: calc(var(--masthead-clearance, 0px) + var(--hero-padding));
 
   display: grid;
   align-items: center;
   gap: var(--space-6);
-  padding-block: calc(var(--masthead-clearance, 0px) + var(--hero-padding))
-    var(--hero-padding);
+  padding-block: var(--hero-inset) var(--hero-padding);
 }
 
 .intro {
+  --intro-gap: clamp(var(--space-4), 2.5vw, var(--space-5));
+}
+
+.intro,
+.welcome {
   display: grid;
   justify-items: start;
-  gap: clamp(var(--space-4), 2.5vw, var(--space-5));
+  gap: var(--intro-gap);
+}
+
+.animated .welcome {
+  align-content: start;
+  min-block-size: calc(100svh - var(--hero-inset) - var(--intro-gap));
 }
 
 .title {
@@ -259,6 +269,10 @@
   display: none;
 }
 
+:global([data-couple-unavailable]) .animated .welcome {
+  min-block-size: 0;
+}
+
 @media (min-width: 48rem) {
   .hero:not(.animated) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
@@ -275,6 +289,10 @@
   (prefers-reduced-motion: reduce) {
   .opening {
     display: none;
+  }
+
+  .animated .welcome {
+    min-block-size: 0;
   }
 }
 
