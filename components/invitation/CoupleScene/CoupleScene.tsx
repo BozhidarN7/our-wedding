@@ -103,13 +103,18 @@ export function CoupleScene({
     canvas.addEventListener('webglcontextlost', onFailure);
 
     async function initialize() {
+      const context = canvas.getContext('webgl2', {
+        alpha: true,
+        antialias: true,
+      });
+      if (!context) {
+        onFailure();
+        return;
+      }
+
       await root.configure({
         gl: () => {
-          renderer = new WebGLRenderer({
-            canvas,
-            alpha: true,
-            antialias: true,
-          });
+          renderer = new WebGLRenderer({ canvas, context });
           return renderer;
         },
         size: { width, height, top: 0, left: 0 },

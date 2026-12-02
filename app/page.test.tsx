@@ -94,9 +94,9 @@ test('keeps a decorative opening between the date and RSVP and a separate stage'
   const stage = container.querySelector('[data-couple-stage]')!;
   const hero = screen.getByRole('region', { name: 'Божидар и Сиси' });
 
-  expect(
-    hero.querySelector('figure, img[src="/couple/dance.webp"], canvas'),
-  ).toBeNull();
+  const poster = hero.querySelector('figure img[src="/couple/dance.webp"]');
+  expect(poster?.getAttribute('loading')).toBe('lazy');
+  expect(hero.querySelector('canvas')).toBeNull();
   expect(opening.previousElementSibling?.querySelector('time')).not.toBeNull();
   expect(opening.parentElement?.nextElementSibling?.getAttribute('href')).toBe(
     '/rsvp',

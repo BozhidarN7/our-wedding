@@ -120,6 +120,7 @@ test('defers the scene until the story is near and shows only a completed frame'
   act(() => scene.mock.lastCall?.[0].onFrame());
   const canvas = container.querySelector('[data-frame="ready"] canvas');
   expect(canvas).not.toBeNull();
+  expect(container.querySelector('[data-couple-unavailable]')).toBeNull();
 
   setNear(false, -200);
   expect(container.querySelector('canvas')).toBe(canvas);
@@ -172,13 +173,17 @@ test('starts the hero despite an old pause preference and honors reduced motion'
     motion.dispatchEvent(new Event('change'));
   });
   expect(container.querySelector('canvas')).toBeNull();
-  expect(container.querySelector('[data-couple-unavailable]')).not.toBeNull();
+  expect(
+    container.querySelector('[data-couple-unavailable="reduced-motion"]'),
+  ).not.toBeNull();
 });
 
 test('does not attempt the scene while Save-Data is enabled', () => {
   connection.saveData = true;
   const { container } = renderPreview();
-  expect(container.querySelector('[data-couple-unavailable]')).not.toBeNull();
+  expect(
+    container.querySelector('[data-couple-unavailable="fallback"]'),
+  ).not.toBeNull();
   expect(observe).not.toHaveBeenCalled();
   expect(scene).not.toHaveBeenCalled();
 });
@@ -216,24 +221,29 @@ test('stops in a hidden tab and waits for a new frame on return', () => {
   expect(scene.mock.lastCall?.[0].entrance.current).toBe(-800);
 });
 
-test.each(['asset failure', 'timeout'])(
-  'removes the scene and opening after %s without showing a poster',
+test.each(['startup failure', 'timeout', 'failure after first frame'])(
+  'switches to the static fallback after %s',
   (failure) => {
     vi.useFakeTimers();
     const { container } = renderPreview();
     setNear(true);
-    const callbacks = scene.mock.lastCall?.[0];
-    expect(callbacks).toBeDefined();
+    const callbacks = scene.mock.lastCall![0];
+    if (failure === 'failure after first frame') {
+      act(() => callbacks.onFrame());
+      expect(container.querySelector('[data-frame="ready"]')).not.toBeNull();
+    }
+    const renderCount = scene.mock.calls.length;
 
     act(() => {
       if (failure === 'timeout') vi.advanceTimersByTime(8000);
-      else callbacks?.onFailure();
+      else callbacks.onFailure();
     });
-    act(() => callbacks?.onFrame());
-    expect(scene).toHaveBeenCalledTimes(1);
+    act(() => callbacks.onFrame());
+    expect(scene).toHaveBeenCalledTimes(renderCount);
     expect(container.querySelector('canvas')).toBeNull();
-    expect(container.querySelector('[data-couple-unavailable]')).not.toBeNull();
-    expect(container.querySelector('img')).toBeNull();
+    expect(
+      container.querySelector('[data-couple-unavailable="fallback"]'),
+    ).not.toBeNull();
   },
 );
 

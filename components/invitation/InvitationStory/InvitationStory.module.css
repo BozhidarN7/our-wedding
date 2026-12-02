@@ -25,6 +25,10 @@
   pointer-events: none;
 }
 
+.story[data-couple-unavailable='fallback'] .stage {
+  display: none;
+}
+
 @media not all and (min-width: 64rem) and (min-height: 36rem) {
   /* Raise the copy without raising the page washes over the stage. */
   .flow :global(.site-shell) > :not([data-couple-opening]) {
@@ -90,7 +94,7 @@
     min-inline-size: 0;
   }
 
-  .flow :global(.site-shell) {
+  .story:not([data-couple-unavailable='fallback']) .flow :global(.site-shell) {
     --invitation-section-columns: minmax(0, 1fr);
 
     inline-size: var(--copy-width);

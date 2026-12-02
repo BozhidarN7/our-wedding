@@ -261,6 +261,14 @@
   gap: var(--space-5);
 }
 
+.animated .dance {
+  display: none;
+}
+
+:global([data-couple-unavailable='fallback']) .dance {
+  display: block;
+}
+
 .opening {
   block-size: min(110vw, 72svh, 30rem);
 }
@@ -274,12 +282,14 @@
 }
 
 @media (min-width: 48rem) {
-  .hero:not(.animated) {
+  .hero:not(.animated),
+  :global([data-couple-unavailable='fallback']) .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
     gap: clamp(var(--space-6), 6vw, 6rem);
   }
 
-  .hero:not(.animated) .dance {
+  .hero:not(.animated) .dance,
+  :global([data-couple-unavailable='fallback']) .dance {
     grid-area: 1 / 2 / span 2;
     justify-self: end;
   }
@@ -306,5 +316,9 @@
 
   .animated .letter {
     margin-block-start: clamp(var(--space-6), 18svh, 10rem);
+  }
+
+  :global([data-couple-unavailable='fallback']) .letter {
+    margin-block-start: 0;
   }
 }

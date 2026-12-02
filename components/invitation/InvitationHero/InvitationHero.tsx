@@ -67,17 +67,20 @@ export function InvitationHero({
         </p>
       </div>
 
-      {!animated && (
-        <figure
-          className={styles.dance}
-          aria-label={`Танцът на ${firstName} и ${secondName}`}
-        >
-          <div className={styles.art} aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
-            <img src="/couple/dance.webp" alt="" fetchPriority="high" />
-          </div>
-        </figure>
-      )}
+      <figure
+        className={styles.dance}
+        aria-label={`Танцът на ${firstName} и ${secondName}`}
+      >
+        <div className={styles.art} aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element -- pre-rendered, size-optimized WebP */}
+          <img
+            src="/couple/dance.webp"
+            alt=""
+            loading={animated ? 'lazy' : undefined}
+            fetchPriority={animated ? undefined : 'high'}
+          />
+        </div>
+      </figure>
       <div className={styles.letter}>
         <div className={styles.message}>
           <h2

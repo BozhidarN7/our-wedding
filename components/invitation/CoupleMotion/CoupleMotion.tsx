@@ -63,8 +63,8 @@ function subscribeToEligibility(onChange: () => void) {
 }
 
 function motionAvailability() {
+  if (window.matchMedia(reducedMotionQuery).matches) return 'reduced-motion';
   if (
-    window.matchMedia(reducedMotionQuery).matches ||
     getConnection()?.saveData ||
     typeof IntersectionObserver === 'undefined' ||
     typeof ResizeObserver === 'undefined'
@@ -157,7 +157,10 @@ export function CoupleMotion({ className, children }: CoupleMotionProps) {
   const entrance = useRef<number | null>(null);
   const handleClasp = useCallback(() => setClasped(true), []);
   const handleFailure = useCallback(() => setFailed(true), []);
-  const unavailable = failed || availability === 'unavailable';
+  const unavailable =
+    availability === 'reduced-motion'
+      ? availability
+      : (failed || availability === 'unavailable') && 'fallback';
   const eligible = availability === 'allowed' && !failed;
 
   useEffect(
