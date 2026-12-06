@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T09:16:57Z",
+  "generatedAt": "2026-12-06T15:35:32Z",
   "title": "Design System: Bozhidar & Sisi",
   "extensions": {
     "colorMeta": {
@@ -209,6 +209,11 @@
         "name": "narrow-story-type-halo",
         "value": "0 0 0.26em var(--copy-halo), 0 0 0.38em var(--copy-halo)",
         "purpose": "Text shadow to separate copy from the active couple stage on narrower viewports."
+      },
+      {
+        "name": "rsvp-invalid-stroke",
+        "value": "inset 0 0 0 1px #8b253d",
+        "purpose": "Reinforces the Error Ink outline on invalid fields and radio options without adding elevation."
       }
     ],
     "motion": [
@@ -240,15 +245,15 @@
       "kind": "button",
       "refersTo": "button-primary",
       "description": "Dusty Rose pill for the primary invitation action.",
-      "html": "<button type=\"button\" class=\"ds-primary\">Отговорете на поканата <span aria-hidden=\"true\">→</span></button>",
-      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3, .75rem); min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-5, 1.5rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-pill, 999px); background: var(--action-primary, #d9a6ae); color: var(--text-body, #424642); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); text-align: center; cursor: pointer; } @media (hover: hover) { .ds-primary:hover { background: var(--action-primary-hover, #f8ecee); } } .ds-primary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
+      "html": "<a href=\"/rsvp\" class=\"ds-primary\">Отговорете на поканата <span aria-hidden=\"true\">→</span></a>",
+      "css": ".ds-primary { display: inline-flex; box-sizing: border-box; align-items: center; justify-content: center; gap: var(--space-3, .75rem); min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-5, 1.5rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-pill, 999px); background: var(--action-primary, #d9a6ae); color: var(--text-body, #424642); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); text-align: center; text-decoration: none; } @media (hover: hover) { .ds-primary:hover { background: var(--action-primary-hover, #f8ecee); } } .ds-primary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
     },
     {
       "name": "Secondary Form Action",
       "kind": "button",
       "refersTo": "button-secondary",
       "description": "Quiet outline for an auxiliary RSVP action.",
-      "html": "<button type=\"button\" class=\"ds-secondary\">Добави гост</button>",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Добавете още един гост</button>",
       "css": ".ds-secondary { min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-3, .75rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); background: var(--surface-page, #fffdfb); color: var(--text-heading, #552f3a); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); cursor: pointer; } @media (hover: hover) { .ds-secondary:hover:not(:disabled) { background: var(--surface-accent, #f8ecee); } } .ds-secondary:disabled { border-style: dashed; background: var(--color-warm-beige, #f6f0ed); color: var(--text-secondary, #765b60); cursor: default; } .ds-secondary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
     },
     {
@@ -256,7 +261,7 @@
       "kind": "button",
       "refersTo": "button-music",
       "description": "Outlined masthead pill with a note icon and text label; the preview does not play music.",
-      "html": "<button type=\"button\" class=\"ds-music\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6 11.5V4l7-1.5V10M6 11.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5.9-1.5 2-1.5 2 .6 2 1.5Zm7-1.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5.9-1.5 2-1.5 2 .6 2 1.5Z\"/></svg>Пусни музика</button>",
+      "html": "<button type=\"button\" class=\"ds-music\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 11.5V4l7-1.5V10M6 11.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5S2.9 10 4 10s2 .6 2 1.5Zm7-1.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5.9-1.5 2-1.5 2 .6 2 1.5Z\"/></svg>Пусни музика</button>",
       "css": ".ds-music { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 7.5rem; min-height: var(--control-size, 2.75rem); padding: .25rem .5rem; border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-pill, 999px); background: var(--surface-page, #fffdfb); color: var(--text-heading, #552f3a); font: 700 var(--type-label, .75rem)/1.25 var(--font-body, Manrope, sans-serif); white-space: nowrap; cursor: pointer; } .ds-music svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } @media (hover: hover) { .ds-music:hover { background: var(--surface-accent, #f8ecee); } } .ds-music:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
     },
     {
@@ -264,7 +269,7 @@
       "kind": "nav",
       "refersTo": "masthead-nav",
       "description": "Bold Bulgarian section links without boxes or pill backgrounds.",
-      "html": "<nav class=\"ds-nav\" aria-label=\"Навигация\"><a href=\"#schedule\">Програма</a><a href=\"#guest-information\">За гостите</a><a href=\"#faq\">Въпроси</a></nav>",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Раздели на поканата\"><a href=\"#schedule\">Програма</a><a href=\"#guest-information\">За гостите</a><a href=\"#faq\">Въпроси</a></nav>",
       "css": ".ds-nav { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 3.8vw, 2rem); } .ds-nav a { display: inline-flex; align-items: center; min-height: var(--control-size, 2.75rem); color: var(--text-secondary, #765b60); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); text-decoration: none; text-decoration-color: var(--color-dusty-rose, #d9a6ae); text-underline-offset: .2em; } .ds-nav a:hover { text-decoration-line: underline; } .ds-nav a:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
     },
     {
@@ -272,16 +277,16 @@
       "kind": "input",
       "refersTo": "text-field",
       "description": "Labeled warm paper input with a firm outline.",
-      "html": "<label class=\"ds-field\">Вашето пълно име<input type=\"text\" autocomplete=\"off\"></label>",
-      "css": ".ds-field { display: grid; gap: var(--space-2, .5rem); color: var(--text-heading, #552f3a); font: 700 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field input { box-sizing: border-box; min-width: 0; min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-3, .75rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); background: var(--surface-page, #fffdfb); color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field input:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; } .ds-field input[aria-invalid='true'] { border-color: #8b253d; box-shadow: inset 0 0 0 1px #8b253d; }"
+      "html": "<div class=\"ds-field\"><label for=\"ds-rsvp-name\">Вашето пълно име <span aria-hidden=\"true\">Задължително</span></label><input id=\"ds-rsvp-name\" type=\"text\" autocomplete=\"off\" required maxlength=\"120\"></div>",
+      "css": ".ds-field { display: grid; gap: var(--space-2, .5rem); color: var(--text-heading, #552f3a); font: 700 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field label span { display: inline-block; color: var(--text-secondary, #765b60); font-size: var(--type-small, .875rem); font-weight: var(--weight-medium, 500); } .ds-field input { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-3, .75rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); background: var(--surface-page, #fffdfb); color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field input:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; } .ds-field input[aria-invalid='true'] { border-color: #8b253d; box-shadow: inset 0 0 0 1px #8b253d; }"
     },
     {
       "name": "RSVP Radio Options",
       "kind": "input",
       "refersTo": "radio-option",
       "description": "Native radio controls with a Light Sage fill on the selected row.",
-      "html": "<fieldset class=\"ds-options\"><legend>Ще присъствате ли?</legend><label><input type=\"radio\" name=\"ds-attend\" checked>Да</label><label><input type=\"radio\" name=\"ds-attend\">Не</label></fieldset>",
-      "css": ".ds-options { display: grid; gap: var(--space-2, .5rem); margin: 0; padding: 0; border: 0; color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-options legend { margin-bottom: .5rem; padding: 0; color: var(--text-heading, #552f3a); font-weight: 700; } .ds-options label { display: flex; box-sizing: border-box; align-items: center; gap: .5rem; min-height: var(--control-size, 2.75rem); padding: .5rem .75rem; border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); cursor: pointer; } .ds-options label:has(:checked) { background: var(--color-light-sage, #eef1eb); } .ds-options label:has(:focus-visible) { outline: 2px solid var(--focus-ring, #765b60); outline-offset: 2px; } .ds-options input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: #3e5846; }"
+      "html": "<fieldset class=\"ds-options\"><legend>Ще присъствате ли? <span aria-hidden=\"true\">Задължително</span></legend><label><input type=\"radio\" name=\"ds-attend\" required checked>Да</label><label><input type=\"radio\" name=\"ds-attend\" required>Не</label></fieldset>",
+      "css": ".ds-options { display: grid; gap: var(--space-2, .5rem); min-width: 0; margin: 0; padding: 0; border: 0; color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-options legend { margin-bottom: .5rem; padding: 0; color: var(--text-heading, #552f3a); font-weight: 700; } .ds-options legend span { display: inline-block; color: var(--text-secondary, #765b60); font-size: var(--type-small, .875rem); font-weight: var(--weight-medium, 500); } .ds-options label { display: flex; box-sizing: border-box; align-items: center; gap: .5rem; min-height: var(--control-size, 2.75rem); padding: .5rem .75rem; border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); cursor: pointer; } .ds-options label:has(:checked) { background: var(--color-light-sage, #eef1eb); } .ds-options label:has(:focus-visible) { outline: 2px solid var(--focus-ring, #765b60); outline-offset: 2px; } .ds-options[aria-invalid='true'] label { border-color: #8b253d; box-shadow: inset 0 0 0 1px #8b253d; } .ds-options input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: #3e5846; }"
     },
     {
       "name": "Guest Position Chip",

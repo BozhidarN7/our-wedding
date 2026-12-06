@@ -13,6 +13,7 @@
 - **Done:** The six-chapter treatment is agreed as the starting point, not a final cut. The PRD now specifies chapter-level creative direction, sound, guest controls, and approval gates. The reply stays on the final date card, chapter segments show progress only in the MVP, and replay retains the guest's music choice.
 - **Pending:** Private selection and review of the real photos, final Bulgarian captions, music, and the story's production access decision. No story route, player, or media has been implemented for this feature.
 - **Technical direction:** One authored timeline that works with audio off. A visual master clock with audio following is a candidate, not a selection. Validate timing and controls after the opening creative proof; library and delivery choices remain open.
+- **Design tooling:** Refreshed `.impeccable/design.json` against `DESIGN.md` and the implemented components without changing the design source or app. Doctor no longer flags the sidecar as stale. All ten preview snippets parsed successfully; the six updated previews were checked at desktop and mobile widths. Optional `DESIGN.md` compaction was not applied.
 
 ## Next Task
 
