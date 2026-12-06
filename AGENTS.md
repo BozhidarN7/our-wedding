@@ -8,6 +8,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Project Context
+
+- Before each task in this repo, read root `MEMORY.md`, `DESIGN.md`, and `PRODUCT.md`. For feature work, follow the relevant PRD and plan linked from `MEMORY.md`.
+- After meaningful progress, update `MEMORY.md` with what is complete and verified, what is still open, and the next concrete task. Keep durable requirements in the PRD and don't store private media or credentials in memory.
+
 ## Collaboration Expectations
 
 - Tell the user the important thing they need to know, even when it is inconvenient, unwelcome, or cuts against the current direction.
