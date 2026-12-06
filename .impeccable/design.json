@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T09:16:57Z",
+  "title": "Design System: Bozhidar & Sisi",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Dusty Rose",
+        "tonalRamp": [
+          "oklch(15% 0.033 8)",
+          "oklch(26% 0.062 8)",
+          "oklch(37% 0.083 8)",
+          "oklch(49% 0.1 8)",
+          "oklch(61% 0.1 8)",
+          "oklch(73% 0.08 8)",
+          "oklch(85% 0.055 8)",
+          "oklch(95% 0.022 8)"
+        ]
+      },
+      "light-rose": {
+        "role": "primary",
+        "displayName": "Light Rose",
+        "tonalRamp": [
+          "oklch(15% 0.023 6)",
+          "oklch(26% 0.043 6)",
+          "oklch(37% 0.058 6)",
+          "oklch(49% 0.07 6)",
+          "oklch(61% 0.07 6)",
+          "oklch(73% 0.056 6)",
+          "oklch(85% 0.039 6)",
+          "oklch(95% 0.015 6)"
+        ]
+      },
+      "deep-rose": {
+        "role": "primary",
+        "displayName": "Deep Rose",
+        "tonalRamp": [
+          "oklch(15% 0.033 2)",
+          "oklch(26% 0.062 2)",
+          "oklch(37% 0.083 2)",
+          "oklch(49% 0.1 2)",
+          "oklch(61% 0.1 2)",
+          "oklch(73% 0.08 2)",
+          "oklch(85% 0.055 2)",
+          "oklch(95% 0.022 2)"
+        ]
+      },
+      "rose-brown": {
+        "role": "primary",
+        "displayName": "Rose Brown",
+        "tonalRamp": [
+          "oklch(15% 0.018 6)",
+          "oklch(26% 0.034 6)",
+          "oklch(37% 0.046 6)",
+          "oklch(49% 0.055 6)",
+          "oklch(61% 0.055 6)",
+          "oklch(73% 0.044 6)",
+          "oklch(85% 0.03 6)",
+          "oklch(95% 0.012 6)"
+        ]
+      },
+      "classic-sage": {
+        "role": "secondary",
+        "displayName": "Classic Sage",
+        "tonalRamp": [
+          "oklch(15% 0.025 133)",
+          "oklch(26% 0.046 133)",
+          "oklch(37% 0.062 133)",
+          "oklch(49% 0.075 133)",
+          "oklch(61% 0.075 133)",
+          "oklch(73% 0.06 133)",
+          "oklch(85% 0.041 133)",
+          "oklch(95% 0.017 133)"
+        ]
+      },
+      "light-sage": {
+        "role": "secondary",
+        "displayName": "Light Sage",
+        "tonalRamp": [
+          "oklch(15% 0.017 129)",
+          "oklch(26% 0.031 129)",
+          "oklch(37% 0.042 129)",
+          "oklch(49% 0.05 129)",
+          "oklch(61% 0.05 129)",
+          "oklch(73% 0.04 129)",
+          "oklch(85% 0.028 129)",
+          "oklch(95% 0.011 129)"
+        ]
+      },
+      "garden-ink": {
+        "role": "secondary",
+        "displayName": "Garden Ink",
+        "tonalRamp": [
+          "oklch(15% 0.027 154)",
+          "oklch(26% 0.051 154)",
+          "oklch(37% 0.069 154)",
+          "oklch(49% 0.083 154)",
+          "oklch(61% 0.083 154)",
+          "oklch(73% 0.066 154)",
+          "oklch(85% 0.046 154)",
+          "oklch(95% 0.018 154)"
+        ]
+      },
+      "warm-white": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "tonalRamp": [
+          "oklch(15% 0.012 68)",
+          "oklch(26% 0.022 68)",
+          "oklch(37% 0.029 68)",
+          "oklch(49% 0.035 68)",
+          "oklch(61% 0.035 68)",
+          "oklch(73% 0.028 68)",
+          "oklch(85% 0.019 68)",
+          "oklch(95% 0.008 68)"
+        ]
+      },
+      "warm-beige": {
+        "role": "neutral",
+        "displayName": "Warm Beige",
+        "tonalRamp": [
+          "oklch(15% 0.018 49)",
+          "oklch(26% 0.034 49)",
+          "oklch(37% 0.046 49)",
+          "oklch(49% 0.055 49)",
+          "oklch(61% 0.055 49)",
+          "oklch(73% 0.044 49)",
+          "oklch(85% 0.03 49)",
+          "oklch(95% 0.012 49)"
+        ]
+      },
+      "paper-border": {
+        "role": "neutral",
+        "displayName": "Paper Border",
+        "tonalRamp": [
+          "oklch(15% 0.014 45)",
+          "oklch(26% 0.026 45)",
+          "oklch(37% 0.035 45)",
+          "oklch(49% 0.042 45)",
+          "oklch(61% 0.042 45)",
+          "oklch(73% 0.034 45)",
+          "oklch(85% 0.023 45)",
+          "oklch(95% 0.009 45)"
+        ]
+      },
+      "soft-charcoal": {
+        "role": "neutral",
+        "displayName": "Soft Charcoal",
+        "tonalRamp": [
+          "oklch(15% 0.01 145)",
+          "oklch(26% 0.019 145)",
+          "oklch(37% 0.025 145)",
+          "oklch(49% 0.03 145)",
+          "oklch(61% 0.03 145)",
+          "oklch(73% 0.024 145)",
+          "oklch(85% 0.017 145)",
+          "oklch(95% 0.007 145)"
+        ]
+      },
+      "error-ink": {
+        "role": "primary",
+        "displayName": "Error Ink",
+        "tonalRamp": [
+          "oklch(15% 0.056 11)",
+          "oklch(26% 0.105 11)",
+          "oklch(37% 0.141 11)",
+          "oklch(49% 0.17 11)",
+          "oklch(61% 0.17 11)",
+          "oklch(73% 0.136 11)",
+          "oklch(85% 0.094 11)",
+          "oklch(95% 0.037 11)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Couple Names",
+        "purpose": "The folded opening title."
+      },
+      "headline": {
+        "displayName": "Section Heading",
+        "purpose": "The main invitation sections and RSVP introduction."
+      },
+      "title": {
+        "displayName": "Entry Title",
+        "purpose": "Venue cards and timeline entries."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Letter copy, logistics, and input values."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons, navigation links, and guest-position labels."
+      },
+      "label": {
+        "displayName": "Eyebrow",
+        "purpose": "Tracked uppercase context above a heading."
+      }
+    },
+    "shadows": [
+      {
+        "name": "wide-story-type-halo",
+        "value": "0 1px 0.18em var(--surface-page)",
+        "purpose": "Text shadow to protect the wide invitation introduction over the opening wash."
+      },
+      {
+        "name": "narrow-story-type-halo",
+        "value": "0 0 0.26em var(--copy-halo), 0 0 0.38em var(--copy-halo)",
+        "purpose": "Text shadow to separate copy from the active couple stage on narrower viewports."
+      }
+    ],
+    "motion": [
+      {
+        "name": "masthead-scroll",
+        "value": "180ms ease",
+        "purpose": "Transition the scrolled masthead fill, line, and backdrop blur."
+      },
+      {
+        "name": "unfold-ink",
+        "value": "950ms cubic-bezier(0.24, 0.69, 0.32, 1)",
+        "purpose": "Reveal the two title lines with a 90ms and 260ms start delay."
+      },
+      {
+        "name": "countdown-trace",
+        "value": "2.4s cubic-bezier(0.35, 0, 0.3, 1)",
+        "purpose": "Fallback tracing animation for the rose and sage countdown tracks; use the view timeline where supported."
+      }
+    ],
+    "breakpoints": [
+      { "name": "roster-row (container)", "value": "19rem" },
+      { "name": "two-column layout", "value": "48rem" },
+      { "name": "wide story (width x height)", "value": "64rem x 36rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary RSVP Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Dusty Rose pill for the primary invitation action.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Отговорете на поканата <span aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-3, .75rem); min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-5, 1.5rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-pill, 999px); background: var(--action-primary, #d9a6ae); color: var(--text-body, #424642); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); text-align: center; cursor: pointer; } @media (hover: hover) { .ds-primary:hover { background: var(--action-primary-hover, #f8ecee); } } .ds-primary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
+    },
+    {
+      "name": "Secondary Form Action",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet outline for an auxiliary RSVP action.",
+      "html": "<button type=\"button\" class=\"ds-secondary\">Добави гост</button>",
+      "css": ".ds-secondary { min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-3, .75rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); background: var(--surface-page, #fffdfb); color: var(--text-heading, #552f3a); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); cursor: pointer; } @media (hover: hover) { .ds-secondary:hover:not(:disabled) { background: var(--surface-accent, #f8ecee); } } .ds-secondary:disabled { border-style: dashed; background: var(--color-warm-beige, #f6f0ed); color: var(--text-secondary, #765b60); cursor: default; } .ds-secondary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
+    },
+    {
+      "name": "Music Toggle",
+      "kind": "button",
+      "refersTo": "button-music",
+      "description": "Outlined masthead pill with a note icon and text label; the preview does not play music.",
+      "html": "<button type=\"button\" class=\"ds-music\"><svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6 11.5V4l7-1.5V10M6 11.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5.9-1.5 2-1.5 2 .6 2 1.5Zm7-1.5c0 .9-.9 1.5-2 1.5s-2-.6-2-1.5.9-1.5 2-1.5 2 .6 2 1.5Z\"/></svg>Пусни музика</button>",
+      "css": ".ds-music { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 7.5rem; min-height: var(--control-size, 2.75rem); padding: .25rem .5rem; border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-pill, 999px); background: var(--surface-page, #fffdfb); color: var(--text-heading, #552f3a); font: 700 var(--type-label, .75rem)/1.25 var(--font-body, Manrope, sans-serif); white-space: nowrap; cursor: pointer; } .ds-music svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; } @media (hover: hover) { .ds-music:hover { background: var(--surface-accent, #f8ecee); } } .ds-music:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
+    },
+    {
+      "name": "Masthead Navigation",
+      "kind": "nav",
+      "refersTo": "masthead-nav",
+      "description": "Bold Bulgarian section links without boxes or pill backgrounds.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Навигация\"><a href=\"#schedule\">Програма</a><a href=\"#guest-information\">За гостите</a><a href=\"#faq\">Въпроси</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; column-gap: clamp(1rem, 3.8vw, 2rem); } .ds-nav a { display: inline-flex; align-items: center; min-height: var(--control-size, 2.75rem); color: var(--text-secondary, #765b60); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); text-decoration: none; text-decoration-color: var(--color-dusty-rose, #d9a6ae); text-underline-offset: .2em; } .ds-nav a:hover { text-decoration-line: underline; } .ds-nav a:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; }"
+    },
+    {
+      "name": "RSVP Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Labeled warm paper input with a firm outline.",
+      "html": "<label class=\"ds-field\">Вашето пълно име<input type=\"text\" autocomplete=\"off\"></label>",
+      "css": ".ds-field { display: grid; gap: var(--space-2, .5rem); color: var(--text-heading, #552f3a); font: 700 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field input { box-sizing: border-box; min-width: 0; min-height: var(--control-size, 2.75rem); padding: var(--space-2, .5rem) var(--space-3, .75rem); border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); background: var(--surface-page, #fffdfb); color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-field input:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; } .ds-field input[aria-invalid='true'] { border-color: #8b253d; box-shadow: inset 0 0 0 1px #8b253d; }"
+    },
+    {
+      "name": "RSVP Radio Options",
+      "kind": "input",
+      "refersTo": "radio-option",
+      "description": "Native radio controls with a Light Sage fill on the selected row.",
+      "html": "<fieldset class=\"ds-options\"><legend>Ще присъствате ли?</legend><label><input type=\"radio\" name=\"ds-attend\" checked>Да</label><label><input type=\"radio\" name=\"ds-attend\">Не</label></fieldset>",
+      "css": ".ds-options { display: grid; gap: var(--space-2, .5rem); margin: 0; padding: 0; border: 0; color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-options legend { margin-bottom: .5rem; padding: 0; color: var(--text-heading, #552f3a); font-weight: 700; } .ds-options label { display: flex; box-sizing: border-box; align-items: center; gap: .5rem; min-height: var(--control-size, 2.75rem); padding: .5rem .75rem; border: 1px solid var(--color-rose-brown, #765b60); border-radius: var(--radius-small, .375rem); cursor: pointer; } .ds-options label:has(:checked) { background: var(--color-light-sage, #eef1eb); } .ds-options label:has(:focus-visible) { outline: 2px solid var(--focus-ring, #765b60); outline-offset: 2px; } .ds-options input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: #3e5846; }"
+    },
+    {
+      "name": "Guest Position Chip",
+      "kind": "chip",
+      "refersTo": "position-chip",
+      "description": "Non-interactive guest position with tabular numerals.",
+      "html": "<span class=\"ds-position\">Гост 1 от 3</span>",
+      "css": ".ds-position { display: inline-block; padding: var(--space-1, .25rem) var(--space-3, .75rem); border-radius: var(--radius-pill, 999px); background: var(--color-light-sage, #eef1eb); color: var(--text-body, #424642); font: 700 var(--type-small, .875rem)/1.65 var(--font-body, Manrope, sans-serif); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Venue Card",
+      "kind": "card",
+      "refersTo": "event-card",
+      "description": "Square Warm Beige venue panel with a single rose top rule.",
+      "html": "<article class=\"ds-venue\"><h3>Църковен брак</h3><p>Нашето венчание.</p><dl><dt>Час</dt><dd>15:00</dd></dl></article>",
+      "css": ".ds-venue { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--color-border, #eee7e4); border-top-color: var(--color-dusty-rose, #d9a6ae); background: var(--wedding-event-surface, var(--color-warm-beige, #f6f0ed)); color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-venue h3 { margin: 0; color: var(--text-heading, #552f3a); font: 500 clamp(1.75rem, 1.55rem + 1vw, 2.5rem)/1.05 var(--font-heading, Cormorant Garamond, Georgia, serif); } .ds-venue p { margin: .5rem 0 0; } .ds-venue dl { display: flex; flex-wrap: wrap; gap: 0 .5rem; margin: 1rem 0 0; color: var(--text-secondary, #765b60); font-size: var(--type-small, .875rem); } .ds-venue dt { min-width: 4rem; font-weight: 700; } .ds-venue dd { margin: 0; }"
+    },
+    {
+      "name": "RSVP Paper Panel",
+      "kind": "card",
+      "refersTo": "rsvp-panel",
+      "description": "Rounded Warm White task panel with a stronger rose rule and a compact step marker.",
+      "html": "<section class=\"ds-rsvp-panel\"><p>01 / 03 · ИМЕНА</p><h2>Кой е в списъка?</h2></section>",
+      "css": ".ds-rsvp-panel { display: grid; gap: var(--space-4, 1rem); padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--color-border, #eee7e4); border-top: 3px solid var(--color-dusty-rose, #d9a6ae); border-radius: var(--radius-panel, .75rem); background: var(--surface-page, #fffdfb); } .ds-rsvp-panel p { margin: 0; padding-bottom: .75rem; border-bottom: 1px solid var(--color-border, #eee7e4); color: var(--text-secondary, #765b60); font: 700 .75rem/1.65 var(--font-body, Manrope, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: .1em; } .ds-rsvp-panel h2 { margin: 0; color: var(--text-heading, #552f3a); font: 500 clamp(2rem, 1.5rem + 2vw, 3rem)/1.05 var(--font-heading, Cormorant Garamond, Georgia, serif); }"
+    },
+    {
+      "name": "FAQ Disclosure",
+      "kind": "custom",
+      "refersTo": "faq-disclosure",
+      "description": "Native details row with fine dividers and a rotating chevron.",
+      "html": "<details class=\"ds-faq\"><summary>Къде ще намеря адресите?</summary><p>В раздел „Сватбеният ден“ ще намерите адрес и връзка към картата за всяко място.</p></details>",
+      "css": ".ds-faq { border-block: 1px solid var(--color-border, #eee7e4); color: var(--text-body, #424642); font: 400 1rem/1.65 var(--font-body, Manrope, sans-serif); } .ds-faq summary { display: flex; box-sizing: border-box; justify-content: space-between; align-items: center; gap: .75rem; min-height: var(--control-size, 2.75rem); padding-block: .75rem; color: var(--text-heading, #552f3a); font-weight: 700; list-style: none; cursor: pointer; } .ds-faq summary::-webkit-details-marker { display: none; } .ds-faq summary::after { content: ''; flex: none; width: .55rem; height: .55rem; margin-right: .25rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-25%) rotate(45deg); } .ds-faq[open] summary::after { transform: translateY(25%) rotate(225deg); } .ds-faq summary:focus-visible { outline: 2px solid var(--focus-ring, #765b60); outline-offset: .25rem; } .ds-faq p { margin: 0; padding: 0 1.5rem 1rem 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Unfolding Letter",
+    "overview": "The invitation should feel like a letter from the couple that unfolds into a scene. The two names, a fine crease of rose ink, and the oval monogram establish the stationery. Warm light and the couple's artwork give the invitation its romantic, cinematic character.\n\nThe practical interface is quiet, clear, and tactile. Fine rules, firm outlines, and readable Bulgarian typography carry that same identity into venue details and RSVP without asking those parts of the site to perform like the hero.",
+    "keyCharacteristics": [
+      "Warm paper, dusty rose, sage, and dark rose ink.",
+      "Expressive Cyrillic serif headlines and legible sans-serif controls.",
+      "Cinematic artwork against mostly flat surfaces, with a static composition when needed."
+    ],
+    "rules": [
+      {
+        "name": "The Ink on Paper Rule",
+        "body": "Use dark ink for readable text and control outlines; use the pale palette for fills, washes, and ornament.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Belongs to the Story Rule",
+        "body": "Keep cards and controls flat; use washes, halos, and the couple's artwork to give the invitation depth.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the couple's names and artwork personal, and use the established Cyrillic type pairing.",
+      "Do keep controls at least `2.75rem` tall where the shared control pattern applies, with visible keyboard focus and explicit selected or error states.",
+      "Do keep schedules, directions, and RSVP actions usable without 3D, animation, or audio."
+    ],
+    "donts": [
+      "Don't replace the couple's monogram, illustrated scenes, and fold motif with generic wedding-template ornament.",
+      "Don't use pale accent colors as body text or substitute them for control outlines.",
+      "Don't add drop shadows to standard cards or turn every action into a filled rose pill."
+    ]
+  }
+}
