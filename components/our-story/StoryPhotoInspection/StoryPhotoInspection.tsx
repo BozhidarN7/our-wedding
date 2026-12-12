@@ -1,30 +1,39 @@
 'use client';
 
 import { Button } from '@ui-sdk/react/button';
-import { useId, useRef, useSyncExternalStore } from 'react';
+import { useId, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import styles from './StoryPhotoInspection.module.css';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
 
 type StoryPhotoInspectionProps = {
   playback: StoryPlayback;
   description?: string;
+  revealControlsOnOpen?: boolean;
 };
 
 export function StoryPhotoInspection({
   playback,
   description,
+  revealControlsOnOpen,
 }: StoryPhotoInspectionProps) {
-  const { status } = useSyncExternalStore(
+  const { status, inspection } = useSyncExternalStore(
     playback.subscribe,
     playback.getSnapshot,
     playback.getSnapshot,
   );
   const panelId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
+  const open = status === 'inspecting';
+  useLayoutEffect(() => {
+    if (open && revealControlsOnOpen) {
+      steps.current?.scrollIntoView?.({ block: 'nearest' });
+    }
+  }, [open, inspection?.assetId, revealControlsOnOpen]);
+
   const navigation = playback.getPhotoInspection();
   if (!navigation) return null;
 
-  const open = status === 'inspecting';
   const { index, photos } = navigation;
 
   function close() {
@@ -79,7 +88,7 @@ export function StoryPhotoInspection({
             </>
           )}
         </p>
-        <div className={styles.steps}>
+        <div ref={steps} className={styles.steps}>
           <Button
             disabled={index === 0}
             focusableWhenDisabled

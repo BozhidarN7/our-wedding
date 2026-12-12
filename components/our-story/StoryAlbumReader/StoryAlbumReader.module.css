@@ -2,9 +2,9 @@
   --desk: color-mix(in srgb, var(--color-warm-beige), #d6bfaa 23%);
   --cloth: color-mix(in srgb, var(--text-heading), var(--color-dusty-rose) 24%);
   --cloth-dark: color-mix(in srgb, var(--text-heading), #281821 35%);
+  --imprint: #fff3df;
   --page: color-mix(in srgb, var(--color-warm-white), #e8d6be 22%);
   --paper-edge: color-mix(in srgb, var(--page), #ad8d72 42%);
-  --imprint: #fff3df;
   --muted-ink: color-mix(
     in srgb,
     var(--text-secondary),
@@ -56,54 +56,6 @@
   padding-block: clamp(var(--space-6), 10svh, 6rem) var(--space-5);
 }
 
-.cover {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-items: center;
-  inline-size: min(89%, 22.5rem);
-  min-block-size: clamp(18rem, 95vw, 27rem);
-  padding: var(--space-6) var(--space-5) var(--space-6) var(--space-6);
-  border-radius: 0.25rem var(--radius-small) var(--radius-small) 0.25rem;
-  background:
-    linear-gradient(
-      90deg,
-      #30182270,
-      #f6d2bf21 2%,
-      #26091552 6%,
-      transparent 12%
-    ),
-    repeating-linear-gradient(0deg, #f9dbc623 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, #2e14213d 0 1px, transparent 1px 3px),
-    linear-gradient(125deg, #f6d2bf23, transparent 66%), var(--cloth);
-  box-shadow:
-    inset 0 0 2px 1px #ecd2bb63,
-    4px 6px 0 -1px var(--paper-edge),
-    6px 9px 0 -1px var(--cloth-dark),
-    10px 18px 23px -9px #49303b65;
-  color: var(--imprint);
-  text-align: center;
-  rotate: -2deg;
-}
-
-.cover::before {
-  content: '';
-  position: absolute;
-  inset: 0.8rem 0.85rem 0.8rem 1.25rem;
-  border: 1px solid #f3dec77d;
-  border-radius: 0.125rem;
-  box-shadow:
-    0 1px 0 #371b2a63,
-    inset 0 1px 0 #371b2a63;
-  pointer-events: none;
-}
-
-.coverImprint {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-}
-
 .monogram {
   display: grid;
   place-items: center;
@@ -115,31 +67,6 @@
     0 1px 0 #371b2a89,
     inset 0 1px 0 #371b2a89;
   font: var(--weight-medium) 1.35rem/1 var(--font-heading);
-}
-
-.coverTitle {
-  color: inherit;
-  font-size: clamp(2.75rem, 10.9vw, 4.75rem);
-  line-height: 0.82;
-  letter-spacing: -0.035em;
-  text-shadow: 0 1px 1px #26091582;
-  text-wrap: balance;
-}
-
-.coverTitle em {
-  display: block;
-}
-
-.coverRule {
-  inline-size: 2rem;
-  border-block-start: 1px solid #f3dec796;
-}
-
-.coverNames {
-  font-size: var(--type-label);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .entry {
@@ -263,6 +190,34 @@
   text-wrap: balance;
 }
 
+.noteMount img:not([hidden]) {
+  inline-size: min(100%, 25rem);
+  block-size: auto;
+  box-shadow: 0 4px 12px -6px #49303b75;
+}
+
+.noteMount:has(img:not([hidden])) .note {
+  inline-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-heading);
+  font-size: var(--type-small);
+  rotate: none;
+}
+
+.noteMount:has(img:not([hidden])) .noteLabel {
+  grid-row: 2;
+  margin-block-end: calc(-1 * var(--space-2));
+}
+
+.noteMount:has(img:not([hidden])) .noteMissing,
+.exposure img:not([hidden]) + span {
+  display: none;
+}
+
 .leaf[data-layout='artifact'] .prints {
   display: block;
 }
@@ -369,6 +324,17 @@
 
 .exposure span {
   max-inline-size: 16ch;
+}
+
+.exposure img:not([hidden]) {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+}
+
+.exposure:has(img:not([hidden])) {
+  padding: 0;
 }
 
 .leaf[data-layout='pair'] .print[data-role='hero'] .exposure {
@@ -566,8 +532,8 @@
     padding-block-start: var(--space-4);
   }
 
-  .leaf[data-emphasize-date='true'] .leafHeading h2 {
-    font-size: calc(var(--spread-heading) * 1.12);
+  .leaf[data-emphasize-date='true'] .leafHeading[data-date-title='true'] h2 {
+    font-size: clamp(1.25rem, 6.25vw, 2.15rem);
   }
 
   .leafHeading > .date {
@@ -597,17 +563,17 @@
   }
 
   .leaf[data-layout='pair'] .print {
-    inline-size: min(100%, 5.125rem);
+    inline-size: min(100%, 5.5rem);
     padding: 0.2rem;
     gap: var(--space-1);
   }
 
   .leaf[data-layout='pair'] .print[data-role='hero'] {
     justify-self: end;
-    inline-size: min(100%, 5.375rem);
+    inline-size: min(100%, 6rem);
   }
 
-  .leaf[data-layout='pair'] .exposure {
+  .leaf[data-layout='pair'] .exposure:not(:has(img:not([hidden]))) {
     padding: var(--space-1);
   }
 }

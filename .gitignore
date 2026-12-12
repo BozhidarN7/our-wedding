@@ -23,6 +23,7 @@
 # misc
 .DS_Store
 *.pem
+/.local-our-story/
 
 # debug
 npm-debug.log*

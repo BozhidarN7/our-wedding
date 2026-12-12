@@ -1,5 +1,8 @@
 import type { StoryAlbum, StoryAsset } from './content';
-import { openingAlbumFixture } from './openingAlbumFixture';
+import {
+  cinematicOpeningFixture,
+  openingAlbumFixture,
+} from './openingAlbumFixture';
 
 const [chapter] = openingAlbumFixture.chapters;
 const [note, walk, kiss, birthday] = chapter.pages;
@@ -15,11 +18,7 @@ export const chapterOneFixture = {
         kiss,
         {
           ...birthday,
-          turn: {
-            id: 'c01-p04-birthday.turn',
-            durationMs: 800,
-            reducedMotion: 'hold-and-cut',
-          },
+          turn: cinematicOpeningFixture.endpaperTurn,
         },
       ],
     },

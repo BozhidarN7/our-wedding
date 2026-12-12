@@ -2,7 +2,6 @@ import { Button } from '@ui-sdk/react/button';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   compositionPreviewFixture,
-  resolvePreviewAudio,
   resolvePreviewImage,
 } from './compositionFixture';
 import styles from './CompositionPreview.module.css';
@@ -22,11 +21,15 @@ const scenes = compileStoryCompositions(compositionPreviewFixture, timeline);
 const firstBeatMs = timeline.pages[0].startMs;
 const durationMs = getTotalDuration(timeline);
 
-export function CompositionPreview() {
+type CompositionPreviewProps = {
+  resolveScore?: Parameters<typeof createStoryMusic>[2]['resolveSource'];
+};
+
+export function CompositionPreview({ resolveScore }: CompositionPreviewProps) {
   const [playback] = useState(() => createStoryPlayback(timeline));
   const [music] = useState(() =>
     createStoryMusic(playback, timeline, {
-      resolveSource: (id) => resolvePreviewAudio(id, durationMs),
+      resolveSource: resolveScore ?? (() => undefined),
     }),
   );
   const musicStatus = useSyncExternalStore(music.subscribe, music.getStatus);
@@ -165,16 +168,18 @@ export function CompositionPreview() {
           playback={playback}
           description={selectedPrint?.asset.description}
         />
-        <div className={styles.music}>
-          <Button
-            aria-label="Тестов звук"
-            aria-pressed={musicEnabled}
-            onClick={music.toggle}
-          >
-            Тестов звук: {musicEnabled ? 'вкл.' : 'изкл.'}
-          </Button>
-          <span aria-live="polite">{musicHint}</span>
-        </div>
+        {resolveScore && (
+          <div className={styles.music}>
+            <Button
+              aria-label="Музика"
+              aria-pressed={musicEnabled}
+              onClick={music.toggle}
+            >
+              Музика: {musicEnabled ? 'вкл.' : 'изкл.'}
+            </Button>
+            <span aria-live="polite">{musicHint}</span>
+          </div>
+        )}
         <div className={styles.debug}>
           <select
             aria-label="Такт от макета"

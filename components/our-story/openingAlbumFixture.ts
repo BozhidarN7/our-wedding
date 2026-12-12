@@ -190,3 +190,12 @@ export const openingAlbumFixture = {
     },
   ],
 } as const satisfies StoryAlbum;
+
+export const cinematicOpeningFixture = {
+  ...openingAlbumFixture,
+  endpaperTurn: {
+    id: 'c01-p04-birthday.turn',
+    durationMs: 800,
+    reducedMotion: 'hold-and-cut',
+  },
+} as const satisfies StoryAlbum;

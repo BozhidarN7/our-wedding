@@ -6,6 +6,7 @@ import {
   type StoryCompositionScene,
   getCompositionPose,
 } from '@/components/our-story/composition';
+import type { StoryImageResolver } from '@/components/our-story/content';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
 
 type StoryPageCompositionProps = {
@@ -15,9 +16,8 @@ type StoryPageCompositionProps = {
   selectedPhotoId?: string;
   inspecting?: boolean;
   showSettledBeat?: boolean;
-  resolveImage?: (
-    assetId: string,
-  ) => { src: string; width: number; height: number } | undefined;
+  resolveImage?: StoryImageResolver;
+  resolveLocalImage?: StoryImageResolver;
 };
 
 function poseProperties(scene: StoryCompositionScene, positionMs: number) {
@@ -40,6 +40,7 @@ export function StoryPageComposition({
   inspecting = false,
   showSettledBeat = false,
   resolveImage,
+  resolveLocalImage,
 }: StoryPageCompositionProps) {
   const leaf = useRef<HTMLElement>(null);
 
@@ -98,12 +99,14 @@ export function StoryPageComposition({
     const { asset, role } = print;
     const selected = !outgoing && asset.id === selectedPhotoId;
     const image =
-      asset.approval === 'approved' ? resolveImage?.(asset.id) : undefined;
+      (asset.approval === 'approved' ? resolveImage?.(asset.id) : undefined) ??
+      resolveLocalImage?.(asset.id);
     const label =
       'placeholderLabel' in asset
         ? asset.placeholderLabel
         : 'Архивният материал не е наличен';
     const transcript = role === 'artifact' && asset.transcript;
+    const signatureBreak = transcript ? transcript.lastIndexOf('\n') : -1;
     const printLabel =
       asset.printLabel ??
       (!image && !transcript ? asset.description : undefined);
@@ -123,7 +126,6 @@ export function StoryPageComposition({
       >
         <div className={styles.exposure}>
           {image && (
-            // The caller supplies only an approved, correctly sized derivative.
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={image.src}
@@ -131,6 +133,7 @@ export function StoryPageComposition({
               width={image.width}
               height={image.height}
               alt={asset.description}
+              decoding="async"
               data-motion={print.motion}
               onError={(event) => {
                 event.currentTarget.hidden = true;
@@ -139,7 +142,19 @@ export function StoryPageComposition({
           )}
           <div className={styles.placeholder}>
             {transcript ? (
-              <blockquote>{transcript}</blockquote>
+              <blockquote>
+                {signatureBreak < 0 ? (
+                  transcript
+                ) : (
+                  <>
+                    <span>{transcript.slice(0, signatureBreak)}</span>
+                    {'\n'}
+                    <span className={styles.signature}>
+                      {transcript.slice(signatureBreak + 1)}
+                    </span>
+                  </>
+                )}
+              </blockquote>
             ) : (
               <span>{label}</span>
             )}
@@ -147,11 +162,16 @@ export function StoryPageComposition({
         </div>
         {!outgoing &&
           (transcript ? (
-            <figcaption>
-              {image && <span className={styles.transcript}>{transcript}</span>}
-              {image
-                ? 'Набран препис'
-                : 'Набран препис · оригиналът не е показан'}
+            <figcaption className={styles.noteCaption}>
+              {image && (
+                <span className={styles.transcript}>
+                  <span className={styles.transcriptLabel}>Набран препис</span>
+                  {transcript}
+                </span>
+              )}
+              <span className={styles.noteMissing}>
+                Набран препис · оригиналът не е показан
+              </span>
             </figcaption>
           ) : (
             printLabel && <figcaption>{printLabel}</figcaption>

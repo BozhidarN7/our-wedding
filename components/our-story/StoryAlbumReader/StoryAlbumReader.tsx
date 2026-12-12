@@ -9,49 +9,37 @@ import {
   useRef,
   useState,
 } from 'react';
-import type { StoryAlbum } from '../content';
+import type { StoryAlbum, StoryImageResolver } from '../content';
 import { StoryPageTurn } from '../StoryPageTurn';
+import { AlbumArrow, AlbumChapterProgress } from './albumControls';
 import { renderAlbumPage } from './renderAlbumPage';
 import styles from './StoryAlbumReader.module.css';
-
-const chapterNumbers = [1, 2, 3, 4, 5, 6];
+import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 
 type StoryAlbumReaderProps = {
   album: StoryAlbum;
   previewLabel?: string;
+  initiallyOpen?: boolean;
+  onExit?: () => void;
+  resolveLocalImage?: StoryImageResolver;
 };
 
 type Reading = { index: number; step: -1 | 1 | null };
 
-function Arrow({ back = false }: { back?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 20 12"
-      fill="none"
-      width="20"
-      height="12"
-    >
-      <path
-        d={back ? 'M19 6H2m0 0 4-4M2 6l4 4' : 'M1 6h17m0 0-4-4m4 4-4 4'}
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function StoryAlbumReader({
   album,
   previewLabel,
+  initiallyOpen = false,
+  onExit,
+  resolveLocalImage,
 }: StoryAlbumReaderProps) {
-  const [reading, setReading] = useState<Reading | null>(null);
+  const [reading, setReading] = useState<Reading | null>(
+    initiallyOpen ? { index: 0, step: null } : null,
+  );
   const index = reading?.index ?? null;
   const step = reading?.step ?? null;
   const openButton = useRef<HTMLButtonElement>(null);
-  const lastIndex = useRef(index);
+  const lastIndex = useRef<number | null>(null);
   const id = useId();
   const titleId = `${id}-title`;
   const firstPageTitleId = `${titleId}-left`;
@@ -70,11 +58,6 @@ export function StoryAlbumReader({
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
   const turned = (pageNumber - 1) / 2;
   const { cover } = album;
-  const titleAccent = cover?.titleAccent;
-  const titlePrefix =
-    titleAccent && album.title.endsWith(` ${titleAccent}`)
-      ? album.title.slice(0, -titleAccent.length)
-      : null;
 
   useLayoutEffect(() => {
     if (lastIndex.current === index) return;
@@ -102,6 +85,11 @@ export function StoryAlbumReader({
     );
   }
 
+  function close() {
+    if (onExit) onExit();
+    else setReading(null);
+  }
+
   function renderPage(pageIndex: number, side?: 'left' | 'right') {
     const entry = pages[pageIndex];
     if (!entry) {
@@ -120,6 +108,7 @@ export function StoryAlbumReader({
       assets: album.assets,
       titleId: side === 'left' ? firstPageTitleId : side && `${titleId}-right`,
       positionId: side === 'left' ? positionId : undefined,
+      resolveLocalImage,
     });
   }
 
@@ -137,7 +126,7 @@ export function StoryAlbumReader({
 
     if (event.key === 'Escape') {
       event.preventDefault();
-      setReading(null);
+      close();
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       if (!event.repeat) turn(event.key === 'ArrowLeft' ? -1 : 1);
@@ -177,24 +166,10 @@ export function StoryAlbumReader({
               />
             </div>
             <div className={styles.readingControls}>
-              <ol
-                className={styles.progress}
-                role="list"
-                aria-label="Глави на албума"
-              >
-                {chapterNumbers.map((number) => (
-                  <li
-                    key={number}
-                    aria-current={
-                      number === current.chapterNumber ? 'step' : undefined
-                    }
-                    data-past={number < current.chapterNumber || undefined}
-                    data-facing={number === facing?.chapterNumber || undefined}
-                  >
-                    <span className={styles.srOnly}>Глава {number}</span>
-                  </li>
-                ))}
-              </ol>
+              <AlbumChapterProgress
+                current={current.chapterNumber}
+                facing={facing?.chapterNumber}
+              />
               <nav className={styles.rail} aria-label="Разлистване на албума">
                 <Button
                   className={styles.control}
@@ -203,7 +178,7 @@ export function StoryAlbumReader({
                   aria-keyshortcuts="ArrowLeft"
                   onClick={() => turn(-1)}
                 >
-                  <Arrow back /> Назад
+                  <AlbumArrow back /> Назад
                 </Button>
                 <p className={styles.count}>
                   <span aria-hidden="true">
@@ -220,7 +195,7 @@ export function StoryAlbumReader({
                     {facing && facing.chapterNumber !== current.chapterNumber
                       ? `Глави ${current.chapterNumber} и ${facing.chapterNumber}`
                       : `Глава ${current.chapterNumber}`}{' '}
-                    от {chapterNumbers.length}.
+                    от 6.
                   </span>
                 </p>
                 <Button
@@ -232,13 +207,13 @@ export function StoryAlbumReader({
                   aria-keyshortcuts="ArrowRight"
                   onClick={() => turn(1)}
                 >
-                  Напред <Arrow />
+                  Напред <AlbumArrow />
                 </Button>
               </nav>
               <Button
                 className={`${styles.control} ${styles.exit}`}
                 aria-keyshortcuts="Escape"
-                onClick={() => setReading(null)}
+                 onClick={close}
               >
                 Затвори албума
               </Button>
@@ -246,27 +221,11 @@ export function StoryAlbumReader({
           </>
         ) : (
           <>
-            <article className={styles.cover} aria-labelledby={titleId}>
-              <div className={styles.coverImprint}>
-                {cover && (
-                  <span className={styles.monogram} aria-hidden="true">
-                    {cover.monogram}
-                  </span>
-                )}
-                <h1 className={styles.coverTitle} id={titleId}>
-                  {titlePrefix ? (
-                    <>
-                      {titlePrefix}
-                      <em>{titleAccent}</em>
-                    </>
-                  ) : (
-                    album.title
-                  )}
-                </h1>
-                <span className={styles.coverRule} aria-hidden="true" />
-                {cover && <p className={styles.coverNames}>{cover.names}</p>}
-              </div>
-            </article>
+            <StoryAlbumCover
+              title={album.title}
+              cover={cover}
+              titleId={titleId}
+            />
             <div className={styles.entry}>
               {cover && <p>{cover.introduction}</p>}
               <Button
@@ -275,7 +234,7 @@ export function StoryAlbumReader({
                 disabled={!pages.length}
                 onClick={() => setReading({ index: 0, step: null })}
               >
-                Отвори албума <Arrow />
+                Отвори албума <AlbumArrow />
               </Button>
             </div>
           </>

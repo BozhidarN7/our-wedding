@@ -223,11 +223,22 @@ export function createStoryPlayback(
   function navigate(direction: 'previous' | 'next') {
     if (!frame) return;
     const { interval } = frame;
+    const atEndpaper =
+      interval.kind === 'page-turn' && interval.toPageId === null;
+    if (
+      atEndpaper &&
+      snapshot.status === 'completed' &&
+      direction === 'previous'
+    ) {
+      const lastBeat = timeline.intervals.findLast(
+        (item) => item.kind === 'beat' && item.pageId === interval.pageId,
+      );
+      return lastBeat && moveTo(lastBeat.startMs, false, true);
+    }
     // An in-flight turn still belongs to its outgoing page. The cover has no page.
-    if (interval.kind === 'opening' && direction === 'previous') return;
     const target =
       interval.kind === 'opening'
-        ? timeline.pages[0]
+        ? direction === 'next' && timeline.pages[0]
         : getAdjacentPages(timeline, interval.pageId)?.[direction];
     if (target) moveTo(target.startMs, !!run, true);
   }

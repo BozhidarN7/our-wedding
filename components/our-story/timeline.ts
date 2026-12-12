@@ -21,7 +21,7 @@ type TimelineInterval = TimeRange & {
     | {
         readonly kind: 'page-turn';
         readonly pageId: string;
-        readonly toPageId: string;
+        readonly toPageId: string | null;
         readonly reducedMotion: 'hold-and-cut' | 'fade';
       }
   );
@@ -111,15 +111,17 @@ export function compileTimeline(album: StoryAlbum): StoryTimeline {
         }
       }
 
-      if (page.turn) {
+      const toPageId = pageIds[pages.length + 1] ?? null;
+      const turn = toPageId ? page.turn : album.endpaperTurn;
+      if (turn) {
         intervals.push({
           kind: 'page-turn',
-          id: page.turn.id,
+          id: turn.id,
           chapterId: chapter.id,
           pageId: page.id,
-          toPageId: pageIds[pages.length + 1],
-          reducedMotion: page.turn.reducedMotion,
-          ...takeTime(page.turn.durationMs),
+          toPageId,
+          reducedMotion: turn.reducedMotion,
+          ...takeTime(turn.durationMs),
         });
       }
       pages.push({
@@ -144,7 +146,7 @@ export function getTotalDuration(timeline: StoryTimeline): number {
   return timeline.intervals.at(-1)?.endMs ?? 0;
 }
 
-// Intervals are [start, end), except completion retains the last beat at its end.
+// Intervals are [start, end), except completion retains the final interval at its end.
 // Opening has no active logical page, and a turn belongs to its outgoing page.
 export function resolvePosition(timeline: StoryTimeline, positionMs: number) {
   const position = Math.min(

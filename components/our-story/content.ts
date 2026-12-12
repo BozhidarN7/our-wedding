@@ -12,6 +12,9 @@ type ImageAsset = {
     }
 );
 
+export type StoryImageSource = { src: string; width: number; height: number };
+export type StoryImageResolver = (assetId: string) => StoryImageSource | undefined;
+
 export type StoryAsset = { readonly id: string } & (
   | ImageAsset
   | {
@@ -113,5 +116,6 @@ export type StoryAlbum = {
   };
   readonly assets: readonly StoryAsset[];
   readonly opening?: StoryTurn;
+  readonly endpaperTurn?: StoryTurn;
   readonly chapters: readonly StoryChapter[];
 };

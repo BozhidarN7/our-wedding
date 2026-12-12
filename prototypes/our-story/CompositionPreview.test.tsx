@@ -6,6 +6,7 @@ import {
   screen,
 } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
+import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CompositionPreview } from './CompositionPreview';
 import { compositionPreviewFixture } from './compositionFixture';
@@ -27,7 +28,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderOnBeat(beat: string, offset = 0) {
+function renderOnBeat(
+  beat: string,
+  offset = 0,
+  props: ComponentProps<typeof CompositionPreview> = {},
+) {
   const url = location.href;
   history.replaceState(null, '', `?beat=${beat}&ms=${offset}`);
   let now = 1000;
@@ -40,7 +45,7 @@ function renderOnBeat(beat: string, offset = 0) {
   vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
     frame = undefined;
   });
-  render(<CompositionPreview />);
+  render(<CompositionPreview {...props} />);
   history.replaceState(null, '', url);
   fireEvent.click(button('Пусни'));
   return (ms: number) => {
@@ -154,20 +159,14 @@ it('keeps the visual start independent of the named sound control when the brows
   vi.stubGlobal('Audio', function () {
     return audio;
   });
-  vi.stubGlobal(
-    'URL',
-    class extends URL {
-      static createObjectURL = () => 'blob:test-score';
-      static revokeObjectURL = () => {};
-    },
-  );
-
-  const advance = renderOnBeat('c01-p04-birthday.cake');
-  const sound = button('Тестов звук');
+  const advance = renderOnBeat('c01-p04-birthday.cake', 0, {
+    resolveScore: () => ({ src: '/score.ogg' }),
+  });
+  const sound = button('Музика');
   expect(sound.getAttribute('aria-pressed')).toBe('false');
   expect(play).not.toHaveBeenCalled();
   expect(
-    agent.snapshot().find(({ label }) => label === 'Тестов звук')?.actions,
+    agent.snapshot().find(({ label }) => label === 'Музика')?.actions,
   ).toContain('press');
   fireEvent.click(sound);
   await screen.findByText(/Браузърът блокира звука/);
@@ -176,4 +175,14 @@ it('keeps the visual start independent of the named sound control when the brows
   expect(button('Пауза')).toBeTruthy();
   advance(900);
   expect(position()).toBe(32400);
+});
+
+it('does not offer or start audio in the default composition preview', () => {
+  const createAudio = vi.fn();
+  vi.stubGlobal('Audio', createAudio);
+  const advance = renderOnBeat('c01-p04-birthday.cake');
+  advance(900);
+  expect(position()).toBe(32400);
+  expect(screen.queryByRole('button', { name: /Музика|Тестов звук/ })).toBeNull();
+  expect(createAudio).not.toHaveBeenCalled();
 });

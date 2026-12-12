@@ -35,36 +35,6 @@ export function resolvePreviewImage(id: string) {
   };
 }
 
-export function resolvePreviewAudio(id: string, durationMs: number) {
-  if (id !== 'a01-score') return;
-
-  // A quiet synthetic 400 Hz tone, not the invitation score or an editorial asset.
-  const sampleRate = 8000;
-  const samples = Math.ceil((durationMs / 1000) * sampleRate);
-  const wav = new ArrayBuffer(44 + samples + (samples % 2));
-  const header = new DataView(wav);
-  header.setUint32(0, 0x52494646); // RIFF
-  header.setUint32(4, wav.byteLength - 8, true);
-  header.setUint32(8, 0x57415645); // WAVE
-  header.setUint32(12, 0x666d7420); // fmt
-  header.setUint32(16, 16, true);
-  header.setUint16(20, 1, true);
-  header.setUint16(22, 1, true);
-  header.setUint32(24, sampleRate, true);
-  header.setUint32(28, sampleRate, true);
-  header.setUint16(32, 1, true);
-  header.setUint16(34, 8, true);
-  header.setUint32(36, 0x64617461); // data
-  header.setUint32(40, samples, true);
-  const pcm = new Uint8Array(wav, 44, samples);
-  const wave = Array.from({ length: 20 }, (_, i) =>
-    Math.round(128 + 8 * Math.sin((i * Math.PI) / 10)),
-  );
-  for (let i = 0; i < samples; i++) pcm[i] = wave[i % wave.length];
-  const src = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
-  return { src, release: () => URL.revokeObjectURL(src) };
-}
-
 function print(
   index: number,
   role: StoryPrint['role'] = 'hero',

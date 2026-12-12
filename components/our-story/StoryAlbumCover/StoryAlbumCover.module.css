@@ -1,0 +1,85 @@
+.cover {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  inline-size: min(89%, 22.5rem);
+  min-block-size: clamp(18rem, 95vw, 27rem);
+  padding: var(--space-6) var(--space-5) var(--space-6) var(--space-6);
+  border-radius: 0.25rem var(--radius-small) var(--radius-small) 0.25rem;
+  background:
+    linear-gradient(
+      90deg,
+      #30182270,
+      #f6d2bf21 2%,
+      #26091552 6%,
+      transparent 12%
+    ),
+    repeating-linear-gradient(0deg, #f9dbc623 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #2e14213d 0 1px, transparent 1px 3px),
+    linear-gradient(125deg, #f6d2bf23, transparent 66%), var(--cloth);
+  box-shadow:
+    inset 0 0 2px 1px #ecd2bb63,
+    4px 6px 0 -1px var(--paper-edge),
+    6px 9px 0 -1px var(--cloth-dark),
+    10px 18px 23px -9px #49303b65;
+  color: #fff3df;
+  text-align: center;
+  rotate: -2deg;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0.8rem 0.85rem 0.8rem 1.25rem;
+  border: 1px solid #f3dec77d;
+  border-radius: 0.125rem;
+  box-shadow:
+    0 1px 0 #371b2a63,
+    inset 0 1px 0 #371b2a63;
+  pointer-events: none;
+}
+
+.imprint {
+  display: grid;
+  justify-items: center;
+  gap: var(--cover-imprint-gap, var(--space-4));
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  inline-size: 2.8rem;
+  block-size: 3.4rem;
+  border: 1px solid #f3dec796;
+  border-radius: 50%;
+  box-shadow:
+    0 1px 0 #371b2a89,
+    inset 0 1px 0 #371b2a89;
+  font: var(--weight-medium) 1.35rem/1 var(--font-heading);
+}
+
+.title {
+  color: inherit;
+  font-size: clamp(2.75rem, 10.9vw, 4.75rem);
+  line-height: var(--cover-title-leading, 0.82);
+  letter-spacing: -0.035em;
+  text-shadow: 0 1px 1px #26091582;
+  text-wrap: balance;
+}
+
+.title em {
+  display: block;
+}
+
+.rule {
+  inline-size: 2rem;
+  border-block-start: 1px solid #f3dec796;
+}
+
+.names {
+  font-size: var(--type-label);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

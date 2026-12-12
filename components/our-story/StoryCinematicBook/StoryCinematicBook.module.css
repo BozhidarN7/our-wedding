@@ -1,0 +1,157 @@
+.book,
+.facing {
+  --paper-face:
+    linear-gradient(
+      var(--spine, 90deg),
+      #80604832,
+      #80604810 0.55rem,
+      transparent 1.6rem
+    ),
+    linear-gradient(
+      var(--light, 140deg),
+      var(--color-warm-white),
+      transparent 72%
+    ),
+    var(--page);
+}
+
+.book {
+  --opening-leaf-height: clamp(16rem, calc(100svh - 14.25rem), 35rem);
+  display: grid;
+  perspective: 4200px;
+  min-inline-size: 0;
+}
+
+.book:not([data-book='open']) {
+  inline-size: min(89%, 22.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  --opening-leaf-height: 0rem;
+}
+
+.facing {
+  display: none;
+  --spine: 270deg;
+  --light: 220deg;
+  border-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
+  background: var(--paper-face);
+}
+
+.leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: var(--opening-leaf-height);
+  min-inline-size: 0;
+  transform-style: preserve-3d;
+}
+
+.leaf > * {
+  grid-area: 1 / 1;
+}
+
+.underleaf,
+.back {
+  border-radius: var(--leaf-radius, 0.14rem 0.16rem 0.3rem 0.14rem);
+  background: var(--paper-face);
+}
+
+.underleaf {
+  transform: translateZ(-1px);
+}
+
+.book[data-book='open'] .underleaf {
+  box-shadow:
+    1px 3px 0 -1px var(--paper-edge),
+    2px 6px 0 -2px color-mix(in srgb, var(--paper-edge), var(--page) 28%),
+    inset 0.65rem 0 0.85rem -0.85rem #49303b9c;
+}
+
+.shade {
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5233394a, transparent 75%);
+  opacity: 0;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.front {
+  display: grid;
+  min-inline-size: 0;
+  backface-visibility: hidden;
+}
+
+.endpaper {
+  display: grid;
+  place-items: center;
+  min-block-size: var(--opening-leaf-height);
+  color: var(--muted-ink);
+}
+
+.endpaper span {
+  display: grid;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4.75rem;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font: 500 2rem / 1 var(--font-heading);
+}
+
+.back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+.sheet .cover {
+  inline-size: 100%;
+}
+
+.book[data-book='closed'] .underleaf {
+  visibility: hidden;
+}
+
+.book[data-story-turn] .sheet {
+  will-change: transform;
+}
+
+@media (min-width: 52rem) and (min-height: 38rem) {
+  .book[data-book='open'] {
+    --opening-leaf-height: 31rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facing {
+    display: block;
+  }
+}
+
+@media (max-height: 38rem) and (orientation: portrait) {
+  .book[data-book='open'] {
+    --opening-leaf-height: clamp(14rem, calc(100svh - 14.75rem), 30rem);
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .book[data-book='open'] {
+    --opening-leaf-height: max(14rem, calc(100svh - 4rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book[data-story-turn] .sheet {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .book[data-story-turn] .shade {
+    opacity: 0 !important;
+  }
+}

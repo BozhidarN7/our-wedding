@@ -242,5 +242,10 @@ export function validateContent(album: StoryAlbum): readonly ContentIssue[] {
     });
   });
 
+  if (album.endpaperTurn) {
+    checkId(album.endpaperTurn.id, 'endpaperTurn.id', intervalIds);
+    addDuration(album.endpaperTurn.durationMs, 'endpaperTurn.durationMs');
+  }
+
   return issues;
 }

@@ -1,4 +1,4 @@
-import type { StoryAlbum, StoryPage } from '../content';
+import type { StoryAlbum, StoryImageResolver, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
 
 type AlbumPageProps = {
@@ -7,6 +7,7 @@ type AlbumPageProps = {
   assets: StoryAlbum['assets'];
   titleId?: string;
   positionId?: string;
+  resolveLocalImage?: StoryImageResolver;
 };
 
 export function renderAlbumPage({
@@ -15,6 +16,7 @@ export function renderAlbumPage({
   assets,
   titleId,
   positionId,
+  resolveLocalImage,
 }: AlbumPageProps) {
   // Manual reading opens on the page's settled composition, not its timed reveal.
   const beat = page.beats.at(-1);
@@ -62,10 +64,25 @@ export function renderAlbumPage({
             )
               return null;
 
+            const source = resolveLocalImage?.(asset.id);
+            const image = source && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={source.src}
+                {...source}
+                alt={asset.description}
+                decoding="async"
+                onError={(event) => {
+                  event.currentTarget.hidden = true;
+                }}
+              />
+            );
+
             if (print.role === 'artifact' && asset.transcript) {
               const lineBreak = asset.transcript.lastIndexOf('\n');
               return (
                 <figure className={styles.noteMount} key={asset.id}>
+                  {image}
                   <blockquote className={styles.note}>
                     {lineBreak === -1 ? (
                       asset.transcript
@@ -76,8 +93,9 @@ export function renderAlbumPage({
                       </>
                     )}
                   </blockquote>
-                  <figcaption>
-                    Набран препис · оригиналът не е показан
+                  <figcaption className={styles.noteLabel}>
+                    Набран препис
+                    <span className={styles.noteMissing}> · оригиналът не е показан</span>
                   </figcaption>
                 </figure>
               );
@@ -91,6 +109,7 @@ export function renderAlbumPage({
                 key={asset.id}
               >
                 <div className={styles.exposure}>
+                  {image}
                   <span>
                     {'placeholderLabel' in asset
                       ? asset.placeholderLabel
