@@ -34,7 +34,8 @@
 }
 
 .debug select,
-.player button {
+.player button,
+.music button {
   min-block-size: var(--control-size, 2.75rem);
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -52,14 +53,29 @@
   color: var(--color-rose-brown);
 }
 
-.player button:not([aria-disabled='true']):hover {
+.player button:not([aria-disabled='true']):hover,
+.music button:hover,
+.music button[aria-pressed='true'] {
   background: var(--color-light-rose);
 }
 
 .player :focus-visible,
+.music :focus-visible,
 .debug :focus-visible {
   outline: 2px solid var(--color-rose-brown);
   outline-offset: 2px;
+}
+
+.music {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.875rem;
+}
+
+.music button {
+  border-radius: var(--radius-pill, 999px);
 }
 
 .debug input {

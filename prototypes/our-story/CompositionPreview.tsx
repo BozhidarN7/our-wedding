@@ -2,11 +2,13 @@ import { Button } from '@ui-sdk/react/button';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   compositionPreviewFixture,
+  resolvePreviewAudio,
   resolvePreviewImage,
 } from './compositionFixture';
 import styles from './CompositionPreview.module.css';
 import { compileStoryCompositions } from '@/components/our-story/composition';
 import { createStoryPlayback } from '@/components/our-story/playbackController';
+import { createStoryMusic } from '@/components/our-story/storyMusic';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
 import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
@@ -22,6 +24,19 @@ const durationMs = getTotalDuration(timeline);
 
 export function CompositionPreview() {
   const [playback] = useState(() => createStoryPlayback(timeline));
+  const [music] = useState(() =>
+    createStoryMusic(playback, timeline, {
+      resolveSource: (id) => resolvePreviewAudio(id, durationMs),
+    }),
+  );
+  const musicStatus = useSyncExternalStore(music.subscribe, music.getStatus);
+  const musicEnabled = musicStatus === 'enabled';
+  const musicHint =
+    musicStatus === 'blocked'
+      ? 'Браузърът блокира звука. Натиснете отново, за да опитате.'
+      : musicStatus === 'unavailable' || musicStatus === 'interrupted'
+        ? 'Звукът спря. Натиснете отново, за да опитате.'
+        : '';
   const [{ initialScene, initialPosition }] = useState(() => {
     const params = new URLSearchParams(location.search);
     const initialScene =
@@ -150,6 +165,16 @@ export function CompositionPreview() {
           playback={playback}
           description={selectedPrint?.asset.description}
         />
+        <div className={styles.music}>
+          <Button
+            aria-label="Тестов звук"
+            aria-pressed={musicEnabled}
+            onClick={music.toggle}
+          >
+            Тестов звук: {musicEnabled ? 'вкл.' : 'изкл.'}
+          </Button>
+          <span aria-live="polite">{musicHint}</span>
+        </div>
         <div className={styles.debug}>
           <select
             aria-label="Такт от макета"

@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { type MusicTrack, openMusicAudio } from './musicAudio';
 import { type MusicChapter, watchMusicChapter } from './musicChapter';
 import { type MusicStatus, createInvitationMusic } from './musicPerformance';
+import { claimAudio } from '@/components/shared/audioOwnership';
 
 vi.mock('./musicAudio');
 vi.mock('./musicChapter');
@@ -70,6 +71,17 @@ async function flushPlayback() {
   await Promise.resolve();
   await Promise.resolve();
 }
+
+test('hands off the shared audio output before starting either experience', async () => {
+  const { audio, music } = setup();
+  const stopStory = vi.fn();
+  disposals.push(claimAudio(stopStory));
+  await music.press();
+  expect(stopStory).toHaveBeenCalledBefore(audio.resume);
+  disposals.push(claimAudio(vi.fn()));
+  expect(audio.pause).toHaveBeenCalledOnce();
+  expect(music.getStatus()).toBe('paused');
+});
 
 test('creates audio only on press, resumes inside that press, and loads the active piece first', async () => {
   const { audio, music, statuses } = setup();

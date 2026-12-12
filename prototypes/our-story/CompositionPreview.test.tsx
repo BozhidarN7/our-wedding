@@ -24,6 +24,7 @@ const position = () =>
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 function renderOnBeat(beat: string, offset = 0) {
@@ -138,4 +139,41 @@ it('lands on a readable page at its authored start after a paused manual turn', 
   expect(
     screen.queryByRole('button', { name: 'Разгледай снимките' }),
   ).toBeNull();
+});
+
+it('keeps the visual start independent of the named sound control when the browser blocks audio', async () => {
+  const agent = createAgent();
+  const audio = document.createElement('audio');
+  const play = vi
+    .spyOn(audio, 'play')
+    .mockRejectedValue(
+      new DOMException('Autoplay is blocked', 'NotAllowedError'),
+    );
+  vi.spyOn(audio, 'load').mockImplementation(() => {});
+  vi.spyOn(audio, 'pause').mockImplementation(() => {});
+  vi.stubGlobal('Audio', function () {
+    return audio;
+  });
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = () => 'blob:test-score';
+      static revokeObjectURL = () => {};
+    },
+  );
+
+  const advance = renderOnBeat('c01-p04-birthday.cake');
+  const sound = button('Тестов звук');
+  expect(sound.getAttribute('aria-pressed')).toBe('false');
+  expect(play).not.toHaveBeenCalled();
+  expect(
+    agent.snapshot().find(({ label }) => label === 'Тестов звук')?.actions,
+  ).toContain('press');
+  fireEvent.click(sound);
+  await screen.findByText(/Браузърът блокира звука/);
+  expect(play).toHaveBeenCalledOnce();
+  expect(sound.getAttribute('aria-pressed')).toBe('false');
+  expect(button('Пауза')).toBeTruthy();
+  advance(900);
+  expect(position()).toBe(32400);
 });

@@ -66,7 +66,7 @@ export function createStoryPlayback(
     throw new Error('Our Story playback needs a compiled timeline');
 
   const stateListeners = new Set<() => void>();
-  const frameListeners = new Set<() => void>();
+  const frameListeners = new Set<(discontinuity: boolean) => void>();
   let snapshot: PlaybackSnapshot = {
     status: 'idle',
     interval: null,
@@ -83,6 +83,7 @@ export function createStoryPlayback(
     nextFrame: PlaybackFrame | null,
     inspection: PhotoPosition | null = null,
     showSettledBeat = inspection !== null,
+    discontinuity = false,
   ) {
     const interval = nextFrame?.interval ?? null;
     const stateChanged =
@@ -96,8 +97,8 @@ export function createStoryPlayback(
       snapshot = { status, interval, inspection, showSettledBeat };
       stateListeners.forEach((listener) => listener());
     }
-    if (stateChanged || frameChanged) {
-      frameListeners.forEach((listener) => listener());
+    if (stateChanged || frameChanged || discontinuity) {
+      frameListeners.forEach((listener) => listener(discontinuity));
     }
   }
 
@@ -143,13 +144,13 @@ export function createStoryPlayback(
     const next = resolveFrame(positionMs);
     stopRun();
     if (next.positionMs === durationMs) {
-      publish('completed', next);
+      publish('completed', next, null, false, true);
     } else if (shouldPlay && !isHidden()) {
       run = { fromMs: next.positionMs, startedAtMs: clock.now() };
       requestFrame(run);
-      publish(runningStatus(next), next);
+      publish(runningStatus(next), next, null, false, true);
     } else {
-      publish('paused', next, null, showSettledBeat);
+      publish('paused', next, null, showSettledBeat, true);
     }
   }
 
@@ -251,7 +252,8 @@ export function createStoryPlayback(
   }
 
   function selectPhoto(photo: PhotoPosition | undefined) {
-    if (photo) publish('inspecting', resolveFrame(photo.positionMs), photo);
+    if (photo)
+      publish('inspecting', resolveFrame(photo.positionMs), photo, true, true);
   }
 
   function inspectPhoto(beatId: string, assetId: string) {
@@ -283,7 +285,7 @@ export function createStoryPlayback(
     }
   }
 
-  function subscribeTo(listeners: Set<() => void>, listener: () => void) {
+  function subscribeTo<T>(listeners: Set<T>, listener: T) {
     if (snapshot.status !== 'exited') listeners.add(listener);
     return () => listeners.delete(listener);
   }
@@ -292,9 +294,9 @@ export function createStoryPlayback(
     // Stable between beat/status/selection changes; suitable for React subscriptions.
     getSnapshot: () => snapshot,
     subscribe: (listener: () => void) => subscribeTo(stateListeners, listener),
-    // For imperative rendering and progress, not React state on every frame.
+    // Discontinuities mark explicit moves, including seeks within the same beat.
     getFrame: () => frame,
-    subscribeFrame: (listener: () => void) =>
+    subscribeFrame: (listener: (discontinuity: boolean) => void) =>
       subscribeTo(frameListeners, listener),
     start,
     play,
