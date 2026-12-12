@@ -12,6 +12,10 @@ import { firstsReviewAlbum, reviewThroughFirsts } from './firstsReviewAlbum';
 import { homeReviewAlbum, reviewThroughHome } from './homeReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import {
+  completeReviewAlbum,
+  proposalReviewAlbum,
+} from './proposalReviewAlbum';
+import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from './reunionReviewAlbum';
@@ -27,15 +31,17 @@ const reviewByChapter = new Map<string, ReviewAlbum>([
   ['3', firstsReviewAlbum],
   ['4', travelReviewAlbum],
   ['5', homeReviewAlbum],
+  ['6', proposalReviewAlbum],
 ]);
 const chapterAlbum = reviewByChapter.get(chapter ?? '');
 const earlierCuts = new Map<string, ReviewAlbum>([
   ['1-2', consecutiveReviewAlbum],
   ['1-3', reviewThroughFirsts],
   ['1-4', reviewThroughTravel],
+  ['1-5', reviewThroughHome],
 ]);
 const combinedAlbum =
-  earlierCuts.get(params.get('chapters') ?? '') ?? reviewThroughHome;
+  earlierCuts.get(params.get('chapters') ?? '') ?? completeReviewAlbum;
 const reviewAlbum = chapterAlbum ?? combinedAlbum;
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel = chapterAlbum

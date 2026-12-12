@@ -12,6 +12,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { firstsReviewAlbum, reviewThroughFirsts } from '../firstsReviewAlbum';
 import { homeReviewAlbum, reviewThroughHome } from '../homeReviewAlbum';
 import {
+  completeReviewAlbum,
+  proposalReviewAlbum,
+} from '../proposalReviewAlbum';
+import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from '../reunionReviewAlbum';
@@ -149,6 +153,7 @@ const archiveByChapter = [
     'bedroom-ready',
     'graduation',
   ].map((id) => `a05-${id}`),
+  ['a06-proposal'],
 ] as const;
 
 const isolatedChapters = [
@@ -157,6 +162,7 @@ const isolatedChapters = [
   [3, firstsReviewAlbum, 50_400],
   [4, travelReviewAlbum, 37_300],
   [5, homeReviewAlbum, 29_300],
+  [6, proposalReviewAlbum, 26_000],
 ] as const;
 
 afterEach(() => {
@@ -249,7 +255,7 @@ it.each(isolatedChapters)(
 
 it('uses the same archive in the combined guest cut without standalone text, date cards or endpaper', () => {
   const archive = new Set(archiveByChapter.flat());
-  const album: StoryAlbum = reviewThroughHome;
+  const album: StoryAlbum = completeReviewAlbum;
   expect(
     new Set(
       album.assets.filter(({ kind }) => kind !== 'audio').map(({ id }) => id),
@@ -671,6 +677,16 @@ it.each([
     ],
     'a05-bedroom-ready',
   ],
+  [
+    6,
+    proposalReviewAlbum,
+    [
+      [0, 4000, 'a06-proposal'],
+      [4000, 12_000, 'a06-proposal'],
+      [12_000, 26_000, 'a06-proposal'],
+    ],
+    'a06-proposal',
+  ],
 ] as const)(
   'plays Chapter %i silently, protecting the authored photo holds through completion',
   (number, album, holds, finalAsset) => {
@@ -766,10 +782,11 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
     reviewThroughFirsts,
     reviewThroughTravel,
     reviewThroughHome,
+    completeReviewAlbum,
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
-    const end = [46_700, 97_900, 135_800, 165_900][index];
+    const end = [46_700, 97_900, 135_800, 165_900, 192_700][index];
     expect(getTotalDuration(timeline)).toBe(end);
     expect(timeline.chapters).toEqual([
       { id: 'c01', startMs: 0, endMs: 23_100 },
@@ -780,7 +797,10 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
       ...(index > 1
         ? [{ id: 'c04', startMs: 98_500, endMs: index === 2 ? end : 136_600 }]
         : []),
-      ...(index > 2 ? [{ id: 'c05', startMs: 136_600, endMs: end }] : []),
+      ...(index > 2
+        ? [{ id: 'c05', startMs: 136_600, endMs: index === 3 ? end : 166_700 }]
+        : []),
+      ...(index > 3 ? [{ id: 'c06', startMs: 166_700, endMs: end }] : []),
     ]);
     expect(
       timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -803,8 +823,8 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
 
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
   viewport(true);
-  const advance = renderPreview({ album: reviewThroughHome });
-  const timeline = compileTimeline(reviewThroughHome);
+  const advance = renderPreview({ album: completeReviewAlbum });
+  const timeline = compileTimeline(completeReviewAlbum);
   const seen = new Set<string | null>();
   click(start);
   let position = 0;
@@ -833,11 +853,14 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       left.every((asset) => seen.has(asset)),
       interval.id,
     ).toBe(true);
+    expect(book().textContent?.includes('15 май 2027')).toBe(
+      interval.id === 'c06-p01-proposal.anniversary',
+    );
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
-  advance(165_900 - position);
+  advance(192_700 - position);
   expect(main().dataset.storyStatus).toBe('completed');
-  expect(assets(side('right')!)).toContain('a05-bedroom-ready');
+  expect(assets(side('right')!)).toEqual(['a06-proposal']);
   expect(assets(side('left')!).length).toBeGreaterThan(0);
 });
 
@@ -931,38 +954,11 @@ it('turns from the actual travel chapter into home and back with pause preserved
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
-it('holds the finished bedroom through graduation and can turn to a test-only Chapter 6 destination', () => {
+it('turns from the actual home chapter into the proposal and holds the final date connection', () => {
   viewport(true);
-  const [renovation, together] = homeReviewAlbum.chapters[0].pages;
-  const sequence = {
-    ...homeReviewAlbum,
-    chapters: [
-      {
-        ...homeReviewAlbum.chapters[0],
-        pages: [renovation, { ...together, turn: homeOutgoingTurn }],
-      },
-      {
-        id: 'test-c06',
-        title: 'Тестова глава',
-        pages: [
-          {
-            id: 'test-c06-page',
-            beats: [
-              {
-                id: 'test-c06.hold',
-                durationMs: 1000,
-                composition: { layout: 'text' },
-                reducedMotion: 'still',
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  } satisfies StoryAlbum;
-  const advance = renderPreview({ album: sequence, firstChapterNumber: 5 });
+  const advance = renderPreview({ album: completeReviewAlbum });
   click(start);
-  advance(18_800);
+  advance(155_400);
   expect(assets(page())).toEqual(['a05-bedroom-ready']);
   expect(within(page()).getByText(/^През януари 2024/)).toBeTruthy();
   advance(7000);
@@ -971,6 +967,37 @@ it('holds the finished bedroom through graduation and can turn to a test-only Ch
   advance(3500);
   expect(book().dataset.storyTurn).toBe(homeOutgoingTurn.id);
   expect(assets(page())).toContain('a05-bedroom-ready');
+  expect(book().textContent).not.toContain('15 май');
   advance(800);
-  expect(page().dataset.beat).toBe('test-c06.hold');
+  expect(page().dataset.beat).toBe('c06-p01-proposal.hands');
+  expect(page().querySelector('time')).toBeNull();
+  advance(4000);
+  expect(page().querySelector('time')?.dateTime).toBe('2026-07-26');
+  expect(page().textContent).toContain('ти предложих');
+  advance(7999);
+  expect(book().textContent).not.toContain('15 май');
+  advance(1);
+  const finalCopy = /15 май 2019.*15 май 2027.*точно осем години/;
+  expect(within(page()).getByText(finalCopy)).toBeTruthy();
+  advance(14_000);
+  expect(main().dataset.storyStatus).toBe('completed');
+  advance(60_000);
+  expect(within(page()).getByText(finalCopy)).toBeTruthy();
+  expect(assets(page())).toEqual(['a06-proposal']);
+  click('Отначало');
+  expect(book().textContent).not.toContain('15 май');
+});
+
+it('shows the dated proposal and final connection in manual Chapter 6 without waiting', () => {
+  viewport(false);
+  renderPreview({ album: proposalReviewAlbum, firstChapterNumber: 6 });
+  click(browse);
+  expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
+    'c06-p01-proposal.anniversary',
+  );
+  expect(main().querySelector('time')?.dateTime).toBe('2026-07-26');
+  expect(assets(main())).toEqual(['a06-proposal']);
+  expect(main().textContent).toContain('15 май 2019');
+  expect(main().textContent).toContain('15 май 2027');
+  expect(button('Напред').disabled).toBe(true);
 });

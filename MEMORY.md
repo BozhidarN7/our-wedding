@@ -7,7 +7,8 @@
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
 - [Chapter 5 review storyboard](docs/our-story-chapter-5-storyboard.md) records the home sequence, direct address to Сиси, and proposed caption and picture holds.
-- [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and picture marks through Chapter 5 for when a cleared recording is available.
+- [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the proposal, delayed date connection and final held photograph.
+- [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
 - [Revised cut](#revised-cut) records the current Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
@@ -34,9 +35,16 @@
 ## Chapter 5 Review
 
 - **„Вкъщи“ is implemented for private editorial approval.** Two logical pages cover the September 2023 renovation, the unfinished and December-ready kitchen, the January 2024 move-in alongside the finished bedroom, and the supporting March 2025 graduation print. The new captions address Сиси directly as requested for this chapter. Exact lines and picture holds are proposed for approval. Chapters 1–4 retain their authored content.
-- **Duration and coverage.** Chapter 5 is 29.3 s with six individually recoverable photographs. Chapters 1–5 total 165.9 s and 88 distinct archive items including the note. The combined timeline adds the existing 0.8 s outgoing turn from Chapter 4 now that it has a destination. The Chapter 5 turn into a synthetic following leaf is verified in tests. The actual Chapter 6, full six-chapter duration, score and release approvals remain open.
-- **Review entry.** From the project, `npm run prototype:story` serves the combined cut at `http://127.0.0.1:4173/`. Use `/?chapter=5` for the chapter alone and `/?chapters=1-4` for the preceding cut. Both browsing and timed playback use the same authored pages. The local review stays silent. The coverage inventory and six derivatives are in the ignored local media directory.
+- **Duration and coverage.** Chapter 5 is 29.3 s with six individually recoverable photographs. Chapters 1–5 total 165.9 s and 88 distinct archive items including the note. The combined timeline adds the existing 0.8 s outgoing turn from Chapter 4 now that it has a destination. The complete cut also uses the existing 0.8 s Chapter 5 turn to reach the proposal.
+- **Review entry.** `npm run prototype:story` serves the six-chapter cut at `http://127.0.0.1:4173/`. Use `/?chapter=5` for the chapter alone, `/?chapters=1-4` for the preceding cut and `/?chapters=1-5` for the cut that ends on the home spread. Both browsing and timed playback use the same authored pages. The local review stays silent. The coverage inventory and six derivatives are in the ignored local media directory.
 - **Verification.** Browser playback completed independently at 1440 × 900 and in sequence at 390 × 844. The uninterrupted combined run reached its final hold at approximately 166.0 s. The browser decoded and inspected all six prints, and manual page and photo-group controls were checked at 320 × 568. Automated verification passed typecheck, changed-file lint, both builds and 368 tests with one skipped. Repository-wide lint still flags the existing 303-line `StoryAlbumReader.tsx` maximum-lines violation.
+
+## Chapter 6 Review
+
+- **„Пак е 15 май“ is implemented for private editorial approval.** One authored page uses the existing renderer and controller. The joined hands and ring register first. The 26 July 2026 proposal follows, then the 15 May 2019–2027 connection appears on the same photo and holds indefinitely. The new captions address Сиси directly. Previous chapters' photos and captions are unchanged.
+- **Duration and coverage.** Chapter 6 runs 26.0 s. The complete album runs 192.7 s (3:12.7) and plays 89 of 95 catalogued originals, including the note, across 16 pages. All 88 photographs in the cut have individual inspection positions. The local proposal derivative and coverage record are in the ignored media directory. The cleared track, final crop and publication approvals remain open.
+- **Verification.** Typecheck, changed-file lint, both builds and 372 tests passed, with one test skipped. Standalone Chrome playback, photo inspection and the final silent hold passed at 320 × 568, 740 × 360 and 1440 × 900. Manual reading passed at 320 × 568. Uninterrupted Chrome playback at 390 × 844 reached the final hold in 192.769 s, including the Chapter 5 handoff and 25.999 s of Chapter 6. Repository-wide lint still flags the existing maximum-lines violation in `StoryAlbumReader.tsx`.
+- **Review entry.** Use the default local review for the full album, `/?chapter=6` for the standalone chapter or `/?chapter=6&manual` for manual reading. Review the final Bulgarian wording and the silence-first pacing before approving the cut.
 
 ## Implementation History
 
@@ -75,6 +83,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review Chapter 5 alone and after Chapter 4 with the couple. Record approval of the home pacing, wording and crops before authoring Chapter 6. The earlier cut’s editorial review, score clearance and protected publication remain open.
+Review Chapter 6 alone and after Chapter 5 with the couple. Record approval of the proposal framing, caption wording and reveal timing. The earlier cut’s editorial review, score clearance and protected publication remain open.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.
