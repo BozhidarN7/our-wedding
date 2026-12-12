@@ -49,6 +49,111 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Before using ui-sdk, follow the `ui-sdk` skill if it is installed and read `node_modules/@ui-sdk/react/docs/llms.txt`.
 - When building a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading for relevant sections and read `node_modules/@ui-sdk/react/docs/rendering.md`.
 
+## Our Story — Development Instructions
+
+### Source of truth
+
+Before working on the Our Story feature, read:
+
+- The Our Story PRD.
+- DESIGN.md.
+- The approved storyboard and cinematic direction.
+- The feature architecture document.
+- The implementation progress document.
+- package.json.
+
+The PRD defines the requirements. Approved editorial documents define the story. DESIGN.md defines the visual identity.
+
+Do not silently change approved decisions.
+
+### Development approach
+
+- Implement only the explicitly requested milestone.
+- Build incrementally on previous approved milestones.
+- Inspect existing code before introducing new abstractions.
+- Follow existing project conventions.
+- Do not install or upgrade dependencies without approval.
+- Do not refactor unrelated wedding website functionality.
+- Do not implement future milestones prematurely.
+
+### Design direction
+
+The experience combines a physical photograph album, a romantic short film, a living scrapbook and a personal love letter.
+
+Preserve warmth, intimacy, authenticity, restrained cinematic movement and intentional photographic hierarchy.
+
+Avoid generic application layouts, excessive cards, gradients, decorative particles, unnecessary glass effects and visually distracting controls.
+
+All guest-facing content must be in Bulgarian.
+
+### Agent skills
+
+Before implementing interactive UI components, load the ui-sdk skill and consult documentation bundled with the installed packages.
+
+Use existing UI SDK primitives where appropriate. Prefer semantic native HTML where an abstraction adds no value.
+
+Before designing or refining visual components, load the Impeccable skill. Use the relevant command or design guidance while preserving DESIGN.md and the approved creative direction.
+
+Do not allow design skills to modify playback logic or approved editorial decisions.
+
+### Architecture
+
+Maintain separation between:
+
+- Authored album content.
+- Timeline calculations.
+- Playback state and control.
+- Visual rendering and animation.
+- Audio playback and synchronization.
+- Media loading and retention.
+- Guest-facing controls.
+
+Maintain one authoritative cinematic position.
+
+The renderer and audio subsystem must follow the playback controller rather than independently advancing the story.
+
+Avoid per-frame React tree updates, competing clocks, nested independent playback timers and nondeterministic seeking.
+
+Use GSAP where justified for animation. Do not introduce WebGL or React Three Fiber into the album without demonstrated need and approval.
+
+### Privacy and authenticity
+
+Do not publish, commit or expose private originals, unapproved photographs, rough cuts or unapproved music.
+
+Use explicitly labelled placeholders when approved assets are unavailable.
+
+Never invent archival photographs, dates, dialogue, handwritten notes or personal memories.
+
+### Verification
+
+Run the relevant existing tests and:
+
+- npm run lint
+- npm run ts:check
+- npm test
+
+Run npm run build when appropriate.
+
+Verify interactive changes in a browser wherever tooling permits.
+
+Do not claim visual or device verification that was not actually performed.
+
+### Completion protocol
+
+After each milestone, report:
+
+1. What was implemented.
+2. Architectural decisions made.
+3. Files created or modified.
+4. Tests and verification results.
+5. Remaining risks and unresolved decisions.
+6. Manual review instructions.
+7. Whether acceptance criteria were satisfied.
+
+Update the implementation progress document.
+
+Stop after completing the requested milestone. Do not automatically proceed to the next milestone.
+
 ## React Components
 
 ### Component Architecture
