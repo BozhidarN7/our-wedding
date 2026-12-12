@@ -1,5 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { compileStoryCompositions } from '@/components/our-story/composition';
+import {
+  type StoryCompositionScene,
+  compileStoryCompositions,
+} from '@/components/our-story/composition';
 import type {
   StoryAlbum,
   StoryImageResolver,
@@ -46,6 +49,14 @@ export function useOpeningPreviewSession(
   );
   const musicStatus = useSyncExternalStore(music.subscribe, music.getStatus);
   const { interval } = snapshot;
+  const outgoing =
+    interval?.kind === 'page-turn'
+      ? timeline.intervals.findLast(
+          (item) => item.kind === 'beat' && item.endMs === interval.startMs,
+        )
+      : undefined;
+  const sceneId = interval?.kind === 'beat' ? interval.id : outgoing?.id;
+  const scene = sceneId ? scenes.get(sceneId) : undefined;
   const { album, resolveLocalImage } = options;
   const upcomingPageId =
     interval?.kind === 'opening'
@@ -78,5 +89,41 @@ export function useOpeningPreviewSession(
     setSession(createSession(options));
   }
 
-  return { playback, music, musicStatus, timeline, scenes, snapshot, reset };
+  function restartChapter(chapterId: string) {
+    const firstPage = timeline.pages.find(
+      (page) => page.chapterId === chapterId,
+    );
+    if (firstPage) playback.seek(firstPage.startMs, true);
+  }
+
+  return {
+    playback,
+    music,
+    musicStatus,
+    timeline,
+    scenes,
+    scene,
+    snapshot,
+    reset,
+    restartChapter,
+  };
+}
+
+export function getFacingScene(
+  scenes: ReadonlyMap<string, StoryCompositionScene>,
+  scene: StoryCompositionScene | undefined,
+  chapterPages: boolean,
+) {
+  if (!scene || scene.desktopSpread === 'note-detail') return scene;
+  const { chapterId, pageId, startMs } = scene.interval;
+  return (
+    [...scenes.values()].findLast(
+      ({ interval, prints }) =>
+        prints.length > 0 &&
+        interval.endMs <= startMs &&
+        (chapterPages
+          ? interval.chapterId === chapterId
+          : interval.pageId !== pageId || scene.desktopSpread === 'photo-pair'),
+    ) ?? scene
+  );
 }

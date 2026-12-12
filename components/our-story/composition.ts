@@ -63,11 +63,14 @@ export function compileStoryCompositions(
             reducedMotion: beat.reducedMotion,
             title: page.title,
             desktopSpread: page.desktopSpread,
+            leftPrints: beat.leftPrints,
             chapterTitle: chapter.title,
             date: dateFor(beat),
-            dateTime: beat.date === undefined ? page.dateTime : undefined,
+            dateTime:
+              beat.dateTime ??
+              (beat.date === undefined ? page.dateTime : undefined),
             reserveDate: !!page.title && !!page.date && beat.date === null,
-            emphasizeDate: page.emphasizeDate,
+            emphasizeDate: beat.emphasizeDate ?? page.emphasizeDate,
             caption: captionFor(beat),
             revealHeading: !previous,
             revealDate: !!previous && dateFor(beat) !== dateFor(previous),

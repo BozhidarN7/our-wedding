@@ -17,6 +17,7 @@ type StoryPageCompositionProps = {
   inspecting?: boolean;
   showSettledBeat?: boolean;
   supporting?: boolean;
+  spreadSide?: 'left' | 'right';
   resolveImage?: StoryImageResolver;
   resolveLocalImage?: StoryImageResolver;
 };
@@ -41,6 +42,7 @@ export function StoryPageComposition({
   inspecting = false,
   showSettledBeat = false,
   supporting = false,
+  spreadSide,
   resolveImage,
   resolveLocalImage,
 }: StoryPageCompositionProps) {
@@ -67,6 +69,13 @@ export function StoryPageComposition({
     };
   }, [playback, scene, positionMs]);
 
+  const split = spreadSide && scene.leftPrints !== undefined;
+  const left = spreadSide === 'left';
+  const prints = left
+    ? scene.prints.slice(0, scene.leftPrints)
+    : supporting
+      ? scene.prints.slice(0, 1)
+      : scene.prints;
   const dateIsHeading =
     scene.date && (!scene.title || scene.layout === 'date-card');
   const dateParts =
@@ -97,6 +106,7 @@ export function StoryPageComposition({
   function renderPrint(
     print: StoryCompositionScene['prints'][number],
     outgoing = false,
+    onLeft = false,
   ) {
     const { asset, role } = print;
     const selected = !outgoing && asset.id === selectedPhotoId;
@@ -124,6 +134,7 @@ export function StoryPageComposition({
         data-omit-on-short={!selected ? print.omitOnShortScreen : undefined}
         data-inspected={selected && inspecting ? true : undefined}
         data-outgoing={outgoing || undefined}
+        data-left-print={onLeft || undefined}
         aria-hidden={outgoing || undefined}
       >
         <div className={styles.exposure}>
@@ -195,34 +206,43 @@ export function StoryPageComposition({
           (!supporting && scene.desktopSpread === 'note-detail') || undefined
         }
         data-supporting={supporting || undefined}
+        data-spread-side={spreadSide}
+        data-split={split || undefined}
         data-transition={scene.transition}
         data-beat={scene.interval.id}
         data-emphasize-date={scene.emphasizeDate}
         data-settled={showSettledBeat || undefined}
         style={poseProperties(scene, positionMs) as CSSProperties}
       >
-        {(!supporting || scene.layout === 'artifact') && (
+        {(!supporting || scene.layout === 'artifact') && !left && (
           <header
             className={styles.heading}
             data-reveal={scene.revealHeading || undefined}
           >
-            {!dateIsHeading && date}
+            {(!dateIsHeading || spreadSide) && date}
             {scene.reserveDate && (
               <span className={styles.date} aria-hidden="true" />
             )}
-            <h2>
-              {dateIsHeading ? date : (scene.title ?? scene.chapterTitle)}
-            </h2>
+            {!spreadSide && (
+              <h2>
+                {dateIsHeading ? date : (scene.title ?? scene.chapterTitle)}
+              </h2>
+            )}
           </header>
         )}
-        {!!scene.prints.length && (
-          <div className={styles.prints}>
-            {!supporting && scene.outgoing && renderPrint(scene.outgoing, true)}
-            {(supporting ? scene.prints.slice(0, 1) : scene.prints).map(
-              (print) => renderPrint(print),
-            )}
-          </div>
-        )}
+        <div className={styles.prints}>
+          {!left &&
+            !supporting &&
+            scene.outgoing &&
+            renderPrint(scene.outgoing, true)}
+          {prints.map((print, index) =>
+            renderPrint(
+              print,
+              false,
+              !!split && !left && index < (scene.leftPrints ?? 0),
+            ),
+          )}
+        </div>
         {!supporting && scene.caption && (
           <p
             className={styles.caption}

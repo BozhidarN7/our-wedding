@@ -7,6 +7,7 @@ import type {
   StoryImageSource,
 } from '../../components/our-story/content';
 import { cinematicOpeningFixture } from '../../components/our-story/openingAlbumFixture';
+import { chapterPageReview } from './chapterPageReview';
 import { CompositionPreview } from './CompositionPreview';
 import { firstsReviewAlbum, reviewThroughFirsts } from './firstsReviewAlbum';
 import { homeReviewAlbum, reviewThroughHome } from './homeReviewAlbum';
@@ -42,7 +43,7 @@ const earlierCuts = new Map<string, ReviewAlbum>([
 ]);
 const combinedAlbum =
   earlierCuts.get(params.get('chapters') ?? '') ?? completeReviewAlbum;
-const reviewAlbum = chapterAlbum ?? combinedAlbum;
+const reviewAlbum = chapterPageReview(chapterAlbum ?? combinedAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel = chapterAlbum
   ? `Глава ${firstChapterNumber}`

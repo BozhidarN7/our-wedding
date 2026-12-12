@@ -3,6 +3,7 @@ import { Button } from '@ui-sdk/react/button';
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import {
   type OpeningPreviewSessionOptions,
+  getFacingScene,
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
@@ -32,8 +33,22 @@ export function OpeningPreview({
   resolveLocalImage,
   resolveScore,
 }: OpeningPreviewProps) {
-  const { playback, music, musicStatus, timeline, scenes, snapshot, reset } =
-    useOpeningPreviewSession({ album, clock, resolveLocalImage, resolveScore });
+  const {
+    playback,
+    music,
+    musicStatus,
+    timeline,
+    scenes,
+    scene,
+    snapshot,
+    reset,
+    restartChapter,
+  } = useOpeningPreviewSession({
+    album,
+    clock,
+    resolveLocalImage,
+    resolveScore,
+  });
   const chapterCount = album.chapters.length;
   const chapterLabel =
     chapterCount === 1
@@ -60,27 +75,10 @@ export function OpeningPreview({
       0,
       timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
     );
+  const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const canGoBack = !!(adjacent && adjacent.previous);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
-  const outgoing =
-    interval?.kind === 'page-turn'
-      ? timeline.intervals.findLast(
-          (item) => item.kind === 'beat' && item.endMs === interval.startMs,
-        )
-      : undefined;
-  const sceneId = interval?.kind === 'beat' ? interval.id : outgoing?.id;
-  const scene = sceneId ? scenes.get(sceneId) : undefined;
-  const facingScene =
-    scene &&
-    (scene.desktopSpread === 'note-detail'
-      ? scene
-      : ([...scenes.values()].findLast(
-          (candidate) =>
-            candidate.prints.length > 0 &&
-            candidate.interval.endMs <= scene.interval.startMs &&
-            (candidate.interval.pageId !== pageId ||
-              scene.desktopSpread === 'photo-pair'),
-        ) ?? scene));
+  const facingScene = getFacingScene(scenes, scene, chapterPages);
   const selectedPhoto = scene?.prints.find(
     (print) => print.assetId === inspection?.assetId,
   );
@@ -215,7 +213,12 @@ export function OpeningPreview({
               {soundControl}
             </div>
             {musicHint}
-            <AlbumChapterProgress current={chapterNumber} />
+            <AlbumChapterProgress
+              current={chapterNumber}
+              chapters={chapterPages ? album.chapters : undefined}
+              firstChapterNumber={firstChapterNumber}
+              onSelect={restartChapter}
+            />
             <nav
               aria-label="Разлистване на албума"
               className={readerStyles.rail}

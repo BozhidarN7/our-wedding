@@ -35,6 +35,10 @@ export function StoryCinematicBook({
     interval?.kind === 'opening' || interval?.kind === 'page-turn';
   const turnId = turning && status !== 'completed' ? interval.id : undefined;
   const front = !interval || interval.kind === 'opening';
+  const chapterPage = scene?.desktopSpread === 'chapter';
+  const split = chapterPage && scene.leftPrints !== undefined;
+  const scenePosition =
+    scene && (turnId ? scene.interval.endMs : scene.interval.startMs);
   const sheet = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -73,19 +77,38 @@ export function StoryCinematicBook({
       className={front ? styles.book : `${readerStyles.book} ${styles.book}`}
       data-book={front ? (turnId ? 'opening' : 'closed') : 'open'}
       data-story-turn={turnId}
+      data-chapter-page={chapterPage || undefined}
     >
-      {!front && facingScene && (
+      {chapterPage && (
+        <h2 className={styles.chapterTitle}>{scene.chapterTitle}</h2>
+      )}
+      {!front && (split || facingScene) && (
         <div
           className={styles.facing}
           data-story-side="left"
-          aria-hidden="true"
+          aria-hidden={split ? undefined : true}
         >
-          <StoryPageComposition
-            scene={facingScene}
-            positionMs={facingScene.interval.endMs}
-            supporting
-            resolveLocalImage={resolveLocalImage}
-          />
+          {split ? (
+            <StoryPageComposition
+              scene={scene}
+              positionMs={scenePosition ?? 0}
+              playback={playback}
+              showSettledBeat={showSettledBeat}
+              selectedPhotoId={inspection?.assetId}
+              inspecting={status === 'inspecting'}
+              spreadSide="left"
+              resolveLocalImage={resolveLocalImage}
+            />
+          ) : (
+            facingScene && (
+              <StoryPageComposition
+                scene={facingScene}
+                positionMs={facingScene.interval.endMs}
+                supporting
+                resolveLocalImage={resolveLocalImage}
+              />
+            )
+          )}
         </div>
       )}
       <div
@@ -106,9 +129,8 @@ export function StoryCinematicBook({
             ) : scene ? (
               <StoryPageComposition
                 scene={scene}
-                positionMs={
-                  turnId ? scene.interval.endMs : scene.interval.startMs
-                }
+                positionMs={scenePosition ?? 0}
+                spreadSide={chapterPage ? 'right' : undefined}
                 playback={playback}
                 showSettledBeat={showSettledBeat}
                 selectedPhotoId={inspection?.assetId}

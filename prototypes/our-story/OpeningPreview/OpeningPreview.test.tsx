@@ -9,6 +9,7 @@ import {
 import { createAgent } from '@ui-sdk/react/agent';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { chapterPageReview } from '../chapterPageReview';
 import { firstsReviewAlbum, reviewThroughFirsts } from '../firstsReviewAlbum';
 import { homeReviewAlbum, reviewThroughHome } from '../homeReviewAlbum';
 import {
@@ -1000,4 +1001,80 @@ it('shows the dated proposal and final connection in manual Chapter 6 without wa
   expect(main().textContent).toContain('15 май 2019');
   expect(main().textContent).toContain('15 май 2027');
   expect(button('Напред').disabled).toBe(true);
+});
+
+it('plays four opening sequences on one page and restarts the six chapters from their dashes', async () => {
+  viewport(true);
+  const album = chapterPageReview(completeReviewAlbum);
+  const timeline = compileTimeline(album);
+  expect(getTotalDuration(timeline)).toBe(196_400);
+  expect(timeline.audioCues[0]?.positionMs).toBe(7900);
+  expect(timeline.pages.map(({ id }) => id)).toEqual([
+    'c01',
+    'c02',
+    'c03',
+    'c04',
+    'c05',
+    'c06',
+  ]);
+
+  const advance = renderPreview({ album });
+  const progress = () =>
+    within(screen.getByRole('list', { name: 'Глави на албума' }));
+  const title = () => screen.getByRole('heading', { name: 'Първи спомени' });
+  click(start);
+  advance(1400);
+  const openingHeading = title();
+  const captions = new Set<string>();
+  let position = 1400;
+  for (const interval of timeline.intervals) {
+    if (interval.kind !== 'beat' || interval.chapterId !== 'c01') continue;
+    advance(interval.startMs - position);
+    position = interval.startMs;
+    expect(title()).toBe(openingHeading);
+    const caption = side('left')?.querySelector('article > p')?.textContent;
+    if (caption) captions.add(caption);
+  }
+
+  expect(captions.size).toBe(4);
+  expect(assets(side('left')!)).toEqual([
+    'a03-small-tree',
+    'a01-christmas-gifts',
+  ]);
+  const reunion = timeline.pages[1];
+  advance(reunion.startMs - position);
+  expect(
+    progress().getAllByRole('button')[1].getAttribute('aria-current'),
+  ).toBe('step');
+  click('Пауза');
+
+  const agent = createAgent();
+  await act(async () => {
+    expect(
+      (
+        await agent.act({
+          steps: [{ ref: 'Отначало: Първи спомени', action: 'press' }],
+        })
+      ).ok,
+    ).toBe(true);
+  });
+  expect(main().dataset.storyInterval).toBe('c01.note');
+  expect(main().dataset.storyStatus).toBe('paused');
+  expect(
+    progress().getAllByRole('button')[0].getAttribute('aria-current'),
+  ).toBe('step');
+});
+
+it('resets the manually selected photo group on a chapter dash press', () => {
+  viewport(false);
+  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  click(browse);
+  click('Следваща снимка или група');
+  expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
+    'c01.birthdays.sisi',
+  );
+  click('Отначало: Първи спомени');
+  expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
+    'c01.note',
+  );
 });

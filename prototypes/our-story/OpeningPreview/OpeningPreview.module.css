@@ -49,3 +49,10 @@
     padding-block-start: var(--space-4);
   }
 }
+
+@media (max-width: 47.99rem) {
+  .desk:has([data-chapter-page]) {
+    gap: var(--space-3);
+    padding-block-start: var(--space-5);
+  }
+}

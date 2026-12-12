@@ -78,6 +78,9 @@ export type StoryBeat = {
   // Omission inherits page copy. Null explicitly hides it for this beat.
   readonly caption?: string | null;
   readonly date?: string | null;
+  readonly dateTime?: string;
+  readonly emphasizeDate?: true;
+  readonly leftPrints?: number;
   readonly composition: StoryComposition;
   readonly reducedMotion: 'still' | 'cut' | 'fade';
   readonly audioCues?: readonly StoryAudioCue[];
@@ -92,7 +95,7 @@ type StoryTurn = {
 export type StoryPage = {
   readonly id: string;
   readonly title?: string;
-  readonly desktopSpread?: 'note-detail' | 'photo-pair';
+  readonly desktopSpread?: 'note-detail' | 'photo-pair' | 'chapter';
   // Authored display copy; an event can be dated to a month without a capture date.
   readonly date?: string;
   readonly dateTime?: string;

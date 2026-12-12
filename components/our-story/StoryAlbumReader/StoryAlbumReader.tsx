@@ -16,6 +16,7 @@ import {
   AlbumArrow,
   AlbumChapterProgress,
   AlbumPhotoGroups,
+  AlbumReadingRail,
 } from './albumControls';
 import { getReadingSpreads, renderAlbumPage } from './renderAlbumPage';
 import styles from './StoryAlbumReader.module.css';
@@ -67,6 +68,7 @@ export function StoryAlbumReader({
     chapter.pages.map((page) => ({
       page,
       chapterTitle: chapter.title,
+      chapterId: chapter.id,
       chapterNumber: firstChapterNumber + chapterIndex,
     })),
   );
@@ -86,6 +88,7 @@ export function StoryAlbumReader({
   const facing = facingIndex === undefined ? null : pages[facingIndex];
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
   const { cover } = album;
+  const chapterPages = pages[0]?.page.desktopSpread === 'chapter';
 
   useLayoutEffect(() => {
     if (lastIndex.current === index) return;
@@ -115,6 +118,14 @@ export function StoryAlbumReader({
     );
   }
 
+  function restartChapter(chapterId: string) {
+    const target = pages.findIndex((page) => page.chapterId === chapterId);
+    if (target < 0) return;
+    setPhotoGroups({});
+    setReading({ index: target, step: null });
+    lastIndex.current = target;
+  }
+
   function close() {
     if (onExit) onExit();
     else {
@@ -131,7 +142,9 @@ export function StoryAlbumReader({
   ) {
     const entry = pages[pageIndex];
     const { page, chapterTitle } = entry;
-    const group = photoGroups[page.id] ?? page.beats.length - 1;
+    const chapterPage = page.desktopSpread === 'chapter';
+    const group =
+      photoGroups[page.id] ?? (chapterPage ? 0 : page.beats.length - 1);
     return renderAlbumPage({
       ...entry,
       assets: album.assets,
@@ -139,10 +152,10 @@ export function StoryAlbumReader({
       positionId: focus ? positionId : undefined,
       resolveLocalImage,
       view,
-      beatIndex: !view && !page.desktopSpread ? group : undefined,
+      beatIndex:
+        chapterPage || (!view && !page.desktopSpread) ? group : undefined,
       groupControls: interactive &&
-        !view &&
-        !page.desktopSpread &&
+        (chapterPage || (!view && !page.desktopSpread)) &&
         page.beats.length > 1 && (
           <AlbumPhotoGroups
             title={page.title ?? chapterTitle}
@@ -163,6 +176,12 @@ export function StoryAlbumReader({
   ) {
     if (!wide) return { left: null, right: renderPage(pageIndex, focus) };
     const { desktopSpread } = pages[pageIndex].page;
+    if (desktopSpread === 'chapter') {
+      return {
+        left: renderPage(pageIndex, focus, 'chapter-left'),
+        right: renderPage(pageIndex, false, 'chapter-right'),
+      };
+    }
     if (desktopSpread === 'note-detail') {
       return {
         left: renderPage(pageIndex, focus, 'whole-note'),
@@ -243,47 +262,20 @@ export function StoryAlbumReader({
               <AlbumChapterProgress
                 current={current.chapterNumber}
                 facing={facing?.chapterNumber}
+                chapters={chapterPages ? album.chapters : undefined}
+                firstChapterNumber={firstChapterNumber}
+                onSelect={restartChapter}
               />
-              <nav className={styles.rail} aria-label="Разлистване на албума">
-                <Button
-                  className={styles.control}
-                  disabled={step !== null || pageNumber === 1}
-                  focusableWhenDisabled={step !== null && pageNumber !== 1}
-                  aria-keyshortcuts="ArrowLeft"
-                  onClick={() => turn(-1)}
-                >
-                  <AlbumArrow back /> Назад
-                </Button>
-                <p className={styles.count}>
-                  <span aria-hidden="true">
-                    {String(pageNumber).padStart(2, '0')}
-                    {facing && `–${String(lastPageNumber).padStart(2, '0')}`}
-                    <span className={styles.slash}>/</span>
-                    {String(pages.length).padStart(2, '0')}
-                  </span>
-                  <span className={styles.srOnly} id={positionId}>
-                    {facing
-                      ? `Страници ${pageNumber}–${lastPageNumber}`
-                      : `Страница ${pageNumber}`}{' '}
-                    от {pages.length}.{' '}
-                    {facing && facing.chapterNumber !== current.chapterNumber
-                      ? `Глави ${current.chapterNumber} и ${facing.chapterNumber}`
-                      : `Глава ${current.chapterNumber}`}{' '}
-                    от 6.
-                  </span>
-                </p>
-                <Button
-                  className={styles.control}
-                  disabled={step !== null || lastPageNumber === pages.length}
-                  focusableWhenDisabled={
-                    step !== null && lastPageNumber !== pages.length
-                  }
-                  aria-keyshortcuts="ArrowRight"
-                  onClick={() => turn(1)}
-                >
-                  Напред <AlbumArrow />
-                </Button>
-              </nav>
+              <AlbumReadingRail
+                pageNumber={pageNumber}
+                lastPageNumber={lastPageNumber}
+                totalPages={pages.length}
+                chapterNumber={current.chapterNumber}
+                facingChapter={facing?.chapterNumber}
+                positionId={positionId}
+                turning={step !== null}
+                turn={turn}
+              />
               <Button
                 className={`${styles.control} ${styles.exit}`}
                 aria-keyshortcuts="Escape"

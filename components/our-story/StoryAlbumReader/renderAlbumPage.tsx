@@ -21,7 +21,13 @@ type AlbumPageProps = {
   positionId?: string;
   resolveLocalImage?: StoryImageResolver;
   view?:
-    'whole-note' | 'note-detail' | 'first-photo' | 'last-photo' | 'supporting';
+    | 'whole-note'
+    | 'note-detail'
+    | 'first-photo'
+    | 'last-photo'
+    | 'supporting'
+    | 'chapter-left'
+    | 'chapter-right';
   beatIndex?: number;
   groupControls?: ReactNode;
 };
@@ -39,7 +45,23 @@ export function renderAlbumPage({
 }: AlbumPageProps) {
   const beat = page.beats.at(view === 'first-photo' ? 0 : (beatIndex ?? -1));
   const date = beat?.date === undefined ? page.date : beat.date;
-  const dateTime = beat?.date === undefined ? page.dateTime : undefined;
+  const dateTime =
+    beat?.dateTime ?? (beat?.date === undefined ? page.dateTime : undefined);
+  const chapterPage = page.desktopSpread === 'chapter';
+  const left = view === 'chapter-left';
+  const right = view === 'chapter-right';
+  const split = beat?.leftPrints;
+  const group = beat?.composition.prints;
+  const supporting =
+    page.beats
+      .slice(0, beatIndex)
+      .findLast((item) => item.composition.prints?.length)?.composition
+      .prints?.[0] ?? group?.[0];
+  const leftPrints =
+    split === undefined && (group?.length ?? 0) <= 1
+      ? supporting && [supporting]
+      : group?.slice(0, split ?? 1);
+  const rightPrints = group?.slice(split ?? (group.length > 1 ? 1 : 0));
   const caption = beat?.caption === undefined ? page.caption : beat.caption;
   const prints =
     page.desktopSpread === 'photo-pair' && !view
@@ -52,13 +74,21 @@ export function renderAlbumPage({
         ]
       : view === 'supporting'
         ? beat?.composition.prints?.slice(0, 1)
-        : beat?.composition.prints;
+        : left
+          ? leftPrints
+          : right
+            ? rightPrints
+            : group;
   const layout =
     page.desktopSpread === 'photo-pair' && !view
       ? 'pair'
       : view === 'supporting'
         ? 'single'
-        : beat?.composition.layout;
+        : (left || right) && beat?.composition.layout !== 'artifact'
+          ? (prints?.length ?? 0) > 1
+            ? 'scrapbook'
+            : 'single'
+          : beat?.composition.layout;
   const dateLabel =
     date &&
     (dateTime ? (
@@ -68,23 +98,25 @@ export function renderAlbumPage({
     ) : (
       <span className={styles.date}>{date}</span>
     ));
-  const dateIsTitle = !page.title && Boolean(date);
+  const dateIsTitle = !chapterPage && !page.title && Boolean(date);
 
   return (
     <article
       className={styles.leaf}
       data-story-page={page.id}
+      data-chapter-page={chapterPage || undefined}
       data-beat={beat?.id}
       data-page-view={view}
       data-layout={layout}
-      data-emphasize-date={page.emphasizeDate}
+      data-emphasize-date={beat?.emphasizeDate ?? page.emphasizeDate}
       aria-labelledby={titleId}
       aria-hidden={view === 'supporting' || undefined}
       key={page.id}
     >
       {view !== 'note-detail' &&
         view !== 'last-photo' &&
-        view !== 'supporting' && (
+        view !== 'supporting' &&
+        !right && (
           <header className={styles.leafHeading} data-date-title={dateIsTitle}>
             <h2
               id={titleId}
@@ -185,9 +217,10 @@ export function renderAlbumPage({
           })}
         </div>
       )}
-      {caption && view !== 'supporting' && view !== 'first-photo' && (
-        <p className={styles.caption}>{caption}</p>
-      )}
+      {caption &&
+        (left ? split !== undefined : !right || split === undefined) &&
+        view !== 'supporting' &&
+        view !== 'first-photo' && <p className={styles.caption}>{caption}</p>}
       {groupControls}
     </article>
   );

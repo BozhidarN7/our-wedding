@@ -143,3 +143,23 @@
     opacity: 0 !important;
   }
 }
+
+.chapterTitle {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-4);
+  inset-inline-start: calc(0.48rem + clamp(1rem, 3vw, 2rem));
+  margin: 0;
+  color: var(--color-deep-rose);
+  font: 500 clamp(1.75rem, 3.2vw, 2.75rem) / 1.05 var(--font-heading);
+}
+
+.book[data-chapter-page] {
+  --chapter-heading-space: 3.5rem;
+}
+
+@media (min-width: 48rem) {
+  .book[data-chapter-page] .facing {
+    display: grid;
+  }
+}

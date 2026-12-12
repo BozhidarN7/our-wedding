@@ -312,8 +312,8 @@ export function createStoryPlayback(
     start,
     play,
     pause,
-    seek(positionMs: number) {
-      if (frame) moveTo(positionMs, !!run);
+    seek(positionMs: number, settleWhenPaused = false) {
+      if (frame) moveTo(positionMs, !!run, settleWhenPaused);
     },
     previousPage: () => navigate('previous'),
     nextPage: () => navigate('next'),

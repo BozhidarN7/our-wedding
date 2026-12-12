@@ -645,3 +645,78 @@
     justify-self: center;
   }
 }
+
+.progress:has([data-jump]) {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-1);
+  block-size: auto;
+  inline-size: min(100%, 18rem);
+}
+
+.progress li[data-jump] {
+  block-size: auto;
+  background: none;
+}
+
+.progress [data-jump] button {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: var(--control-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  cursor: pointer;
+}
+
+.progress [data-jump] button::after {
+  content: '';
+  inline-size: 85%;
+  block-size: 2px;
+  border-radius: var(--radius-small);
+  background: var(--text-secondary);
+}
+
+.progress [data-jump] button:is(:hover, :focus-visible)::after {
+  background: var(--text-heading);
+}
+
+.progress [data-jump] button[aria-current='step']::after {
+  block-size: 6px;
+  background: var(--text-heading);
+}
+
+.leaf[data-page-view='chapter-left']:has(.prints:empty) {
+  grid-template-rows: auto 1fr auto;
+}
+
+.leaf[data-page-view='chapter-left']:has(.prints:empty) .prints {
+  display: none;
+}
+
+.leaf[data-page-view='chapter-left']:has(.prints:empty) .caption {
+  align-self: center;
+}
+
+.leaf[data-chapter-page] {
+  align-content: start;
+  grid-template-rows: auto 1fr auto auto;
+}
+
+.leaf[data-chapter-page] .prints {
+  grid-row: 2;
+  align-self: center;
+}
+
+.leaf[data-page-view='chapter-left']:has(.prints:empty) .caption {
+  grid-row: 2;
+}
+
+.leaf[data-chapter-page] .leafHeading h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+.leaf[data-chapter-page] .leafHeading > .date {
+  grid-row: auto;
+}

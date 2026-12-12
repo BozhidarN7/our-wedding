@@ -2,7 +2,7 @@
 
 ## Active Feature
 
-**„Нашата история“** is an optional, photo-led, six-chapter album. Божидар tells the story to their wedding guests in brief Bulgarian captions paired with photos. Keep the same photo set. Сиси’s photographed note leads directly into the June birthday photos; the final proposal photograph explains why the wedding is on **15 May**, exactly eight years after they became a couple. No standalone written scenes, guest-facing mention of the kiss, date cards or reply. In cinematic playback and manual browsing, phones show one page at a time and desktop shows populated left and right pages together.
+**„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The proposal photograph explains why the wedding is on **15 May**, exactly eight years after they became a couple. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
@@ -13,7 +13,14 @@
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 
-## Current State
+## Six-page private review
+
+- The default preview and manual reader use one logical page per chapter. The cinematic controller advances the four opening screens independently of page turns, and a dash seeks to a chapter’s first beat on the same clock. Manual dashes clear previously selected photo groups. Chapters 2–6 keep their authored photos, captions and holds, with internal page turns removed.
+- „Първи спомени“ has four captions and 13 distinct archive items including the note. Photo 3 appears at the end of the birthday sequence as a lead-in to the fruit-and-candle surprise, in keeping with the private catalog. Photo 2 remains alongside the June portrait. Desktop shows Christmas on the left and New Year on the right. The exact note transcript remains available.
+- Chapter 1 runs **32.4 s** by itself or **33.2 s** including its outgoing turn. The six-page cut is **196.4 s**, with 91 distinct archive items. The optional birthday cue now lands at **7.9 s**; the preview plays silently. The earlier picture marks in the cue sheet refer to the previous cut. The two added archive derivatives live only in the ignored local media directory.
+- Chromium at 1440 × 900 with motion and 390 × 844 with reduced motion decoded the 13 opening assets, verified that the title stayed anchored, confirmed the four sequences and desktop placement, and checked automatic chapter progress, keyboard dash restarts and manual reset. Lint, typecheck, both builds and Vitest passed (374 passed, one skipped). Publication, final crops and the score remain open.
+
+## Previous review state
 
 - **Revised editorial direction approved and recorded in the PRD:** Note and June birthday, reunion, early adventures, Paris and beyond, making a home, proposal and date connection. Most photos have no caption; use one short line only where it helps introduce or explain a photo or group. The 3:00–3:30 reference is not a minimum; shorten rather than pad while protecting readability and coverage. Final titles, captions and timings remain open.
 - **Photo catalog reviewed:** Verified one entry per original JPEG: 95 of 95, with no duplicates or extras. All catalog entries informed the treatment and key originals were spot-checked. That does not constitute individual crop, consent or rights approval. Originals and catalog remain private; no media has been imported or approved for publication.
@@ -83,6 +90,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review Chapter 6 alone and after Chapter 5 with the couple. Record approval of the proposal framing, caption wording and reveal timing. The earlier cut’s editorial review, score clearance and protected publication remain open.
+Review the four „Първи спомени“ screens in the six-page private cut with the couple, including the Photo 3 handoff. Record any caption or framing changes before updating the remaining picture marks in the cue sheet.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

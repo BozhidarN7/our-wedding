@@ -9,6 +9,8 @@ const mediaRoute = '/_local-story-media';
 
 const reviewImages = [
   ['a01-note', 1050, 700],
+  ['a01-first-new-year', 586, 1200],
+  ['a01-christmas-gifts', 1200, 540],
   ['a01-portrait', 480, 640],
   ['a01-cake', 480, 640],
   ['a02-birthday-close', 1200, 795],
