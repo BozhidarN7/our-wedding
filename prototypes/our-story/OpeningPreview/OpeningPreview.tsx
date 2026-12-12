@@ -6,6 +6,7 @@ import {
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
+import type { StoryAlbum } from '@/components/our-story/content';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
 import {
   AlbumArrow,
@@ -22,11 +23,13 @@ import {
 
 type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
   album?: OpeningPreviewSessionOptions['album'];
+  manualAlbum?: StoryAlbum;
   firstChapterNumber?: number;
 };
 
 export function OpeningPreview({
   album = cinematicOpeningFixture,
+  manualAlbum = album,
   firstChapterNumber = 1,
   clock,
   resolveLocalImage,
@@ -93,7 +96,7 @@ export function OpeningPreview({
   if (browsing) {
     return (
       <StoryAlbumReader
-        album={album}
+        album={manualAlbum}
         previewLabel={previewLabel}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={resolveLocalImage}

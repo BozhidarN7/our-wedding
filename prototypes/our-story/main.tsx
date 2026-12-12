@@ -17,24 +17,31 @@ import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from './reunionReviewAlbum';
+import {
+  reviewThroughTravel,
+  spreadTravelReview,
+  travelReviewAlbum,
+} from './travelReviewAlbum';
 
 const root = document.getElementById('root');
 const params = new URLSearchParams(location.search);
 const chapter = params.get('chapter');
-const reviewByChapter = new Map<
-  string,
-  StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> }
->([
+type ReviewAlbum = StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> };
+const reviewByChapter = new Map<string, ReviewAlbum>([
   ['1', cinematicOpeningFixture],
   ['2', reunionReviewAlbum],
   ['3', firstsReviewAlbum],
+  ['4', travelReviewAlbum],
 ]);
 const chapterAlbum = reviewByChapter.get(chapter ?? '');
+const earlierCuts = new Map<string, ReviewAlbum>([
+  ['1-2', consecutiveReviewAlbum],
+  ['1-3', reviewThroughFirsts],
+]);
 const combinedAlbum =
-  params.get('chapters') === '1-2'
-    ? consecutiveReviewAlbum
-    : reviewThroughFirsts;
+  earlierCuts.get(params.get('chapters') ?? '') ?? reviewThroughTravel;
 const reviewAlbum = chapterAlbum ?? combinedAlbum;
+const manualAlbum = spreadTravelReview(reviewAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel = chapterAlbum
   ? `Глава ${firstChapterNumber}`
@@ -52,7 +59,7 @@ if (root) {
       <CompositionPreview />
     ) : params.has('manual') ? (
       <StoryAlbumReader
-        album={chapter === '1' ? openingAlbumFixture : reviewAlbum}
+        album={chapter === '1' ? openingAlbumFixture : manualAlbum}
         firstChapterNumber={firstChapterNumber}
         previewLabel={`${chapterLabel} · Локален преглед`}
         resolveLocalImage={resolveLocalImage}
@@ -60,6 +67,7 @@ if (root) {
     ) : (
       <OpeningPreview
         album={reviewAlbum}
+        manualAlbum={manualAlbum}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={resolveLocalImage}
       />

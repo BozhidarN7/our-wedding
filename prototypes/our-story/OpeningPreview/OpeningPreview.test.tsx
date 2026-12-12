@@ -14,11 +14,20 @@ import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from '../reunionReviewAlbum';
+import {
+  reviewThroughTravel,
+  spreadTravelReview,
+  travelReviewAlbum,
+} from '../travelReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import type { StoryAlbum } from '@/components/our-story/content';
 import { firstsOutgoingTurn } from '@/components/our-story/firstsChapter';
 import type { PlaybackClock } from '@/components/our-story/playbackController';
 import { reunionOutgoingTurn } from '@/components/our-story/reunionChapter';
+import {
+  travelChapter,
+  travelOutgoingTurn,
+} from '@/components/our-story/travelChapter';
 import { compileTimeline } from '@/components/our-story/timeline';
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -695,4 +704,156 @@ it('opens the actual Chapter 3 after Chapter 2 and can turn into a future page o
   click('Назад');
   expect(page().dataset.beat).toBe('c03-p05-rila.kutra');
   expect(main().dataset.storyStatus).toBe('paused');
+});
+
+it('plays the standalone 40-second travel chapter silently and gives Paris its full hold', () => {
+  const createAudio = vi.fn();
+  vi.stubGlobal('Audio', createAudio);
+  const advance = renderPreview({
+    album: travelReviewAlbum,
+    firstChapterNumber: 4,
+  });
+  click(start);
+  expect(assets()).toEqual(['a04-window']);
+  expect(within(page()).getByText('Януари 2023')).toBeTruthy();
+  advance(4000);
+  expect(assets()).toEqual(['a04-clouds']);
+  advance(1400);
+  expect(assets()).toEqual(['a04-paris']);
+  advance(5599);
+  expect(assets()).toEqual(['a04-paris']);
+  advance(801);
+  expect(assets()).toEqual(['a04-naples']);
+  expect(within(page()).getByText('През следващите години')).toBeTruthy();
+  advance(24_100);
+  expect(assets()).toEqual([]);
+  expect(within(page()).getByText('Септември 2023')).toBeTruthy();
+  expect(within(page()).getByText(/Тогава започнахме ремонта/)).toBeTruthy();
+  advance(3300);
+  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
+  advance(800);
+  expect(main().dataset.storyStatus).toBe('completed');
+  expect(createAudio).not.toHaveBeenCalled();
+});
+
+it('recovers all 35 travel photographs separately and resumes the chosen montage beat', () => {
+  const advance = renderPreview({ album: travelReviewAlbum });
+  const timeline = compileTimeline(travelReviewAlbum);
+  const recovered = [];
+  click(start);
+  for (const [index, { id }] of timeline.pages.entries()) {
+    if (index === 1) advance(4700);
+    click('Пауза');
+    const positions = timeline.photoPositions.filter(
+      ({ pageId }) => pageId === id,
+    );
+    click('Разгледай снимките');
+    const currentIndex = positions.findIndex(
+      ({ assetId }) =>
+        assetId ===
+        page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
+    );
+    for (let previous = currentIndex; previous > 0; previous--) {
+      click('Предишна снимка');
+    }
+    for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
+      if (photoIndex) click('Следваща снимка');
+      expect(
+        page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
+      ).toBe(assetId);
+      expect(page().dataset.beat).toBe(beatId);
+      recovered.push(assetId);
+    }
+    click('Затвори прегледа');
+    click('Продължи');
+    expect(page().dataset.beat).toBe(positions.at(-1)?.beatId);
+    if (index < timeline.pages.length - 1) click('Напред');
+  }
+  expect(recovered).toHaveLength(35);
+  expect(new Set(recovered)).toEqual(
+    new Set(travelReviewAlbum.assets.map(({ id }) => id)),
+  );
+});
+
+it('keeps the existing chapter ranges and turns from Chapter 3 through travel to a September 2023 test leaf', () => {
+  const [paris, journeys, echoes] = travelChapter.pages;
+  const sequence = {
+    ...reviewThroughTravel,
+    endpaperTurn: undefined,
+    chapters: [
+      ...reviewThroughTravel.chapters.slice(0, -1),
+      {
+        ...travelChapter,
+        pages: [paris, journeys, { ...echoes, turn: travelOutgoingTurn }],
+      },
+      {
+        id: 'test-c05',
+        title: 'Вкъщи',
+        pages: [
+          {
+            id: 'test-c05-renovation',
+            date: 'Септември 2023',
+            beats: [
+              {
+                id: 'test-c05-renovation.hold',
+                durationMs: 1000,
+                composition: { layout: 'text' },
+                reducedMotion: 'still',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  } as const satisfies StoryAlbum;
+  const timeline = compileTimeline(sequence);
+  expect(timeline.chapters.slice(0, 4)).toEqual([
+    { id: 'c01', startMs: 0, endMs: 41_600 },
+    { id: 'c02', startMs: 41_600, endMs: 69_000 },
+    { id: 'c03', startMs: 69_000, endMs: 120_000 },
+    { id: 'c04', startMs: 120_000, endMs: 160_000 },
+  ]);
+  expect(timeline.audioCues.map(({ positionMs }) => positionMs)).toEqual([
+    31_500,
+  ]);
+  const advance = renderPreview({ album: sequence });
+  click(start);
+  advance(119_999);
+  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
+  expect(assets()).toEqual(['a03-malyovitsa']);
+  advance(1);
+  expect(assets()).toEqual(['a04-window']);
+  advance(39_999);
+  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
+  expect(within(page()).getByText(/Тогава започнахме ремонта/)).toBeTruthy();
+  expect(within(page()).queryByText('Вкъщи')).toBeNull();
+  advance(1);
+  expect(page().dataset.beat).toBe('test-c05-renovation.hold');
+  expect(within(page()).getByText('Септември 2023')).toBeTruthy();
+});
+
+it('opens both manual travel spreads with content on each leaf', () => {
+  const advance = renderPreview({
+    album: travelReviewAlbum,
+    manualAlbum: spreadTravelReview(travelReviewAlbum),
+    firstChapterNumber: 4,
+  });
+  click('Отвори албума');
+  const leaves = () => screen.getAllByRole('article');
+  expect(leaves()).toHaveLength(2);
+  expect(
+    within(leaves()[0]).getByRole('heading', { name: 'По-далеч' }),
+  ).toBeTruthy();
+  expect(
+    within(leaves()[1]).getByRole('heading', { name: 'По пътищата' }),
+  ).toBeTruthy();
+  click('Напред');
+  advance(60_000);
+  expect(
+    within(leaves()[0]).getByRole('heading', { name: 'Още спомени' }),
+  ).toBeTruthy();
+  expect(
+    within(leaves()[1]).getByRole('heading', { name: 'Към дома' }),
+  ).toBeTruthy();
+  expect(within(leaves()[1]).getByText('Септември 2023')).toBeTruthy();
 });
