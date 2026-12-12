@@ -1,22 +1,12 @@
 import { isComposing } from '@ui-sdk/core';
 import { Button } from '@ui-sdk/react/button';
+import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import {
-  type KeyboardEvent,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+  type OpeningPreviewSessionOptions,
+  useOpeningPreviewSession,
+} from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
-import { compileStoryCompositions } from '@/components/our-story/composition';
-import type { StoryImageResolver } from '@/components/our-story/content';
-import { cinematicOpeningFixture as album } from '@/components/our-story/openingAlbumFixture';
-import {
-  type PlaybackOptions,
-  createStoryPlayback,
-} from '@/components/our-story/playbackController';
-import { createStoryMusic } from '@/components/our-story/storyMusic';
+import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
 import {
   AlbumArrow,
   AlbumChapterProgress,
@@ -26,43 +16,32 @@ import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumRead
 import { StoryCinematicBook } from '@/components/our-story/StoryCinematicBook';
 import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
-  compileTimeline,
   getAdjacentPages,
   getTotalDuration,
 } from '@/components/our-story/timeline';
 
-const timeline = compileTimeline(album);
-const scenes = compileStoryCompositions(album, timeline);
-const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
-const previewLabel = 'Глава 1 · Локален преглед';
-
-type OpeningPreviewProps = Pick<PlaybackOptions, 'clock'> & {
-  resolveLocalImage?: StoryImageResolver;
-  resolveScore?: Parameters<typeof createStoryMusic>[2]['resolveSource'];
+type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
+  album?: OpeningPreviewSessionOptions['album'];
+  firstChapterNumber?: number;
 };
 
-function createSession({ clock, resolveScore }: OpeningPreviewProps) {
-  const playback = createStoryPlayback(timeline, { clock });
-  const music = createStoryMusic(playback, timeline, {
-    resolveSource: resolveScore ?? (() => undefined),
-  });
-  return { playback, music };
-}
-
 export function OpeningPreview({
+  album = cinematicOpeningFixture,
+  firstChapterNumber = 1,
   clock,
   resolveLocalImage,
   resolveScore,
 }: OpeningPreviewProps) {
-  const [{ playback, music }, setSession] = useState(() =>
-    createSession({ clock, resolveScore }),
-  );
+  const { playback, music, musicStatus, timeline, scenes, snapshot, reset } =
+    useOpeningPreviewSession({ album, clock, resolveLocalImage, resolveScore });
+  const chapterCount = album.chapters.length;
+  const chapterLabel =
+    chapterCount === 1
+      ? `Глава ${firstChapterNumber}`
+      : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1}`;
+  const previewLabel = `${chapterLabel} · Локален преглед`;
+  const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState(false);
-  const snapshot = useSyncExternalStore(
-    playback.subscribe,
-    playback.getSnapshot,
-  );
-  const musicStatus = useSyncExternalStore(music.subscribe, music.getStatus);
   const musicEnabled = musicStatus === 'enabled';
   const { interval, status, inspection } = snapshot;
   const active = !!interval;
@@ -75,6 +54,12 @@ export function OpeningPreview({
     ? timeline.pages.findIndex(({ id }) => id === pageId) + 1
     : 0;
   const adjacent = pageId && getAdjacentPages(timeline, pageId);
+  const chapterNumber =
+    firstChapterNumber +
+    Math.max(
+      0,
+      timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
+    );
   const canGoBack = completed || !!(adjacent && adjacent.previous);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
   const outgoing =
@@ -91,30 +76,18 @@ export function OpeningPreview({
   const startButton = useRef<HTMLButtonElement>(null);
   const browseButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
-  const focusTarget = useRef<React.RefObject<HTMLButtonElement | null> | null>(null);
-
-  useEffect(() => () => playback.exit(), [playback]);
+  const focusTarget = useRef<React.RefObject<HTMLButtonElement | null> | null>(
+    null,
+  );
 
   useLayoutEffect(() => {
     focusTarget.current?.current?.focus({ preventScroll: true });
     focusTarget.current = null;
   }, [active, browsing]);
 
-  useEffect(() => {
-    if (!active || (pageId && pageId !== 'c01-p03-kiss')) return;
-    for (const id of pageId ? ['a01-portrait', 'a01-cake'] : ['a01-note']) {
-      const source = resolveLocalImage?.(id);
-      if (!source) continue;
-      const image = new Image();
-      image.src = source.src;
-      void image.decode?.().catch(() => {});
-    }
-  }, [active, pageId, resolveLocalImage]);
-
   function close() {
     focusTarget.current = startButton;
-    playback.exit();
-    setSession(createSession({ clock, resolveScore }));
+    reset();
   }
 
   if (browsing) {
@@ -122,6 +95,7 @@ export function OpeningPreview({
       <StoryAlbumReader
         album={album}
         previewLabel={previewLabel}
+        firstChapterNumber={firstChapterNumber}
         resolveLocalImage={resolveLocalImage}
         initiallyOpen
         onExit={() => {
@@ -216,14 +190,20 @@ export function OpeningPreview({
               <Button
                 ref={playButton}
                 className={readerStyles.control}
-                onClick={playing ? playback.pause : completed ? playback.replay : playback.play}
+                onClick={
+                  playing
+                    ? playback.pause
+                    : completed
+                      ? playback.replay
+                      : playback.play
+                }
               >
                 {playing ? 'Пауза' : completed ? 'Отначало' : 'Продължи'}
               </Button>
               {soundControl}
             </div>
             {musicHint}
-            <AlbumChapterProgress current={1} />
+            <AlbumChapterProgress current={chapterNumber} />
             <nav
               aria-label="Разлистване на албума"
               className={readerStyles.rail}
@@ -261,7 +241,9 @@ export function OpeningPreview({
               role="status"
             >
               {completed
-                ? 'Край на първа глава'
+                ? album === cinematicOpeningFixture
+                  ? 'Край на първа глава'
+                  : `Край на ${chapterCount === 1 ? 'главата' : 'главите'}`
                 : turnPaused
                   ? 'Обръщането е на пауза'
                   : pageNumber
@@ -278,7 +260,11 @@ export function OpeningPreview({
           </div>
         ) : (
           <div className={readerStyles.entry}>
-            <p>{album.cover.introduction}<br />Прожекция: около {runtimeSeconds}&nbsp;секунди</p>
+            <p>
+              {album.cover.introduction}
+              <br />
+              Прожекция: около {runtimeSeconds}&nbsp;секунди
+            </p>
             <Button
               className={`button-primary ${readerStyles.control}`}
               ref={browseButton}

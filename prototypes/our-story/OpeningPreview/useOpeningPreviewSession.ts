@@ -1,0 +1,82 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { compileStoryCompositions } from '@/components/our-story/composition';
+import type {
+  StoryAlbum,
+  StoryImageResolver,
+} from '@/components/our-story/content';
+import {
+  type PlaybackOptions,
+  createStoryPlayback,
+} from '@/components/our-story/playbackController';
+import { createStoryMusic } from '@/components/our-story/storyMusic';
+import {
+  compileTimeline,
+  getAdjacentPages,
+} from '@/components/our-story/timeline';
+
+export type OpeningPreviewSessionOptions = Pick<PlaybackOptions, 'clock'> & {
+  album: StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> };
+  resolveLocalImage?: StoryImageResolver;
+  resolveScore?: Parameters<typeof createStoryMusic>[2]['resolveSource'];
+};
+
+function createSession({
+  album,
+  clock,
+  resolveScore,
+}: OpeningPreviewSessionOptions) {
+  const timeline = compileTimeline(album);
+  const scenes = compileStoryCompositions(album, timeline);
+  const playback = createStoryPlayback(timeline, { clock });
+  const music = createStoryMusic(playback, timeline, {
+    resolveSource: resolveScore ?? (() => undefined),
+  });
+  return { playback, music, timeline, scenes };
+}
+
+export function useOpeningPreviewSession(
+  options: OpeningPreviewSessionOptions,
+) {
+  const [{ playback, music, timeline, scenes }, setSession] = useState(() =>
+    createSession(options),
+  );
+  const snapshot = useSyncExternalStore(
+    playback.subscribe,
+    playback.getSnapshot,
+  );
+  const musicStatus = useSyncExternalStore(music.subscribe, music.getStatus);
+  const { interval } = snapshot;
+  const { album, resolveLocalImage } = options;
+  const upcomingPageId =
+    interval?.kind === 'opening'
+      ? interval.toPageId
+      : interval && getAdjacentPages(timeline, interval.pageId)?.next?.id;
+
+  useEffect(() => () => playback.exit(), [playback]);
+
+  useEffect(() => {
+    if (!upcomingPageId || !resolveLocalImage) return;
+    const page = album.chapters
+      .flatMap(({ pages }) => pages)
+      .find(({ id }) => id === upcomingPageId);
+    const ids = new Set(
+      page?.beats.flatMap(({ composition }) =>
+        (composition.prints ?? []).map(({ assetId }) => assetId),
+      ),
+    );
+    for (const id of ids) {
+      const source = resolveLocalImage(id);
+      if (!source) continue;
+      const image = new Image();
+      image.src = source.src;
+      void image.decode?.().catch(() => {});
+    }
+  }, [album, upcomingPageId, resolveLocalImage]);
+
+  function reset() {
+    playback.exit();
+    setSession(createSession(options));
+  }
+
+  return { playback, music, musicStatus, timeline, scenes, snapshot, reset };
+}

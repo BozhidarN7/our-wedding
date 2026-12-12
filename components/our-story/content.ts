@@ -13,7 +13,9 @@ type ImageAsset = {
 );
 
 export type StoryImageSource = { src: string; width: number; height: number };
-export type StoryImageResolver = (assetId: string) => StoryImageSource | undefined;
+export type StoryImageResolver = (
+  assetId: string,
+) => StoryImageSource | undefined;
 
 export type StoryAsset = { readonly id: string } & (
   | ImageAsset

@@ -85,25 +85,23 @@ export function StoryCinematicBook({
                 className={styles.cover}
                 titleId={titleId}
               />
+            ) : scene ? (
+              <StoryPageComposition
+                scene={scene}
+                positionMs={
+                  turnId ? scene.interval.endMs : scene.interval.startMs
+                }
+                playback={playback}
+                showSettledBeat={showSettledBeat}
+                selectedPhotoId={inspection?.assetId}
+                inspecting={status === 'inspecting'}
+                resolveLocalImage={resolveLocalImage}
+              />
             ) : (
-              scene ? (
-                <StoryPageComposition
-                  scene={scene}
-                  positionMs={
-                    turnId ? scene.interval.endMs : scene.interval.startMs
-                  }
-                  playback={playback}
-                  showSettledBeat={showSettledBeat}
-                  selectedPhotoId={inspection?.assetId}
-                  inspecting={status === 'inspecting'}
-                  resolveLocalImage={resolveLocalImage}
-                />
-              ) : (
-                status === 'completed' && (
-                  <div className={styles.endpaper} aria-hidden="true">
-                    <span>{album.cover?.monogram}</span>
-                  </div>
-                )
+              status === 'completed' && (
+                <div className={styles.endpaper} aria-hidden="true">
+                  <span>{album.cover?.monogram}</span>
+                </div>
               )
             )}
           </div>

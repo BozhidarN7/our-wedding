@@ -183,6 +183,8 @@ it('does not offer or start audio in the default composition preview', () => {
   const advance = renderOnBeat('c01-p04-birthday.cake');
   advance(900);
   expect(position()).toBe(32400);
-  expect(screen.queryByRole('button', { name: /Музика|Тестов звук/ })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
+  ).toBeNull();
   expect(createAudio).not.toHaveBeenCalled();
 });

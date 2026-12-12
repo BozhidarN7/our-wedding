@@ -11,6 +11,14 @@ const reviewImages = [
   ['a01-note', 1050, 700],
   ['a01-portrait', 480, 640],
   ['a01-cake', 480, 640],
+  ['a02-birthday-close', 1200, 795],
+  ['a02-birthday-portrait', 795, 1200],
+  ['a02-cake', 1400, 927],
+  ['a02-snow', 1500, 1113],
+  ['a02-forehead', 489, 1000],
+  ['a02-hearts', 489, 1000],
+  ['a02-pizza', 1000, 489],
+  ['a02-prom', 560, 1000],
 ] as const;
 
 export default defineConfig(({ command, isPreview }) => {
@@ -73,7 +81,9 @@ export default defineConfig(({ command, isPreview }) => {
         },
       },
     ],
-    resolve: { alias: { '@': fileURLToPath(new URL('../..', import.meta.url)) } },
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('../..', import.meta.url)) },
+    },
     server: {
       host: '127.0.0.1',
       port: 4173,

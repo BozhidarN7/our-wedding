@@ -461,8 +461,14 @@
   background: transparent;
 }
 
-:global([data-story-opening]) .leaf[data-composition='artifact'] .exposure:has(img:not([hidden])) {
-  inline-size: min(100%, 25rem, calc((var(--opening-leaf-height) - 9rem) * 1.5));
+:global([data-story-opening])
+  .leaf[data-composition='artifact']
+  .exposure:has(img:not([hidden])) {
+  inline-size: min(
+    100%,
+    25rem,
+    calc((var(--opening-leaf-height) - 9rem) * 1.5)
+  );
   block-size: auto;
   aspect-ratio: 3 / 2;
   box-shadow: 0 4px 12px -6px #49303b75;
@@ -488,7 +494,7 @@
   gap: var(--space-2);
   inline-size: 100%;
   color: #33462a;
-  font: 400 clamp(1.375rem, 5vw, 2rem)/1.35 var(--font-body);
+  font: 400 clamp(1.375rem, 5vw, 2rem) / 1.35 var(--font-body);
 }
 
 :global([data-story-opening]) .leaf[data-composition='artifact'] .signature {
@@ -499,6 +505,32 @@
 :global([data-story-opening]) .leaf[data-composition='pair'] .prints {
   align-items: end;
   align-content: center;
+}
+
+:global([data-story-opening])
+  .leaf[data-composition='single']
+  .exposure:has(img:not([hidden])) {
+  block-size: auto;
+  background: transparent;
+}
+
+:global([data-story-opening]) .leaf[data-composition='single'] .exposure img {
+  block-size: auto;
+  max-block-size: var(--shot-height);
+}
+
+@container composition (max-width: 24rem) {
+  :global([data-story-opening])
+    .leaf[data-composition='hero-with-support']
+    .print[data-role='hero'] {
+    --print-height: min(32svh, 13rem);
+  }
+
+  :global([data-story-opening])
+    .leaf[data-composition='hero-with-support']
+    .print[data-role='supporting'] {
+    --print-height: min(18svh, 8rem);
+  }
 }
 
 :global([data-story-opening]) .leaf[data-composition='pair'] .exposure {
@@ -542,15 +574,22 @@
 }
 
 @container composition (max-width: 23rem) {
-  :global([data-story-opening]) .leaf[data-composition='pair'] .print[data-omit-on-short] {
+  :global([data-story-opening])
+    .leaf[data-composition='pair']
+    .print[data-omit-on-short] {
     display: none;
   }
 
-  :global([data-story-opening]) .leaf[data-composition='pair'] .prints:has(> [data-omit-on-short]) {
+  :global([data-story-opening])
+    .leaf[data-composition='pair']
+    .prints:has(> [data-omit-on-short]) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :global([data-story-opening]) .leaf[data-composition='pair'] .prints:has(> [data-omit-on-short]) .print[data-role='hero'] {
+  :global([data-story-opening])
+    .leaf[data-composition='pair']
+    .prints:has(> [data-omit-on-short])
+    .print[data-role='hero'] {
     --print-height: var(--shot-height);
     grid-column: 1;
   }
@@ -578,7 +617,8 @@
 
   :global([data-story-opening])
     .leaf[data-composition='pair']
-    .prints > .print:only-child {
+    .prints
+    > .print:only-child {
     --print-height: min(33svh, 15.5rem);
     justify-self: center;
   }
@@ -607,5 +647,11 @@
   :global([data-story-opening]) .leaf {
     --shot-height: min(56svh, calc(var(--opening-leaf-height) - 6.25rem));
     gap: var(--space-1);
+  }
+
+  :global([data-story-opening]) .leaf[data-composition='scrapbook'] .prints {
+    --print-height: min(32svh, 7rem);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: auto;
   }
 }

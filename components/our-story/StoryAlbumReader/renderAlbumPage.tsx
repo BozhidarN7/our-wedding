@@ -95,7 +95,10 @@ export function renderAlbumPage({
                   </blockquote>
                   <figcaption className={styles.noteLabel}>
                     Набран препис
-                    <span className={styles.noteMissing}> · оригиналът не е показан</span>
+                    <span className={styles.noteMissing}>
+                      {' '}
+                      · оригиналът не е показан
+                    </span>
                   </figcaption>
                 </figure>
               );
@@ -116,7 +119,11 @@ export function renderAlbumPage({
                       : 'Архивният материал не е показан'}
                   </span>
                 </div>
-                <figcaption>{asset.printLabel ?? asset.description}</figcaption>
+                {(asset.printLabel || !source) && (
+                  <figcaption>
+                    {asset.printLabel ?? asset.description}
+                  </figcaption>
+                )}
               </figure>
             );
           })}

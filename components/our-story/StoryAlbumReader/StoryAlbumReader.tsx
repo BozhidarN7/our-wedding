@@ -19,6 +19,7 @@ import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 type StoryAlbumReaderProps = {
   album: StoryAlbum;
   previewLabel?: string;
+  firstChapterNumber?: number;
   initiallyOpen?: boolean;
   onExit?: () => void;
   resolveLocalImage?: StoryImageResolver;
@@ -29,6 +30,7 @@ type Reading = { index: number; step: -1 | 1 | null };
 export function StoryAlbumReader({
   album,
   previewLabel,
+  firstChapterNumber = 1,
   initiallyOpen = false,
   onExit,
   resolveLocalImage,
@@ -49,7 +51,7 @@ export function StoryAlbumReader({
     chapter.pages.map((page) => ({
       page,
       chapterTitle: chapter.title,
-      chapterNumber: chapterIndex + 1,
+      chapterNumber: firstChapterNumber + chapterIndex,
     })),
   );
   const current = index === null ? null : pages[index];
@@ -213,7 +215,7 @@ export function StoryAlbumReader({
               <Button
                 className={`${styles.control} ${styles.exit}`}
                 aria-keyshortcuts="Escape"
-                 onClick={close}
+                onClick={close}
               >
                 Затвори албума
               </Button>
