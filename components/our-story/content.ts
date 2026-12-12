@@ -1,0 +1,90 @@
+type ImageAsset = {
+  readonly kind: 'photo' | 'artifact';
+  readonly description: string;
+  readonly transcript?: string;
+} & (
+  | { readonly approval: 'approved' | 'rejected' }
+  | {
+      readonly approval: 'pending' | 'placeholder';
+      readonly placeholderLabel: string;
+    }
+);
+
+export type StoryAsset = { readonly id: string } & (
+  | ImageAsset
+  | {
+      readonly kind: 'audio';
+      readonly approval: 'approved' | 'pending' | 'placeholder' | 'rejected';
+    }
+);
+
+type StoryPrint = {
+  readonly assetId: string;
+  readonly wideOnly?: true;
+} & (
+  | { readonly role: 'artifact'; readonly inspect?: never }
+  | {
+      readonly role: 'hero' | 'supporting' | 'montage' | 'collective';
+      // Mark where inspection resumes, not every beat in which a print is visible.
+      readonly inspect?: true;
+    }
+);
+
+type StoryComposition =
+  | { readonly layout: 'text'; readonly prints?: never }
+  | {
+      readonly layout: 'artifact' | 'single' | 'pair' | 'montage' | 'scrapbook';
+      readonly prints: readonly StoryPrint[];
+    };
+
+export type StoryAudioCue = {
+  readonly id: string;
+  readonly assetId: string;
+  readonly offsetMs: number;
+} & (
+  | { readonly action: 'start'; readonly trackOffsetMs?: number }
+  | { readonly action: 'fade-out'; readonly durationMs: number }
+);
+
+export type StoryBeat = {
+  readonly id: string;
+  // The reveal occupies the start of this duration; the rest is the hold.
+  readonly durationMs: number;
+  readonly revealMs?: number;
+  // Omission inherits page copy. Null explicitly hides it for this beat.
+  readonly caption?: string | null;
+  readonly date?: string | null;
+  readonly composition: StoryComposition;
+  readonly reducedMotion: 'still' | 'cut' | 'fade';
+  readonly audioCues?: readonly StoryAudioCue[];
+};
+
+type StoryTurn = {
+  readonly id: string;
+  readonly durationMs: number;
+  readonly reducedMotion: 'hold-and-cut' | 'fade';
+};
+
+export type StoryPage = {
+  readonly id: string;
+  readonly title?: string;
+  // Authored display copy; an event can be dated to a month without a capture date.
+  readonly date?: string;
+  readonly caption?: string;
+  readonly beats: readonly StoryBeat[];
+  readonly turn?: StoryTurn;
+};
+
+export type StoryChapter = {
+  readonly id: string;
+  readonly title: string;
+  readonly pages: readonly StoryPage[];
+};
+
+export type StoryAlbum = {
+  readonly id: string;
+  readonly title: string;
+  readonly assets: readonly StoryAsset[];
+  readonly opening?: StoryTurn;
+  readonly chapters: readonly StoryChapter[];
+};
