@@ -1,5 +1,17 @@
+import type { ReactNode } from 'react';
 import type { StoryAlbum, StoryImageResolver, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
+
+export function getReadingSpreads(pages: readonly StoryPage[], wide: boolean) {
+  const spreads: { start: number; facing?: number }[] = [];
+  for (let i = 0; i < pages.length;) {
+    const next = pages[i + 1];
+    const pair = wide && next && !pages[i].desktopSpread && !next.desktopSpread;
+    spreads.push({ start: i, facing: pair ? i + 1 : undefined });
+    i += pair ? 2 : 1;
+  }
+  return spreads;
+}
 
 type AlbumPageProps = {
   page: StoryPage;
@@ -8,6 +20,10 @@ type AlbumPageProps = {
   titleId?: string;
   positionId?: string;
   resolveLocalImage?: StoryImageResolver;
+  view?:
+    'whole-note' | 'note-detail' | 'first-photo' | 'last-photo' | 'supporting';
+  beatIndex?: number;
+  groupControls?: ReactNode;
 };
 
 export function renderAlbumPage({
@@ -17,13 +33,32 @@ export function renderAlbumPage({
   titleId,
   positionId,
   resolveLocalImage,
+  view,
+  beatIndex,
+  groupControls,
 }: AlbumPageProps) {
-  // Manual reading opens on the page's settled composition, not its timed reveal.
-  const beat = page.beats.at(-1);
+  const beat = page.beats.at(view === 'first-photo' ? 0 : (beatIndex ?? -1));
   const date = beat?.date === undefined ? page.date : beat.date;
   const dateTime = beat?.date === undefined ? page.dateTime : undefined;
   const caption = beat?.caption === undefined ? page.caption : beat.caption;
-  const layout = beat?.composition.layout ?? 'text';
+  const prints =
+    page.desktopSpread === 'photo-pair' && !view
+      ? [
+          ...new Map(
+            page.beats
+              .flatMap(({ composition }) => composition.prints ?? [])
+              .map((print) => [print.assetId, print]),
+          ).values(),
+        ]
+      : view === 'supporting'
+        ? beat?.composition.prints?.slice(0, 1)
+        : beat?.composition.prints;
+  const layout =
+    page.desktopSpread === 'photo-pair' && !view
+      ? 'pair'
+      : view === 'supporting'
+        ? 'single'
+        : beat?.composition.layout;
   const dateLabel =
     date &&
     (dateTime ? (
@@ -38,24 +73,32 @@ export function renderAlbumPage({
   return (
     <article
       className={styles.leaf}
+      data-story-page={page.id}
+      data-beat={beat?.id}
+      data-page-view={view}
       data-layout={layout}
       data-emphasize-date={page.emphasizeDate}
       aria-labelledby={titleId}
+      aria-hidden={view === 'supporting' || undefined}
       key={page.id}
     >
-      <header className={styles.leafHeading} data-date-title={dateIsTitle}>
-        <h2
-          id={titleId}
-          aria-describedby={positionId}
-          tabIndex={positionId ? -1 : undefined}
-        >
-          {dateIsTitle ? dateLabel : (page.title ?? chapterTitle)}
-        </h2>
-        {!dateIsTitle && dateLabel}
-      </header>
-      {beat?.composition.prints && (
+      {view !== 'note-detail' &&
+        view !== 'last-photo' &&
+        view !== 'supporting' && (
+          <header className={styles.leafHeading} data-date-title={dateIsTitle}>
+            <h2
+              id={titleId}
+              aria-describedby={positionId}
+              tabIndex={positionId ? -1 : undefined}
+            >
+              {dateIsTitle ? dateLabel : (page.title ?? chapterTitle)}
+            </h2>
+            {!dateIsTitle && dateLabel}
+          </header>
+        )}
+      {prints && (
         <div className={styles.prints}>
-          {beat.composition.prints.map((print) => {
+          {prints.map((print) => {
             const asset = assets.find(({ id }) => id === print.assetId);
             if (
               !asset ||
@@ -70,7 +113,7 @@ export function renderAlbumPage({
               <img
                 key={source.src}
                 {...source}
-                alt={asset.description}
+                alt={view === 'note-detail' ? '' : asset.description}
                 decoding="async"
                 onError={(event) => {
                   event.currentTarget.hidden = true;
@@ -81,25 +124,37 @@ export function renderAlbumPage({
             if (print.role === 'artifact' && asset.transcript) {
               const lineBreak = asset.transcript.lastIndexOf('\n');
               return (
-                <figure className={styles.noteMount} key={asset.id}>
+                <figure
+                  className={styles.noteMount}
+                  key={asset.id}
+                  data-asset={asset.id}
+                >
                   {image}
-                  <blockquote className={styles.note}>
-                    {lineBreak === -1 ? (
-                      asset.transcript
-                    ) : (
-                      <>
-                        <p>{asset.transcript.slice(0, lineBreak)}</p>
-                        <p>{asset.transcript.slice(lineBreak + 1)}</p>
-                      </>
-                    )}
-                  </blockquote>
-                  <figcaption className={styles.noteLabel}>
-                    Набран препис
-                    <span className={styles.noteMissing}>
-                      {' '}
-                      · оригиналът не е показан
-                    </span>
-                  </figcaption>
+                  {view === 'whole-note' ? (
+                    <figcaption className={styles.noteMissing}>
+                      Архивната бележка не е налична
+                    </figcaption>
+                  ) : (
+                    <>
+                      <blockquote className={styles.note}>
+                        {lineBreak === -1 ? (
+                          asset.transcript
+                        ) : (
+                          <>
+                            <p>{asset.transcript.slice(0, lineBreak)}</p>
+                            <p>{asset.transcript.slice(lineBreak + 1)}</p>
+                          </>
+                        )}
+                      </blockquote>
+                      <figcaption className={styles.noteLabel}>
+                        Набран препис
+                        <span className={styles.noteMissing}>
+                          {' '}
+                          · оригиналът не е показан
+                        </span>
+                      </figcaption>
+                    </>
+                  )}
                 </figure>
               );
             }
@@ -109,6 +164,7 @@ export function renderAlbumPage({
                 className={styles.print}
                 data-role={print.role}
                 data-wide-only={print.wideOnly}
+                data-asset={asset.id}
                 key={asset.id}
               >
                 <div className={styles.exposure}>
@@ -129,7 +185,10 @@ export function renderAlbumPage({
           })}
         </div>
       )}
-      {caption && <p className={styles.caption}>{caption}</p>}
+      {caption && view !== 'supporting' && view !== 'first-photo' && (
+        <p className={styles.caption}>{caption}</p>
+      )}
+      {groupControls}
     </article>
   );
 }

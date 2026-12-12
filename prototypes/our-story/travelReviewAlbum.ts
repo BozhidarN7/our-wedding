@@ -4,8 +4,6 @@ import { firstsOutgoingTurn } from '@/components/our-story/firstsChapter';
 import {
   travelAssets,
   travelChapter,
-  travelOutgoingTurn,
-  travelReturnBeat,
 } from '@/components/our-story/travelChapter';
 
 export const travelReviewAlbum = {
@@ -14,7 +12,6 @@ export const travelReviewAlbum = {
   cover: reviewThroughFirsts.cover,
   assets: travelAssets,
   chapters: [travelChapter],
-  endpaperTurn: travelOutgoingTurn,
 } as const satisfies StoryAlbum;
 
 const [opening, reunion, firsts] = reviewThroughFirsts.chapters;
@@ -39,33 +36,4 @@ export const reviewThroughTravel = {
     },
     travelChapter,
   ],
-  endpaperTurn: travelOutgoingTurn,
 } as const satisfies StoryAlbum;
-
-// In manual review, print the closing line opposite the last scrapbook.
-export function spreadTravelReview(album: StoryAlbum): StoryAlbum {
-  const [paris, journeys, echoes] = travelChapter.pages;
-  return {
-    ...album,
-    chapters: album.chapters.map((chapter) =>
-      chapter.id === travelChapter.id
-        ? {
-            ...chapter,
-            pages: [
-              paris,
-              journeys,
-              { ...echoes, beats: echoes.beats.slice(0, -1) },
-              {
-                id: 'c04-manual-return',
-                title: 'Към дома',
-                date: travelReturnBeat.date,
-                dateTime: '2023-09',
-                caption: travelReturnBeat.caption,
-                beats: [{ ...travelReturnBeat, date: undefined }],
-              },
-            ],
-          }
-        : chapter,
-    ),
-  };
-}

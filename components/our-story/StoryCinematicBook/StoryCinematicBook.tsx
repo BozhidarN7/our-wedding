@@ -19,6 +19,7 @@ type StoryCinematicBookProps = {
   playback: StoryPlayback;
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
   scene?: StoryCompositionScene;
+  facingScene?: StoryCompositionScene;
   resolveLocalImage?: StoryImageResolver;
 };
 
@@ -27,6 +28,7 @@ export function StoryCinematicBook({
   playback,
   snapshot: { interval, status, inspection, showSettledBeat },
   scene,
+  facingScene,
   resolveLocalImage,
 }: StoryCinematicBookProps) {
   const turning =
@@ -72,8 +74,24 @@ export function StoryCinematicBook({
       data-book={front ? (turnId ? 'opening' : 'closed') : 'open'}
       data-story-turn={turnId}
     >
-      {!front && <div className={styles.facing} aria-hidden="true" />}
-      <div className={styles.leaf}>
+      {!front && facingScene && (
+        <div
+          className={styles.facing}
+          data-story-side="left"
+          aria-hidden="true"
+        >
+          <StoryPageComposition
+            scene={facingScene}
+            positionMs={facingScene.interval.endMs}
+            supporting
+            resolveLocalImage={resolveLocalImage}
+          />
+        </div>
+      )}
+      <div
+        className={styles.leaf}
+        data-story-side={front ? undefined : 'right'}
+      >
         <div className={styles.underleaf} aria-hidden="true">
           <div ref={shade} className={styles.shade} />
         </div>
@@ -97,13 +115,7 @@ export function StoryCinematicBook({
                 inspecting={status === 'inspecting'}
                 resolveLocalImage={resolveLocalImage}
               />
-            ) : (
-              status === 'completed' && (
-                <div className={styles.endpaper} aria-hidden="true">
-                  <span>{album.cover?.monogram}</span>
-                </div>
-              )
-            )}
+            ) : null}
           </div>
           {turnId && <div className={styles.back} aria-hidden="true" />}
         </div>

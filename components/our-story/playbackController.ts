@@ -244,22 +244,22 @@ export function createStoryPlayback(
   }
 
   function getPhotoInspection() {
+    if (!frame || frame.interval.kind === 'opening') return;
+    const { status } = snapshot;
     if (
-      !frame ||
-      frame.interval.kind === 'opening' ||
-      (snapshot.status !== 'paused' && snapshot.status !== 'inspecting')
-    ) {
+      status === 'completed'
+        ? frame.interval.kind !== 'beat'
+        : status !== 'paused' && status !== 'inspecting'
+    )
       return;
-    }
 
     const photos = getPhotoPositions(timeline, frame.interval.pageId);
-    if (!photos.length) return;
     const positionMs = frame.positionMs;
     const latest = photos.findLast((photo) => photo.positionMs <= positionMs);
     const index = snapshot.inspection
       ? photos.indexOf(snapshot.inspection)
       : photos.findIndex((photo) => photo.positionMs === latest?.positionMs);
-    return { photos, index: Math.max(0, index) };
+    return photos.length ? { photos, index: Math.max(0, index) } : undefined;
   }
 
   function selectPhoto(photo: PhotoPosition | undefined) {
@@ -320,7 +320,7 @@ export function createStoryPlayback(
     getPhotoInspection,
     inspectPhoto,
     openInspection() {
-      if (snapshot.status !== 'paused') return;
+      if (snapshot.status === 'inspecting') return;
       const navigation = getPhotoInspection();
       if (navigation) selectPhoto(navigation.photos[navigation.index]);
     },

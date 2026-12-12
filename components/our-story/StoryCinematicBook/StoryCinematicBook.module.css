@@ -86,23 +86,6 @@
   backface-visibility: hidden;
 }
 
-.endpaper {
-  display: grid;
-  place-items: center;
-  min-block-size: var(--opening-leaf-height);
-  color: var(--muted-ink);
-}
-
-.endpaper span {
-  display: grid;
-  place-items: center;
-  inline-size: 4rem;
-  block-size: 4.75rem;
-  border: 1px solid var(--rule);
-  border-radius: 50%;
-  font: 500 2rem / 1 var(--font-heading);
-}
-
 .back {
   position: absolute;
   inset: 0;
@@ -122,14 +105,19 @@
   will-change: transform;
 }
 
-@media (min-width: 52rem) and (min-height: 38rem) {
+@media (min-width: 48rem) {
   .book[data-book='open'] {
-    --opening-leaf-height: 31rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .facing {
     display: block;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 38rem) {
+  .book[data-book='open'] {
+    --opening-leaf-height: 31rem;
   }
 }
 

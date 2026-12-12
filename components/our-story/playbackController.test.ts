@@ -83,7 +83,7 @@ it('starts only on request and freezes the last rendered turn frame until play',
   advance(610.5);
   expect(playback.getSnapshot()).toMatchObject({
     status: 'playing',
-    interval: { id: 'c01-p02-walk.read' },
+    interval: { id: 'c01-p02-context.read' },
   });
   expect(playback.getFrame()?.positionMs).toBe(11_000);
 });
@@ -133,7 +133,7 @@ it('seeks directly to the same exact composition without replaying intervening i
   expect(turn).toMatchObject({
     positionMs: 25_875.5,
     elapsedMs: 375.5,
-    interval: { id: 'c01-p03-kiss.turn' },
+    interval: { id: 'c01-p03-text.turn' },
   });
   expect(playback.getSnapshot().status).toBe('turning');
   expect(pending.size).toBe(1);
@@ -170,7 +170,7 @@ it('cuts immediately to adjacent page starts from the outgoing page during turns
 
   advance(6750);
   playback.pause();
-  expect(playback.getFrame()?.interval.id).toBe('c01-p03-kiss.turn');
+  expect(playback.getFrame()?.interval.id).toBe('c01-p03-text.turn');
   playback.previousPage();
   expect(playback.getFrame()?.positionMs).toBe(11_000);
   playback.previousPage();

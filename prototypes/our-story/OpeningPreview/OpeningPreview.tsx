@@ -6,7 +6,6 @@ import {
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
-import type { StoryAlbum } from '@/components/our-story/content';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
 import {
   AlbumArrow,
@@ -23,13 +22,11 @@ import {
 
 type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
   album?: OpeningPreviewSessionOptions['album'];
-  manualAlbum?: StoryAlbum;
   firstChapterNumber?: number;
 };
 
 export function OpeningPreview({
   album = cinematicOpeningFixture,
-  manualAlbum = album,
   firstChapterNumber = 1,
   clock,
   resolveLocalImage,
@@ -63,16 +60,27 @@ export function OpeningPreview({
       0,
       timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
     );
-  const canGoBack = completed || !!(adjacent && adjacent.previous);
+  const canGoBack = !!(adjacent && adjacent.previous);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
   const outgoing =
-    interval?.kind === 'page-turn' && !completed
+    interval?.kind === 'page-turn'
       ? timeline.intervals.findLast(
           (item) => item.kind === 'beat' && item.endMs === interval.startMs,
         )
       : undefined;
   const sceneId = interval?.kind === 'beat' ? interval.id : outgoing?.id;
   const scene = sceneId ? scenes.get(sceneId) : undefined;
+  const facingScene =
+    scene &&
+    (scene.desktopSpread === 'note-detail'
+      ? scene
+      : ([...scenes.values()].findLast(
+          (candidate) =>
+            candidate.prints.length > 0 &&
+            candidate.interval.endMs <= scene.interval.startMs &&
+            (candidate.interval.pageId !== pageId ||
+              scene.desktopSpread === 'photo-pair'),
+        ) ?? scene));
   const selectedPhoto = scene?.prints.find(
     (print) => print.assetId === inspection?.assetId,
   );
@@ -96,7 +104,7 @@ export function OpeningPreview({
   if (browsing) {
     return (
       <StoryAlbumReader
-        album={manualAlbum}
+        album={album}
         previewLabel={previewLabel}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={resolveLocalImage}
@@ -180,6 +188,7 @@ export function OpeningPreview({
           playback={playback}
           snapshot={snapshot}
           scene={scene}
+          facingScene={facingScene}
           resolveLocalImage={resolveLocalImage}
         />
         {active ? (
@@ -218,7 +227,7 @@ export function OpeningPreview({
                 aria-keyshortcuts="ArrowLeft"
                 onClick={playback.previousPage}
               >
-                <AlbumArrow back /> {completed ? 'Към снимките' : 'Назад'}
+                <AlbumArrow back /> Назад
               </Button>
               <p className={readerStyles.count} aria-hidden="true">
                 {pageNumber ? String(pageNumber).padStart(2, '0') : '–'}

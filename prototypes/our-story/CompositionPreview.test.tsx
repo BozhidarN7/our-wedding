@@ -135,12 +135,12 @@ it('exposes named controls, selects distinct grouped photos at one position, and
 });
 
 it('lands on a readable page at its authored start after a paused manual turn', () => {
-  renderOnBeat('c01-p03-kiss.read');
+  renderOnBeat('c01-p04-birthday.portrait');
   fireEvent.click(button('Пауза'));
   fireEvent.click(button('Предишна страница'));
-  expect(page().dataset.beat).toBe('c01-p02-walk.read');
+  expect(page().dataset.beat).toBe('c01-p01-note.land');
   expect(page().hasAttribute('data-settled')).toBe(true);
-  expect(position()).toBe(beatStart('c01-p02-walk.read'));
+  expect(position()).toBe(beatStart('c01-p01-note.land'));
   expect(
     screen.queryByRole('button', { name: 'Разгледай снимките' }),
   ).toBeNull();
@@ -174,7 +174,7 @@ it('keeps the visual start independent of the named sound control when the brows
   expect(sound.getAttribute('aria-pressed')).toBe('false');
   expect(button('Пауза')).toBeTruthy();
   advance(900);
-  expect(position()).toBe(32400);
+  expect(position()).toBe(16_900);
 });
 
 it('does not offer or start audio in the default composition preview', () => {
@@ -182,7 +182,7 @@ it('does not offer or start audio in the default composition preview', () => {
   vi.stubGlobal('Audio', createAudio);
   const advance = renderOnBeat('c01-p04-birthday.cake');
   advance(900);
-  expect(position()).toBe(32400);
+  expect(position()).toBe(16_900);
   expect(
     screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
   ).toBeNull();

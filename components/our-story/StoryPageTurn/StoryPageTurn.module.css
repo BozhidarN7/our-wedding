@@ -6,6 +6,28 @@
   perspective: 4200px;
 }
 
+.stage[data-single] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stage[data-single] > .paper[data-book-side='right'],
+.stage[data-single] > .sheet {
+  grid-area: 1 / 1;
+}
+
+.stage[data-single] .leftStack {
+  visibility: hidden;
+}
+
+.stage[data-single] .rightStack,
+.stage[data-single][data-page-turn] .cast {
+  inset-inline-start: 0;
+}
+
+.stage[data-single][data-page-turn='backward'] .sheet {
+  transform-origin: right center;
+}
+
 .paper {
   --spine: 90deg;
   --light: 140deg;
@@ -46,7 +68,8 @@
 
 /* Keep the committed page in the reading order while its visual copy turns. */
 .stage[data-page-turn='forward'] > .current[data-book-side='right'],
-.stage[data-page-turn='backward'] > .current[data-book-side='left'] {
+.stage[data-page-turn='backward'] > .current[data-book-side='left'],
+.stage[data-single][data-page-turn='backward'] > .current {
   opacity: 0;
   pointer-events: none;
 }

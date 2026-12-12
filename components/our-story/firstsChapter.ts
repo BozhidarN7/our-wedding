@@ -4,7 +4,7 @@ const photoDescriptions = {
   'devin-ridge': 'Сиси и Божидар с жълти тениски над гористите склонове.',
   'devin-boardwalk': 'Двамата край дървената пътека над ждрелото.',
   'devin-trail': 'Сиси вдига ръка към боровете, а Божидар стои до нея.',
-  'devin-kiss': 'Двамата се целуват под клоните край скалите.',
+  'devin-kiss': 'Двамата са под клоните край скалите.',
   'devin-tree': 'Сиси се е облегнала на клон зад Божидар.',
   'devin-lookout': 'Сиси и Божидар до металния парапет над гората.',
   'devin-gorge': 'Бърза вода между стръмните скали на ждрелото.',
@@ -84,7 +84,7 @@ function cut(
   id: string,
   durationMs: number,
   composition: StoryBeat['composition'],
-  copy: Pick<StoryBeat, 'date' | 'caption'> = {},
+  date?: StoryBeat['date'],
 ): StoryBeat {
   return {
     id,
@@ -92,7 +92,7 @@ function cut(
     composition,
     transition: 'cut',
     reducedMotion: 'cut',
-    ...copy,
+    date,
   };
 }
 
@@ -105,8 +105,7 @@ export const firstsChapter = {
       title: 'Първите пъти',
       date: 'Септември 2020',
       dateTime: '2020-09',
-      caption:
-        'Помниш ли Девин? Там отидохме на първото ни тридневно пътуване.',
+      caption: 'Девин беше първото ни тридневно пътуване.',
       beats: [
         cut(
           `${devin}.trails`,
@@ -126,38 +125,28 @@ export const firstsChapter = {
       id: rituals,
       title: 'Малките ни радости',
       beats: [
-        cut(`${rituals}.winter`, 1500, group('new-year', 'february-snow'), {
-          date: 'Зима 2020/2021',
-          caption: 'Посрещнахме 2021 заедно.',
-        }),
+        cut(
+          `${rituals}.winter`,
+          1500,
+          group('new-year', 'february-snow'),
+          'Зима 2020/2021',
+        ),
         cut(
           `${rituals}.snowball`,
           800,
           shot('snowball', 'single', 'supporting'),
-          {
-            date: 'Март 2021',
-            caption: 'С теб направихме снежен човек с нашите букви.',
-          },
+          'Март 2021',
         ),
-        cut(`${rituals}.snowman`, 3900, shot('snowman'), {
-          date: 'Март 2021',
-          caption: 'С теб направихме снежен човек с нашите букви.',
-        }),
+        cut(`${rituals}.snowman`, 3900, shot('snowman'), 'Март 2021'),
         cut(
           `${rituals}.fruit-and-candles`,
           1400,
           group('fruit-basket', 'candles', 'fruit-plate'),
-          {
-            caption: 'Помниш ли кошницата с плодове? И вечерите на свещи?',
-          },
         ),
         cut(
           `${rituals}.other-memories`,
           1400,
           group('snow-at-night', 'small-tree'),
-          {
-            caption: 'Помниш ли кошницата с плодове? И вечерите на свещи?',
-          },
         ),
       ],
       turn: turn(rituals),
@@ -172,29 +161,18 @@ export const firstsChapter = {
           `${school}.last-day`,
           1400,
           group('school-mirror', 'school-evergreen'),
-          {
-            caption: 'Бях до теб в последния ти учебен ден.',
-          },
         ),
         cut(
           `${school}.prom-prints`,
           1200,
           group('prom-mirror', 'prom-hands', 'prom-fountain', 'prom-rail'),
-          {
-            caption: 'Помня те в синята ти рокля на бала.',
-          },
         ),
-        cut(`${school}.prom`, 3400, shot('prom-portrait'), {
-          caption: 'Помня те в синята ти рокля на бала.',
-        }),
+        cut(`${school}.prom`, 3400, shot('prom-portrait')),
         cut(
           `${school}.graduation`,
           2000,
           shot('diploma', 'single', 'supporting'),
-          {
-            date: 'Юни 2021',
-            caption: 'През юни бях до теб и на завършването ти.',
-          },
+          'Юни 2021',
         ),
       ],
       turn: turn(school),
@@ -204,7 +182,6 @@ export const firstsChapter = {
       title: 'От морето до Мусала',
       date: 'Август 2021',
       dateTime: '2021-08',
-      caption: 'На първото ни море оставихме буквите си в пясъка.',
       beats: [
         cut(
           `${seaAndMusala}.sea-prints`,
@@ -212,18 +189,17 @@ export const firstsChapter = {
           group('sea-fridge', 'beach', 'sea-sunrise'),
         ),
         cut(`${seaAndMusala}.initials`, 3500, shot('sand-initials')),
-        cut(`${seaAndMusala}.hands`, 3300, shot('musala-hands'), {
-          date: 'Септември 2021',
-          caption: 'На път за Мусала ти ме хвана за ръка.',
-        }),
+        cut(
+          `${seaAndMusala}.hands`,
+          3300,
+          shot('musala-hands'),
+          'Септември 2021',
+        ),
         cut(
           `${seaAndMusala}.summit`,
           1500,
           shot('musala-summit', 'single', 'supporting'),
-          {
-            date: 'Септември 2021',
-            caption: 'На път за Мусала ти ме хвана за ръка.',
-          },
+          'Септември 2021',
         ),
       ],
       turn: turn(seaAndMusala),
@@ -233,20 +209,18 @@ export const firstsChapter = {
       title: 'По планините',
       date: 'Юли 2022',
       dateTime: '2022-07',
-      caption: 'С теб на Рилските езера. Още помня гледката.',
       beats: [
-        cut(`${rila}.kutra`, 1600, shot('kutra', 'single', 'supporting'), {
-          date: 'Януари 2022',
-          caption: 'През зимата се качихме на Кутра.',
-        }),
+        cut(
+          `${rila}.kutra`,
+          1600,
+          shot('kutra', 'single', 'supporting'),
+          'Януари 2022',
+        ),
         cut(
           `${rila}.birthday`,
           1600,
           shot('june-birthday', 'single', 'supporting'),
-          {
-            date: 'Юни 2022',
-            caption: 'През юни пак празнувахме рождения ти ден.',
-          },
+          'Юни 2022',
         ),
         cut(`${rila}.facing`, 4000, shot('rila-facing', 'sequence')),
         cut(`${rila}.lakeward`, 4000, shot('rila-lakeward', 'sequence')),
@@ -254,10 +228,7 @@ export const firstsChapter = {
           `${rila}.malyovitsa`,
           1800,
           shot('malyovitsa', 'single', 'supporting'),
-          {
-            date: 'Август 2022',
-            caption: 'Месец по-късно стигнахме и до Мальовица.',
-          },
+          'Август 2022',
         ),
       ],
     },

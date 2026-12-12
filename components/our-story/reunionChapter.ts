@@ -21,7 +21,7 @@ export const reunionAssets = [
   ),
   photo('cake', 'Торта във формата на числото 19 с ягоди и боровинки.'),
   photo('snow', 'Божидар и Сиси лежат един до друг в снега и се смеят.'),
-  photo('forehead', 'Божидар целува Сиси по челото.'),
+  photo('forehead', 'Божидар и Сиси са един до друг в близък план.'),
   photo(
     'hearts',
     'Сиси и Божидар са допрели лица, с малки черни сърца на бузите.',
@@ -61,8 +61,6 @@ export const reunionChapter = {
       title: 'Рожденият ми ден',
       date: 'Март 2020',
       dateTime: '2020-03',
-      caption:
-        'За рождения ми ден ти ми направи торта във формата на числото 19.',
       beats: [
         {
           id: 'c02-p01-birthday.portraits',
@@ -85,6 +83,7 @@ export const reunionChapter = {
           id: 'c02-p01-birthday.cake',
           durationMs: 4000,
           revealMs: 400,
+          caption: 'Сиси ми направи торта за 19-ия ми рожден ден.',
           composition: {
             layout: 'hero-with-support',
             prints: [
@@ -103,20 +102,12 @@ export const reunionChapter = {
       title: 'Когато пак се видяхме',
       date: 'Април 2020',
       dateTime: '2020-04',
-      caption: 'След почти месец без теб лежахме в снега и се смеехме.',
       beats: [
-        {
-          id: 'c02-p02-reunion.apart',
-          durationMs: 3000,
-          date: null,
-          caption: 'След рождения ми ден почти месец не се видяхме.',
-          composition: { layout: 'text' },
-          reducedMotion: 'still',
-        },
         {
           id: 'c02-p02-reunion.snow',
           durationMs: 7000,
           revealMs: 500,
+          caption: 'След рождения ми ден почти месец не се видяхме.',
           composition: {
             layout: 'single',
             prints: [{ assetId: 'a02-snow', role: 'hero', inspect: true }],
@@ -131,13 +122,12 @@ export const reunionChapter = {
       title: 'Две седмици заедно',
       date: 'Май 2020',
       dateTime: '2020-05',
-      caption:
-        'След като пак бяхме разделени, през май прекарахме за първи път цели две седмици заедно.',
       beats: [
         {
           id: 'c02-p03-may.stay',
           durationMs: 5700,
           revealMs: 350,
+          caption: 'За първи път прекарахме цели две седмици заедно.',
           composition: {
             layout: 'scrapbook',
             prints: [

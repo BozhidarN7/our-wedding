@@ -93,16 +93,6 @@ function photoBeat(
 const reel = (photo: Photo) =>
   photoBeat(journeys, 1000, 'montage', 'montage', photo, photo);
 
-export const travelReturnBeat = {
-  id: `${echoes}.back-to-2023`,
-  durationMs: 3300,
-  date: 'Септември 2023',
-  caption: 'Връщам те в септември 2023. Тогава започнахме ремонта.',
-  composition: { layout: 'text' },
-  transition: 'cut',
-  reducedMotion: 'still',
-} as const satisfies StoryBeat;
-
 export const travelChapter = {
   id: 'c04',
   title: 'По-далеч',
@@ -112,10 +102,12 @@ export const travelChapter = {
       title: 'По-далеч',
       date: 'Януари 2023',
       dateTime: '2023-01',
-      caption:
-        'Париж беше първото ни пътуване в чужбина и първият ми полет. Помня как ме държеше за ръка.',
       beats: [
-        photoBeat(paris, 4000, 'single', 'hero', 'window', 'window'),
+        {
+          ...photoBeat(paris, 4000, 'single', 'hero', 'window', 'window'),
+          caption:
+            'Париж беше първото ни пътуване в чужбина, а за мен и първи полет.',
+        },
         photoBeat(paris, 1400, 'single', 'supporting', 'clouds', 'clouds'),
         photoBeat(paris, 5600, 'single', 'hero', 'hands', 'paris'),
       ],
@@ -125,7 +117,7 @@ export const travelChapter = {
       id: journeys,
       title: 'По пътищата',
       date: 'През следващите години',
-      caption: 'С теб все намирахме накъде да тръгнем.',
+      caption: 'След Париж не спряхме да пътуваме.',
       beats: [
         reel('naples'),
         reel('vesuvius'),
@@ -175,7 +167,6 @@ export const travelChapter = {
       id: echoes,
       title: 'Още спомени',
       date: 'От различни години',
-      caption: 'С теб събирахме изгреви, върхове и снежни човеци.',
       beats: [
         photoBeat(
           echoes,
@@ -199,18 +190,21 @@ export const travelChapter = {
           'bezbog',
           'polezhan',
         ),
-        photoBeat(
-          echoes,
-          2100,
-          'scrapbook',
-          'collective',
-          'snowmen',
-          'haramiyata',
-          'snowman-2024',
-          'snowman-2025',
-          'snowman-2026',
-        ),
-        travelReturnBeat,
+        {
+          ...photoBeat(
+            echoes,
+            3500,
+            'scrapbook',
+            'collective',
+            'snowmen',
+            'haramiyata',
+            'snowman-2024',
+            'snowman-2025',
+            'snowman-2026',
+          ),
+          caption:
+            'А сега се връщаме към септември 2023, когато започнахме ремонта.',
+        },
       ],
     },
   ],

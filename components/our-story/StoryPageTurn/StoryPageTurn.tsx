@@ -13,6 +13,7 @@ import styles from './StoryPageTurn.module.css';
 type StoryPageTurnProps = {
   left: ReactNode;
   right: ReactNode;
+  single?: boolean;
   destination: {
     direction: 'forward' | 'backward';
     left: ReactNode;
@@ -33,6 +34,7 @@ function stackDepth(leaves: number, total: number) {
 export function StoryPageTurn({
   left,
   right,
+  single = false,
   destination,
   turned,
   remaining,
@@ -78,9 +80,9 @@ export function StoryPageTurn({
     timeline
       .fromTo(
         leaf,
-        { rotationY: forward ? 0 : -180 },
+        { rotationY: single || forward ? 0 : -180 },
         {
-          rotationY: forward ? -180 : 0,
+          rotationY: single ? (forward ? -90 : 90) : forward ? -180 : 0,
           duration: turnSeconds,
           ease: 'power1.inOut',
           force3D: false,
@@ -125,7 +127,7 @@ export function StoryPageTurn({
       motion.removeEventListener('change', handleMotionChange);
       timeline.revert();
     };
-  }, [direction, turned, remaining]);
+  }, [direction, single, turned, remaining]);
 
   const forward = direction === 'forward';
 
@@ -134,6 +136,7 @@ export function StoryPageTurn({
       className={styles.stage}
       data-page-turn-stage
       data-page-turn={direction}
+      data-single={single || undefined}
     >
       <div
         className={`${styles.stack} ${styles.leftStack}`}
@@ -159,12 +162,14 @@ export function StoryPageTurn({
         }
         ref={rightStack}
       />
-      <div
-        className={`${styles.paper} ${styles.current}`}
-        data-book-side="left"
-      >
-        {left}
-      </div>
+      {!single && (
+        <div
+          className={`${styles.paper} ${styles.current}`}
+          data-book-side="left"
+        >
+          {left}
+        </div>
+      )}
       <div
         className={`${styles.paper} ${styles.current}`}
         data-book-side="right"
@@ -175,10 +180,10 @@ export function StoryPageTurn({
         <>
           <div
             className={`${styles.paper} ${styles.underleaf}`}
-            data-book-side={forward ? 'right' : 'left'}
+            data-book-side={single || forward ? 'right' : 'left'}
             aria-hidden="true"
           >
-            {forward ? destination.right : destination.left}
+            {single || forward ? destination.right : destination.left}
           </div>
           <div className={styles.cast} aria-hidden="true" ref={cast} />
           <div className={styles.sheet} aria-hidden="true" ref={sheet}>
@@ -186,16 +191,18 @@ export function StoryPageTurn({
               className={`${styles.paper} ${styles.face}`}
               data-book-side="right"
             >
-              {forward ? destination.lifting : destination.right}
+              {single || forward ? destination.lifting : destination.right}
               <div className={styles.shade} data-paper-shade />
             </div>
-            <div
-              className={`${styles.paper} ${styles.face} ${styles.back}`}
-              data-book-side="left"
-            >
-              {forward ? destination.left : destination.lifting}
-              <div className={styles.shade} data-paper-shade />
-            </div>
+            {!single && (
+              <div
+                className={`${styles.paper} ${styles.face} ${styles.back}`}
+                data-book-side="left"
+              >
+                {forward ? destination.left : destination.lifting}
+                <div className={styles.shade} data-paper-shade />
+              </div>
+            )}
           </div>
         </>
       )}

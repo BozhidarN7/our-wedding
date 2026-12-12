@@ -479,6 +479,37 @@
   font-size: var(--type-small);
 }
 
+@media (min-width: 48rem) {
+  :global([data-story-opening]) .leaf[data-note-detail],
+  :global([data-story-opening])
+    .leaf[data-supporting]:not([data-composition='artifact']) {
+    grid-template-rows: 1fr;
+  }
+
+  :global([data-story-opening])
+    .leaf[data-note-detail]
+    .exposure:has(img:not([hidden])) {
+    aspect-ratio: 2 / 1;
+  }
+
+  :global([data-story-opening]) .leaf[data-note-detail] .exposure img {
+    object-fit: cover;
+    object-position: 50% 58%;
+  }
+
+  :global([data-story-opening]) .leaf[data-note-detail] .heading {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :global([data-story-opening]) .leaf[data-supporting] .noteCaption {
+    display: none;
+  }
+}
+
 :global([data-story-opening]) .leaf[data-composition='artifact'] .placeholder {
   background: #c2d78d;
   background-image: linear-gradient(130deg, #f8ffd13d, transparent 64%);

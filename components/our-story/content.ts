@@ -92,6 +92,7 @@ type StoryTurn = {
 export type StoryPage = {
   readonly id: string;
   readonly title?: string;
+  readonly desktopSpread?: 'note-detail' | 'photo-pair';
   // Authored display copy; an event can be dated to a month without a capture date.
   readonly date?: string;
   readonly dateTime?: string;

@@ -92,7 +92,7 @@
   box-shadow: 0.25rem 0.6rem 1.4rem -0.45rem #49303b57;
 }
 
-@media (min-width: 52rem) {
+@media (min-width: 48rem) {
   .book {
     inline-size: min(100%, 58rem);
   }
@@ -106,22 +106,6 @@
   min-block-size: clamp(23rem, 105vw, 32rem);
   padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-6));
   overflow-wrap: anywhere;
-}
-
-.endpaper {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  color: var(--muted-ink);
-  font: var(--weight-medium) 1.25rem/1.1 var(--font-heading);
-  text-align: center;
-}
-
-.endpaper .monogram {
-  border-color: var(--rule);
-  box-shadow: none;
 }
 
 .leafHeading {
@@ -194,6 +178,12 @@
   inline-size: min(100%, 25rem);
   block-size: auto;
   box-shadow: 0 4px 12px -6px #49303b75;
+}
+
+.leaf[data-page-view='note-detail'] .noteMount img:not([hidden]) {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: 50% 58%;
 }
 
 .noteMount:has(img:not([hidden])) .note {
@@ -366,6 +356,35 @@
   justify-items: center;
   gap: var(--space-2);
   inline-size: min(100%, 24rem);
+}
+
+.photoGroups {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  color: var(--muted-ink);
+  font-size: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.photoGroups button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-size);
+  block-size: var(--control-size);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  color: var(--text-heading);
+  background: transparent;
+}
+
+.photoGroups button[aria-disabled='true'] {
+  opacity: 0.48;
+}
+
+.photoGroups svg {
+  inline-size: 1rem;
 }
 
 .progress {

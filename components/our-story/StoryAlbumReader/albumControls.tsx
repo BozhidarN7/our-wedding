@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import styles from './StoryAlbumReader.module.css';
 
 export function AlbumArrow({ back = false }: { back?: boolean }) {
@@ -40,5 +41,43 @@ export function AlbumChapterProgress({
         </li>
       ))}
     </ol>
+  );
+}
+
+export function AlbumPhotoGroups({
+  title,
+  index,
+  count,
+  turning,
+  select,
+}: {
+  title: string;
+  index: number;
+  count: number;
+  turning: boolean;
+  select: (index: number) => void;
+}) {
+  return (
+    <nav className={styles.photoGroups} aria-label={`${title}: снимки`}>
+      <Button
+        aria-label="Предишна снимка или група"
+        disabled={turning || index === 0}
+        focusableWhenDisabled
+        onClick={() => select(index - 1)}
+      >
+        <AlbumArrow back />
+      </Button>
+      <span role="status">
+        {index + 1} / {count}
+      </span>
+      <Button
+        aria-label="Следваща снимка или група"
+        disabled={turning || index === count - 1}
+        focusableWhenDisabled
+        onClick={() => select(index + 1)}
+      >
+        <AlbumArrow />
+      </Button>
+    </nav>
   );
 }

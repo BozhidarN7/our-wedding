@@ -52,6 +52,7 @@ export const openingAlbumFixture = {
           title: 'Здравей!',
           date: '29 март 2019',
           dateTime: '2019-03-29',
+          desktopSpread: 'note-detail',
           beats: [
             {
               id: 'c01-p01-note.land',
@@ -80,64 +81,20 @@ export const openingAlbumFixture = {
           },
         },
         {
-          id: 'c01-p02-walk',
-          date: '16 април 2019',
-          dateTime: '2019-04-16',
-          caption: 'След училище се разходихме. Изпратих те до вкъщи.',
-          beats: [
-            {
-              id: 'c01-p02-walk.read',
-              durationMs: 7000,
-              revealMs: 500,
-              composition: { layout: 'text' },
-              reducedMotion: 'cut',
-            },
-          ],
-          turn: {
-            id: 'c01-p02-walk.turn',
-            durationMs: 800,
-            reducedMotion: 'hold-and-cut',
-          },
-        },
-        {
-          id: 'c01-p03-kiss',
-          date: '15 май 2019',
-          dateTime: '2019-05-15',
-          emphasizeDate: true,
-          caption: 'Целунахме се за първи път. От този ден сме заедно.',
-          beats: [
-            {
-              id: 'c01-p03-kiss.read',
-              durationMs: 6700,
-              revealMs: 500,
-              composition: { layout: 'text' },
-              reducedMotion: 'cut',
-            },
-          ],
-          turn: {
-            id: 'c01-p03-kiss.turn',
-            durationMs: 1000,
-            reducedMotion: 'hold-and-cut',
-          },
-        },
-        {
           id: 'c01-p04-birthday',
           date: 'Юни 2019',
           dateTime: '2019-06',
-          title: 'Рожденият ти ден',
+          title: 'Рожденият ден на Сиси',
+          desktopSpread: 'photo-pair',
           beats: [
             {
               id: 'c01-p04-birthday.portrait',
               durationMs: 5000,
               revealMs: 600,
               composition: {
-                layout: 'pair',
+                layout: 'single',
                 prints: [
-                  {
-                    assetId: 'a01-portrait',
-                    role: 'supporting',
-                    inspect: true,
-                  },
+                  { assetId: 'a01-portrait', role: 'hero', inspect: true },
                 ],
               },
               reducedMotion: 'cut',
@@ -147,15 +104,8 @@ export const openingAlbumFixture = {
               durationMs: 6300,
               revealMs: 600,
               composition: {
-                layout: 'pair',
-                prints: [
-                  {
-                    assetId: 'a01-portrait',
-                    role: 'supporting',
-                    wideOnly: true,
-                  },
-                  { assetId: 'a01-cake', role: 'hero', inspect: true },
-                ],
+                layout: 'single',
+                prints: [{ assetId: 'a01-cake', role: 'hero', inspect: true }],
               },
               reducedMotion: 'cut',
               audioCues: [
@@ -167,23 +117,6 @@ export const openingAlbumFixture = {
                 },
               ],
             },
-            {
-              id: 'c01-p04-birthday.pair',
-              durationMs: 3000,
-              revealMs: 400,
-              composition: {
-                layout: 'pair',
-                prints: [
-                  {
-                    assetId: 'a01-portrait',
-                    role: 'supporting',
-                    omitOnShortScreen: true,
-                  },
-                  { assetId: 'a01-cake', role: 'hero' },
-                ],
-              },
-              reducedMotion: 'cut',
-            },
           ],
         },
       ],
@@ -191,11 +124,10 @@ export const openingAlbumFixture = {
   ],
 } as const satisfies StoryAlbum;
 
-export const cinematicOpeningFixture = {
-  ...openingAlbumFixture,
-  endpaperTurn: {
-    id: 'c01-p04-birthday.turn',
-    durationMs: 800,
-    reducedMotion: 'hold-and-cut',
-  },
-} as const satisfies StoryAlbum;
+export const cinematicOpeningFixture = openingAlbumFixture;
+
+export const openingOutgoingTurn = {
+  id: 'c01-p04-birthday.turn',
+  durationMs: 800,
+  reducedMotion: 'hold-and-cut',
+} as const;

@@ -14,42 +14,158 @@ import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from '../reunionReviewAlbum';
-import {
-  reviewThroughTravel,
-  spreadTravelReview,
-  travelReviewAlbum,
-} from '../travelReviewAlbum';
+import { reviewThroughTravel, travelReviewAlbum } from '../travelReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import type { StoryAlbum } from '@/components/our-story/content';
-import { firstsOutgoingTurn } from '@/components/our-story/firstsChapter';
+import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
 import type { PlaybackClock } from '@/components/our-story/playbackController';
-import { reunionOutgoingTurn } from '@/components/our-story/reunionChapter';
+import { travelOutgoingTurn } from '@/components/our-story/travelChapter';
 import {
-  travelChapter,
-  travelOutgoingTurn,
-} from '@/components/our-story/travelChapter';
-import { compileTimeline } from '@/components/our-story/timeline';
+  compileTimeline,
+  getTotalDuration,
+} from '@/components/our-story/timeline';
 
-const button = (name: string) => screen.getByRole('button', { name });
+const button = (name: string) =>
+  screen.getByRole<HTMLButtonElement>('button', { name });
 const click = (name: string) => fireEvent.click(button(name));
 const main = () => screen.getByRole('main');
 const book = () => main().querySelector<HTMLElement>('[data-book]')!;
-const page = () => within(book()).getByRole('article');
-const assets = () =>
-  Array.from(book().querySelectorAll('figure'), (figure) =>
+const side = (name: 'left' | 'right') =>
+  book().querySelector<HTMLElement>(`[data-story-side="${name}"]`);
+const page = () =>
+  side('right')?.querySelector<HTMLElement>('article') ??
+  within(book()).getByRole('article');
+const assets = (root: ParentNode = book()) =>
+  Array.from(root.querySelectorAll('figure[data-asset]'), (figure) =>
     figure.getAttribute('data-asset'),
   );
 const start = 'Преживей историята';
+const browse = 'Отвори албума';
 const sound = 'Музика';
 const portrait = 'c01-p04-birthday.portrait';
 const cake = 'c01-p04-birthday.cake';
-const pair = 'c01-p04-birthday.pair';
+const noteId = 'c01-p01-note';
+const birthdayId = 'c01-p04-birthday';
+const resolveLocalImage = (id: string) => ({
+  src: `/${id}.webp`,
+  width: 480,
+  height: 640,
+});
+
+// Baseline inventory captured from the previous cut, independent of current authored exports.
+const archiveByChapter = [
+  ['a01-note', 'a01-portrait', 'a01-cake'],
+  [
+    'birthday-close',
+    'birthday-portrait',
+    'cake',
+    'snow',
+    'forehead',
+    'hearts',
+    'pizza',
+    'prom',
+  ].map((id) => `a02-${id}`),
+  [
+    'devin-ridge',
+    'devin-boardwalk',
+    'devin-trail',
+    'devin-kiss',
+    'devin-tree',
+    'devin-lookout',
+    'devin-gorge',
+    'devin-valley',
+    'new-year',
+    'february-snow',
+    'snowball',
+    'snowman',
+    'fruit-basket',
+    'candles',
+    'fruit-plate',
+    'snow-at-night',
+    'small-tree',
+    'school-mirror',
+    'school-evergreen',
+    'prom-portrait',
+    'prom-mirror',
+    'prom-hands',
+    'prom-fountain',
+    'prom-rail',
+    'diploma',
+    'sea-fridge',
+    'beach',
+    'sand-initials',
+    'sea-sunrise',
+    'musala-hands',
+    'musala-summit',
+    'kutra',
+    'june-birthday',
+    'rila-facing',
+    'rila-lakeward',
+    'malyovitsa',
+  ].map((id) => `a03-${id}`),
+  [
+    'window',
+    'clouds',
+    'paris',
+    'naples',
+    'vesuvius',
+    'pompeii',
+    'rome',
+    'barcelona',
+    'milan',
+    'vihren-ridges',
+    'vihren-summit',
+    'cherni-vrah',
+    'plitvice',
+    'bled',
+    'corfu',
+    'zadar-together',
+    'zadar-sunset',
+    'sandanski',
+    'lugano',
+    'zagreb',
+    'venice',
+    'alpine-heart',
+    'como',
+    'sea-reflection',
+    'sea-heart',
+    'august-sunrise',
+    'sea-surf',
+    'lakes-together',
+    'ray-hut',
+    'bezbog',
+    'polezhan',
+    'haramiyata',
+    'snowman-2024',
+    'snowman-2025',
+    'snowman-2026',
+  ].map((id) => `a04-${id}`),
+] as const;
+
+const isolatedChapters = [
+  [1, openingAlbumFixture, 22_300],
+  [2, reunionReviewAlbum, 23_600],
+  [3, firstsReviewAlbum, 50_400],
+  [4, travelReviewAlbum, 37_300],
+] as const;
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+function viewport(desktop: boolean, reducedMotion = true) {
+  vi.stubGlobal('matchMedia', (media: string) =>
+    Object.assign(new EventTarget(), {
+      media,
+      matches:
+        media === '(min-width: 48rem)'
+          ? desktop
+          : media === '(prefers-reduced-motion: reduce)' && reducedMotion,
+    }),
+  );
+}
 
 function renderPreview(
   props: Omit<ComponentProps<typeof OpeningPreview>, 'clock'> = {},
@@ -75,145 +191,196 @@ function renderPreview(
   };
 }
 
-it('plays the complete 41.6-second chapter in authored order without revealing the next leaf during a turn', () => {
-  const createAudio = vi.fn();
-  vi.stubGlobal('Audio', createAudio);
-  const advance = renderPreview();
+it.each(isolatedChapters)(
+  'keeps the Chapter %i archive inventory in playback and at valid inspection positions',
+  (number, album, duration) => {
+    const expected = archiveByChapter[number - 1];
+    const timeline = compileTimeline(album);
+    expect(getTotalDuration(timeline)).toBe(duration);
+    expect(
+      album.assets
+        .filter(({ kind }) => kind !== 'audio')
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual([...expected].sort());
+    const pages = (album as StoryAlbum).chapters.flatMap(
+      (chapter) => chapter.pages,
+    );
+    const beats = pages.flatMap(({ beats }) => beats);
+    expect(
+      new Set(
+        beats.flatMap(
+          (beat) =>
+            beat.composition.prints?.map(({ assetId }) => assetId) ?? [],
+        ),
+      ),
+    ).toEqual(new Set(expected));
+    expect(
+      timeline.photoPositions.map(({ assetId }) => assetId).sort(),
+    ).toEqual(expected.filter((id) => id !== 'a01-note').sort());
+    for (const {
+      assetId,
+      positionMs,
+      beatId,
+      pageId,
+    } of timeline.photoPositions) {
+      expect(
+        timeline.intervals.find(({ startMs }) => startMs === positionMs),
+      ).toMatchObject({ id: beatId, pageId, kind: 'beat' });
+      const beat = pages
+        .find(({ id }) => id === pageId)
+        ?.beats.find(({ id }) => id === beatId);
+      expect(beat?.composition.prints).toContainEqual(
+        expect.objectContaining({ assetId, inspect: true }),
+      );
+    }
+  },
+);
 
-  advance(60_000);
-  expect(book().dataset.book).toBe('closed');
-  expect(screen.getByRole('heading', { name: 'Нашата история' })).toBeTruthy();
-  expect(screen.queryByRole('navigation')).toBeNull();
-  expect(book().querySelector('time, blockquote, figure')).toBeNull();
+it('uses the same archive in the combined guest cut without standalone text, date cards or endpaper', () => {
+  const archive = new Set(archiveByChapter.flat());
+  const album: StoryAlbum = reviewThroughTravel;
   expect(
-    screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
-  ).toBeNull();
-
-  click(start);
+    new Set(
+      album.assets.filter(({ kind }) => kind !== 'audio').map(({ id }) => id),
+    ),
+  ).toEqual(archive);
+  const timeline = compileTimeline(album);
   expect(
-    screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
-  ).toBeNull();
-  expect(document.activeElement).toBe(button('Пауза'));
-  const chapters = within(
-    screen.getByRole('list', { name: 'Глави на албума' }),
-  );
-  expect(chapters.getAllByRole('listitem')).toHaveLength(6);
-  expect(
-    chapters.getByText('Глава 1').parentElement?.getAttribute('aria-current'),
-  ).toBe('step');
-  const rail = within(
-    screen.getByRole('navigation', { name: 'Разлистване на албума' }),
-  );
-  expect(rail.getAllByRole('button')).toEqual([
-    button('Назад'),
-    button('Напред'),
-  ]);
-  const pages = {
-    note: ['2019-03-29', '29 март 2019', 'Здравей!', '', ['a01-note']],
-    walk: [
-      '2019-04-16',
-      '16 април 2019',
-      '16 април 2019',
-      'След училище се разходихме. Изпратих те до вкъщи.',
-      [],
-    ],
-    kiss: [
-      '2019-05-15',
-      '15 май 2019',
-      '15 май 2019',
-      'Целунахме се за първи път. От този ден сме заедно.',
-      [],
-    ],
-    portrait: ['2019-06', 'Юни 2019', 'Рожденият ти ден', '', ['a01-portrait']],
-    pair: [
-      '2019-06',
-      'Юни 2019',
-      'Рожденият ти ден',
-      '',
-      ['a01-portrait', 'a01-cake'],
-    ],
-  } as const;
-  let position = 0;
-
-  for (const [from, to, interval, scene, turning] of [
-    [0, 1400, 'c01-cover.open', 'cover', true],
-    [1400, 3000, 'c01-p01-note.land', 'note', false],
-    [3000, 10_000, 'c01-p01-note.read', 'note', false],
-    [10_000, 11_000, 'c01-p01-note.turn', 'note', true],
-    [11_000, 18_000, 'c01-p02-walk.read', 'walk', false],
-    [18_000, 18_800, 'c01-p02-walk.turn', 'walk', true],
-    [18_800, 25_500, 'c01-p03-kiss.read', 'kiss', false],
-    [25_500, 26_500, 'c01-p03-kiss.turn', 'kiss', true],
-    [26_500, 31_500, portrait, 'portrait', false],
-    [31_500, 37_800, cake, 'pair', false],
-    [37_800, 40_800, pair, 'pair', false],
-    [40_800, 41_600, 'c01-p04-birthday.turn', 'pair', true],
-  ] as const) {
-    const samples = turning ? [from, (from + to) / 2, to - 1] : [from, to - 1];
-    for (const at of samples) {
-      advance(at - position);
-      position = at;
-      expect(main().dataset.storyInterval, `at ${at} ms`).toBe(interval);
-      expect(book().dataset.storyTurn).toBe(turning ? interval : undefined);
-      expect(button('Пауза')).toBeTruthy();
-
-      if (scene === 'cover') {
-        expect(book().dataset.book).toBe('opening');
-        expect(book().querySelector('time, blockquote, figure')).toBeNull();
-        continue;
-      }
-
-      const [dateTime, date, heading, caption, prints] = pages[scene];
-      const leaf = page();
-      expect(book().querySelectorAll('time')).toHaveLength(1);
-      expect(leaf.querySelector('time')).toMatchObject({
-        dateTime,
-        textContent: date,
-      });
-      expect(within(leaf).getByRole('heading', { name: heading })).toBeTruthy();
-      expect(leaf.querySelector('p')?.textContent ?? '').toBe(caption);
-      expect(assets()).toEqual(prints);
-      expect(leaf.querySelector('img, video, [role="img"]')).toBeNull();
-      if (scene === 'note') {
-        expect(within(leaf).getByRole('blockquote').textContent).toBe(
-          'Здравей\nС.',
+    timeline.intervals
+      .filter((interval) => interval.kind === 'page-turn')
+      .every(({ toPageId }) => toPageId !== null),
+  ).toBe(true);
+  for (const { pages } of album.chapters) {
+    for (const page of pages) {
+      for (const beat of page.beats) {
+        expect(beat.composition.prints?.length, beat.id).toBeGreaterThan(0);
+        expect(['text', 'date-card'], beat.id).not.toContain(
+          beat.composition.layout,
         );
-      }
-      if (interval === cake) {
         expect(
-          leaf.querySelector('[data-role="hero"]')?.getAttribute('data-asset'),
-        ).toBe('a01-cake');
+          `${page.title} ${page.caption} ${beat.caption}`,
+          beat.id,
+        ).not.toMatch(/целув|целунах/i);
       }
     }
   }
-
-  advance(1);
-  expect(screen.getByRole('status').textContent).toBe('Край на първа глава');
-  expect(book().dataset.book).toBe('open');
-  expect(book().dataset.storyTurn).toBeUndefined();
-  expect(book().textContent).toBe('Б·С');
-  expect(within(book()).queryByRole('article')).toBeNull();
-  expect(assets()).toEqual([]);
-  expect(button('Напред').getAttribute('aria-disabled')).toBe('true');
-  advance(60_000);
-  expect(screen.getByRole('status').textContent).toBe('Край на първа глава');
-  expect(book().textContent).toBe('Б·С');
-  expect(createAudio).not.toHaveBeenCalled();
+  const isolatedPositions = isolatedChapters.flatMap(([, chapter]) =>
+    compileTimeline(chapter).photoPositions.map(
+      ({ assetId, pageId, beatId }) => ({ assetId, pageId, beatId }),
+    ),
+  );
+  expect(
+    timeline.photoPositions.map(({ assetId, pageId, beatId }) => ({
+      assetId,
+      pageId,
+      beatId,
+    })),
+  ).toEqual(isolatedPositions);
 });
 
-it('opens populated spreads from the primary cover action without starting cinematic playback', async () => {
-  const resolveImage = vi.fn((id: string) => ({
-    src: `/${id}.webp`,
-    width: 480,
-    height: 640,
-  }));
-  vi.stubGlobal('matchMedia', () =>
-    Object.assign(new EventTarget(), { matches: true }),
-  );
+it.each([false, true])(
+  'plays the 22.3-second opening with no early reveal (desktop: %s)',
+  (desktop) => {
+    viewport(desktop, false);
+    const createAudio = vi.fn();
+    vi.stubGlobal('Audio', createAudio);
+    const advance = renderPreview();
+
+    advance(60_000);
+    expect(book().dataset.book).toBe('closed');
+    expect(
+      screen.getByRole('heading', { name: 'Нашата история' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(book().querySelector('time, blockquote, figure')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
+    ).toBeNull();
+
+    click(start);
+    expect(
+      screen.queryByRole('button', { name: /Музика|Тестов звук/ }),
+    ).toBeNull();
+    expect(document.activeElement).toBe(button('Пауза'));
+    const chapters = within(
+      screen.getByRole('list', { name: 'Глави на албума' }),
+    );
+    expect(chapters.getAllByRole('listitem')).toHaveLength(6);
+    expect(
+      chapters.getByText('Глава 1').parentElement?.getAttribute('aria-current'),
+    ).toBe('step');
+    expect(
+      within(
+        screen.getByRole('navigation', { name: 'Разлистване на албума' }),
+      ).getAllByRole('button'),
+    ).toEqual([button('Назад'), button('Напред')]);
+
+    let position = 0;
+    for (const [from, to, interval, rightPrint, leftPrint, turning] of [
+      [0, 1400, 'c01-cover.open', null, null, true],
+      [1400, 3000, `${noteId}.land`, 'a01-note', 'a01-note', false],
+      [3000, 10_000, `${noteId}.read`, 'a01-note', 'a01-note', false],
+      [10_000, 11_000, `${noteId}.turn`, 'a01-note', 'a01-note', true],
+      [11_000, 16_000, portrait, 'a01-portrait', 'a01-note', false],
+      [16_000, 22_300, cake, 'a01-cake', 'a01-portrait', false],
+    ] as const) {
+      for (const at of turning
+        ? [from, (from + to) / 2, to - 1]
+        : [from, to - 1]) {
+        advance(at - position);
+        position = at;
+        expect(main().dataset.storyInterval, `at ${at} ms`).toBe(interval);
+        expect(book().dataset.storyTurn).toBe(turning ? interval : undefined);
+        expect(button('Пауза')).toBeTruthy();
+        if (!rightPrint) {
+          expect(book().dataset.book).toBe('opening');
+          expect(assets()).toEqual([]);
+          continue;
+        }
+        expect(assets(page())).toEqual([rightPrint]);
+        if (desktop) {
+          expect(side('left')).toBeTruthy();
+          expect(assets(side('left')!)).toEqual([leftPrint]);
+          expect(assets(side('right')!)).toEqual([rightPrint]);
+        } else {
+          expect(within(book()).getAllByRole('article')).toEqual([page()]);
+        }
+        const note = rightPrint === 'a01-note';
+        expect(page().querySelector('time')).toMatchObject({
+          dateTime: note ? '2019-03-29' : '2019-06',
+          textContent: note ? '29 март 2019' : 'Юни 2019',
+        });
+        expect(
+          within(page()).getByRole('heading', {
+            name: note ? 'Здравей!' : 'Рожденият ден на Сиси',
+          }),
+        ).toBeTruthy();
+        if (note)
+          expect(within(page()).getByRole('blockquote').textContent).toBe(
+            'Здравей\nС.',
+          );
+      }
+    }
+
+    advance(1);
+    expect(main().dataset.storyStatus).toBe('completed');
+    expect(book().dataset.book).toBe('open');
+    expect(book().dataset.storyTurn).toBeUndefined();
+    expect(button('Напред').getAttribute('aria-disabled')).toBe('true');
+    advance(60_000);
+    expect(assets(page())).toEqual(['a01-cake']);
+    if (desktop) expect(assets(side('left')!)).toEqual(['a01-portrait']);
+    expect(createAudio).not.toHaveBeenCalled();
+  },
+);
+
+it('opens the two desktop spreads from the primary cover action with no playback or early media requests', async () => {
+  viewport(true);
+  const resolveImage = vi.fn(resolveLocalImage);
   renderPreview({ resolveLocalImage: resolveImage });
   expect(resolveImage).not.toHaveBeenCalled();
   const agent = createAgent();
-  const browse = 'Отвори албума';
   expect(button(browse).classList.contains('button-primary')).toBe(true);
   expect(button(start).classList.contains('button-primary')).toBe(false);
   await act(async () => {
@@ -221,65 +388,68 @@ it('opens populated spreads from the primary cover action without starting cinem
       (await agent.act({ steps: [{ ref: browse, action: 'press' }] })).ok,
     ).toBe(true);
   });
-  expect(document.activeElement).toBe(
-    screen.getByRole('heading', { name: 'Здравей!' }),
-  );
-  const note = screen.getByRole('img', {
-    name: 'Зелена училищна бележка с две сгъвки.',
-  });
-  expect(note.getAttribute('src')).toBe('/a01-note.webp');
-  expect(note.closest('[data-book-side="left"]')).toBeTruthy();
+  const leaves = () => screen.getAllByRole('article');
+  const printSources = () =>
+    leaves().map((leaf) =>
+      Array.from(leaf.querySelectorAll('img'), (image) =>
+        image.getAttribute('src'),
+      ),
+    );
+  expect(leaves().map(({ dataset }) => dataset.storyPage)).toEqual([
+    noteId,
+    noteId,
+  ]);
+  expect(leaves().map(({ dataset }) => dataset.pageView)).toEqual([
+    'whole-note',
+    'note-detail',
+  ]);
   expect(
-    screen
-      .getByRole('heading', { name: '16 април 2019' })
-      .closest('[data-book-side="right"]'),
-  ).toBeTruthy();
-  expect(screen.queryByRole('button', { name: sound })).toBeNull();
-  fireEvent.error(note);
+    leaves().map(
+      (leaf) => leaf.closest<HTMLElement>('[data-book-side]')?.dataset.bookSide,
+    ),
+  ).toEqual(['left', 'right']);
+  expect(printSources()).toEqual([['/a01-note.webp'], ['/a01-note.webp']]);
+  expect(leaves()[0].contains(document.activeElement)).toBe(true);
+  expect(screen.queryByRole('button', { name: /Музика|Пауза/ })).toBeNull();
+  const detail = within(leaves()[1]);
+  fireEvent.error(leaves()[1].querySelector('img')!);
   expect(
     Array.from(
-      screen.getByRole('blockquote').children,
+      detail.getByRole('blockquote').children,
       (line) => line.textContent,
     ),
   ).toEqual(['Здравей', 'С.']);
+
   click('Напред');
-  expect(
-    screen
-      .getByRole('heading', { name: '15 май 2019' })
-      .closest('[data-book-side="left"]'),
-  ).toBeTruthy();
-  expect(
-    screen
-      .getByRole('heading', { name: 'Рожденият ти ден' })
-      .closest('[data-book-side="right"]'),
-  ).toBeTruthy();
+  expect(leaves().map(({ dataset }) => dataset.storyPage)).toEqual([
+    birthdayId,
+    birthdayId,
+  ]);
+  expect(printSources()).toEqual([['/a01-portrait.webp'], ['/a01-cake.webp']]);
+  expect(button('Напред').disabled).toBe(true);
   fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
   expect(document.activeElement).toBe(button(browse));
   expect(book().dataset.book).toBe('closed');
 });
 
-it('can show the review note and recover its exact transcript after an image failure', () => {
-  const advance = renderPreview({
-    resolveLocalImage: (id) => ({
-      src: `/${id}.webp`,
-      width: 1050,
-      height: 700,
-    }),
-  });
+it('recovers the exact transcript when the cinematic note image fails on a phone', () => {
+  viewport(false);
+  const advance = renderPreview({ resolveLocalImage });
   click(start);
   advance(3000);
-  const note = screen.getByRole('img', {
+  const note = screen.getByRole<HTMLImageElement>('img', {
     name: 'Зелена училищна бележка с две сгъвки.',
   });
   expect(note.getAttribute('src')).toBe('/a01-note.webp');
   fireEvent.error(note);
-  expect((note as HTMLImageElement).hidden).toBe(true);
+  expect(note.hidden).toBe(true);
   expect(within(page()).getByRole('blockquote').textContent).toBe(
     'Здравей\nС.',
   );
 });
 
-it('syncs a supplied score to the 31.5-second cake cue after opt-in and releases it on exit', async () => {
+it('syncs a supplied score to the 16.0-second cake cue after opt-in and releases it on exit', async () => {
+  viewport(false);
   const audio = document.createElement('audio');
   let paused = true;
   const mutedAtPlay: boolean[] = [];
@@ -310,7 +480,7 @@ it('syncs a supplied score to the 31.5-second cake cue after opt-in and releases
   expect(mutedAtPlay).toEqual([true]);
   expect(audio.paused).toBe(true);
 
-  advance(28_499);
+  advance(12_999);
   expect(page().dataset.beat).toBe(portrait);
   expect(mutedAtPlay).toEqual([true]);
   expect(audio.paused).toBe(true);
@@ -320,12 +490,12 @@ it('syncs a supplied score to the 31.5-second cake cue after opt-in and releases
   expect(audio.paused).toBe(false);
   expect(audio.currentTime).toBe(0);
 
-  advance(10_100);
+  advance(6300);
   expect(audio.paused).toBe(true);
   click('Отначало');
   expect(book().dataset.book).toBe('opening');
   expect(button(sound).getAttribute('aria-pressed')).toBe('true');
-  advance(31_499);
+  advance(15_999);
   expect(audio.paused).toBe(true);
   expect(page().dataset.beat).toBe(portrait);
   await act(async () => advance(1));
@@ -343,69 +513,64 @@ it('syncs a supplied score to the 31.5-second cake cue after opt-in and releases
 });
 
 it('pauses mid-turn, resumes the unspent time, and preserves play intent on page navigation', () => {
+  viewport(false, false);
   const advance = renderPreview();
   click(start);
   advance(10_400);
   click('Пауза');
   advance(60_000);
-  expect(book().dataset.storyTurn).toBe('c01-p01-note.turn');
+  expect(book().dataset.storyTurn).toBe(`${noteId}.turn`);
   expect(screen.getByRole('status').textContent).toBe('Обръщането е на пауза');
-  expect(screen.queryByText('16 април 2019')).toBeNull();
-
+  expect(assets(page())).toEqual(['a01-note']);
   click('Продължи');
   advance(599);
-  expect(book().dataset.storyTurn).toBe('c01-p01-note.turn');
+  expect(book().dataset.storyTurn).toBe(`${noteId}.turn`);
   advance(1);
-  expect(page().dataset.beat).toBe('c01-p02-walk.read');
-  fireEvent.keyDown(button('Пауза'), { key: 'ArrowRight' });
-  expect(page().dataset.beat).toBe('c01-p03-kiss.read');
-  advance(6700);
-  expect(book().dataset.storyTurn).toBe('c01-p03-kiss.turn');
+  expect(page().dataset.beat).toBe(portrait);
 
+  fireEvent.keyDown(button('Пауза'), { key: 'ArrowLeft' });
+  expect(page().dataset.beat).toBe(`${noteId}.land`);
+  advance(1600);
+  expect(page().dataset.beat).toBe(`${noteId}.read`);
   click('Пауза');
   click('Напред');
-  const landed = page();
-  expect(landed.dataset.beat).toBe(portrait);
-  expect(landed.hasAttribute('data-settled')).toBe(true);
+  expect(page().dataset.beat).toBe(portrait);
+  expect(page().hasAttribute('data-settled')).toBe(true);
   click('Напред');
   advance(60_000);
   expect(page().dataset.beat).toBe(portrait);
   fireEvent.keyDown(button('Продължи'), { key: 'ArrowLeft' });
-  expect(page().dataset.beat).toBe('c01-p03-kiss.read');
+  expect(page().dataset.beat).toBe(`${noteId}.land`);
   expect(page().hasAttribute('data-settled')).toBe(true);
   expect(
     screen.queryByRole('button', { name: 'Разгледай снимките' }),
   ).toBeNull();
 });
 
-it('recovers the last birthday page from completion and resumes from the inspected portrait', () => {
+it('recovers the final page from completion and resumes from the inspected portrait', () => {
+  viewport(false);
   const advance = renderPreview();
   click(start);
-  advance(41_600);
-  click('Към снимките');
-  expect(page().dataset.beat).toBe(pair);
-  expect(page().hasAttribute('data-settled')).toBe(true);
-  expect(screen.getByRole('status').textContent).toBe('Страница 4 от 4');
+  advance(22_300);
+  expect(page().dataset.beat).toBe(cake);
 
   click('Разгледай снимките');
   const close = button('Затвори прегледа');
   const inspection = within(
     screen.getByRole('region', { name: 'Преглед на снимките' }),
   );
+  const selected = () =>
+    page().querySelector('[data-inspected]')?.getAttribute('data-asset');
   expect(document.activeElement).toBe(close);
   expect(inspection.getByRole('status').textContent).toContain('Снимка 2 от 2');
-  expect(
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-  ).toBe('a01-cake');
+  expect(selected()).toBe('a01-cake');
   expect(button('Следваща снимка').getAttribute('aria-disabled')).toBe('true');
 
   fireEvent.keyDown(close, { key: 'ArrowLeft' });
   advance(60_000);
   expect(inspection.getByRole('status').textContent).toContain('Снимка 1 от 2');
-  expect(
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-  ).toBe('a01-portrait');
-  expect(assets()).toEqual(['a01-portrait']);
+  expect(selected()).toBe('a01-portrait');
+  expect(assets(page())).toEqual(['a01-portrait']);
   expect(button('Предишна снимка').getAttribute('aria-disabled')).toBe('true');
   click('Следваща снимка');
   expect(inspection.getByRole('status').textContent).toContain(
@@ -414,8 +579,8 @@ it('recovers the last birthday page from completion and resumes from the inspect
   click('Предишна снимка');
   fireEvent.keyDown(close, { key: 'Escape' });
   expect(document.activeElement).toBe(button('Разгледай снимките'));
-  expect(page().querySelector('[data-inspected]')).toBeNull();
-  expect(assets()).toEqual(['a01-portrait']);
+  expect(selected()).toBeUndefined();
+  expect(assets(page())).toEqual(['a01-portrait']);
 
   click('Продължи');
   advance(4999);
@@ -426,10 +591,9 @@ it('recovers the last birthday page from completion and resumes from the inspect
   expect(document.activeElement).toBe(button(start));
 });
 
-it('registers named UI SDK controls that an agent can use to start and pause the preview', async () => {
+it('registers Bulgarian UI SDK controls that an agent can use to start and pause the preview', async () => {
   const agent = createAgent();
   const advance = renderPreview();
-
   for (const label of [start, 'Пауза']) {
     expect(
       agent.snapshot().find((entry) => entry.label === label)?.actions,
@@ -441,350 +605,299 @@ it('registers named UI SDK controls that an agent can use to start and pause the
       expect(result.ok, result.error?.message).toBe(true);
     });
   }
-
-  advance(41_600);
+  advance(60_000);
   expect(book().dataset.book).toBe('opening');
   expect(button('Продължи')).toBeTruthy();
 });
 
-it('plays Chapter 2 independently and recovers every photograph at its authored beat', () => {
-  const createAudio = vi.fn();
-  vi.stubGlobal('Audio', createAudio);
-  const advance = renderPreview({
-    album: reunionReviewAlbum,
-    firstChapterNumber: 2,
-  });
-  click(start);
-  expect(
-    screen.getByText('Глава 2').parentElement?.getAttribute('aria-current'),
-  ).toBe('step');
-  expect(assets()).toEqual(['a02-birthday-close', 'a02-birthday-portrait']);
-  advance(2200);
-  expect(
-    page().querySelector('[data-role="hero"]')?.getAttribute('data-asset'),
-  ).toBe('a02-cake');
-  click('Пауза');
-  click('Разгледай снимките');
-  const selected = () =>
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset');
-  expect(selected()).toBe('a02-cake');
-  click('Предишна снимка');
-  expect(selected()).toBe('a02-birthday-portrait');
-  click('Предишна снимка');
-  expect(selected()).toBe('a02-birthday-close');
-  click('Затвори прегледа');
-  click('Продължи');
-
-  advance(7000);
-  expect(page().dataset.beat).toBe('c02-p02-reunion.apart');
-  expect(assets()).toEqual([]);
-  expect(page().querySelector('time')).toBeNull();
-  advance(3000);
-  expect(page().querySelector('time')?.dateTime).toBe('2020-04');
-  expect(assets()).toEqual(['a02-snow']);
-  click('Пауза');
-  click('Разгледай снимките');
-  expect(selected()).toBe('a02-snow');
-  click('Затвори прегледа');
-  click('Продължи');
-  advance(7799);
-  expect(book().dataset.storyTurn).toBe('c02-p02-reunion.turn');
-  advance(1);
-  expect(page().querySelector('time')?.dateTime).toBe('2020-05');
-  expect(assets()).toEqual(['a02-forehead', 'a02-hearts', 'a02-pizza']);
-  advance(5700);
-  expect(page().querySelector('time')).toBeNull();
-  expect(within(page()).getByText('Моят бал')).toBeTruthy();
-  advance(3899);
-  expect(book().dataset.storyTurn).toBe('c02-p03-may.turn');
-  advance(1);
-  expect(main().dataset.storyStatus).toBe('completed');
-  click('Към снимките');
-  click('Разгледай снимките');
-  expect(selected()).toBe('a02-prom');
-  click('Предишна снимка');
-  expect(selected()).toBe('a02-pizza');
-  click('Предишна снимка');
-  expect(selected()).toBe('a02-hearts');
-  click('Предишна снимка');
-  expect(selected()).toBe('a02-forehead');
-  expect(page().dataset.beat).toBe('c02-p03-may.stay');
-  expect(createAudio).not.toHaveBeenCalled();
-});
-
-it('preserves both neighboring turn boundaries on one timeline', () => {
-  const [chapterOne, chapterTwo] = consecutiveReviewAlbum.chapters;
-  const [birthday, snow, may] = chapterTwo.pages;
-  const sequence = {
-    ...consecutiveReviewAlbum,
-    endpaperTurn: undefined,
-    chapters: [
-      chapterOne,
-      {
-        ...chapterTwo,
-        pages: [birthday, snow, { ...may, turn: reunionOutgoingTurn }],
-      },
-      {
-        id: 'synthetic-c03',
-        title: 'Тестова страница след втора глава',
-        pages: [
-          {
-            id: 'synthetic-after-reunion',
-            beats: [
-              {
-                id: 'synthetic-after-reunion.hold',
-                durationMs: 1000,
-                composition: { layout: 'text' },
-                reducedMotion: 'still',
-              },
-            ],
-          },
-        ],
-      },
+it.each([
+  [
+    2,
+    reunionReviewAlbum,
+    [
+      [0, 2200, 'a02-birthday-close'],
+      [2200, 6200, 'a02-cake'],
+      [7000, 14_000, 'a02-snow'],
+      [14_800, 20_500, 'a02-forehead'],
+      [20_500, 23_600, 'a02-prom'],
     ],
-  } satisfies StoryAlbum;
-  const timeline = compileTimeline(sequence);
-  expect(timeline.chapters.slice(0, 2)).toEqual([
-    { id: 'c01', startMs: 0, endMs: 41_600 },
-    { id: 'c02', startMs: 41_600, endMs: 69_000 },
-  ]);
-  expect(timeline.audioCues.map(({ positionMs }) => positionMs)).toEqual([
-    31_500,
-  ]);
-  const advance = renderPreview({ album: sequence });
-  click(start);
-  advance(41_599);
-  expect(book().dataset.storyTurn).toBe('c01-p04-birthday.turn');
-  expect(assets()).toEqual(['a01-portrait', 'a01-cake']);
-  advance(1);
-  expect(page().dataset.beat).toBe('c02-p01-birthday.portraits');
-  advance(27_399);
-  expect(book().dataset.storyTurn).toBe('c02-p03-may.turn');
-  expect(assets()).toEqual([
-    'a02-forehead',
-    'a02-hearts',
-    'a02-pizza',
     'a02-prom',
-  ]);
-  advance(1);
-  expect(page().dataset.beat).toBe('synthetic-after-reunion.hold');
-  click('Пауза');
-  click('Назад');
-  expect(page().dataset.beat).toBe('c02-p03-may.stay');
-  expect(main().dataset.storyStatus).toBe('paused');
-});
-
-it('plays the five Chapter 3 pages silently and holds the two Rila photographs in order', () => {
-  const createAudio = vi.fn();
-  vi.stubGlobal('Audio', createAudio);
-  const advance = renderPreview({
-    album: firstsReviewAlbum,
-    firstChapterNumber: 3,
-  });
-  const timeline = compileTimeline(firstsReviewAlbum);
-  expect(timeline.chapters).toEqual([{ id: 'c03', startMs: 0, endMs: 51_000 }]);
-  expect(timeline.pages.map(({ startMs }) => startMs)).toEqual([
-    0, 8600, 18_200, 26_800, 37_400,
-  ]);
-  const anchors = [
-    [10_900, 'a03-snowman'],
-    [20_800, 'a03-prom-portrait'],
-    [28_500, 'a03-sand-initials'],
-    [32_000, 'a03-musala-hands'],
-    [40_600, 'a03-rila-facing'],
-    [44_600, 'a03-rila-lakeward'],
-  ] as const;
-  click(start);
-  expect(
-    screen.getByText('Глава 3').parentElement?.getAttribute('aria-current'),
-  ).toBe('step');
-  let position = 0;
-  for (const [at, photoId] of anchors) {
-    advance(at - position);
-    expect(assets()).toEqual([photoId]);
-    position = at;
-  }
-  advance(3999);
-  expect(assets()).toEqual(['a03-rila-lakeward']);
-  advance(1);
-  expect(assets()).toEqual(['a03-malyovitsa']);
-  advance(1799);
-  expect(main().dataset.storyStatus).toBe('playing');
-  advance(1);
-  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
-  advance(600);
-  expect(main().dataset.storyStatus).toBe('completed');
-  expect(createAudio).not.toHaveBeenCalled();
-});
-
-it('recovers all 36 Chapter 3 photographs individually from the actual paused player', () => {
-  renderPreview({ album: firstsReviewAlbum });
-  const timeline = compileTimeline(firstsReviewAlbum);
-  const recovered = [];
-  click(start);
-  click('Пауза');
-  for (const [index, { id }] of timeline.pages.entries()) {
-    const positions = timeline.photoPositions.filter(
-      ({ pageId }) => pageId === id,
-    );
-    click('Разгледай снимките');
-    for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
-      if (photoIndex) click('Следваща снимка');
-      const selected = page().querySelector('[data-inspected]');
-      expect(selected?.getAttribute('data-asset')).toBe(assetId);
-      expect(page().dataset.beat).toBe(beatId);
-      recovered.push(assetId);
+  ],
+  [
+    3,
+    firstsReviewAlbum,
+    [
+      [10_900, 14_800, 'a03-snowman'],
+      [20_800, 24_200, 'a03-prom-portrait'],
+      [28_500, 32_000, 'a03-sand-initials'],
+      [32_000, 35_300, 'a03-musala-hands'],
+      [40_600, 44_600, 'a03-rila-facing'],
+      [44_600, 48_600, 'a03-rila-lakeward'],
+      [48_600, 50_400, 'a03-malyovitsa'],
+    ],
+    'a03-malyovitsa',
+  ],
+  [
+    4,
+    travelReviewAlbum,
+    [
+      [0, 4000, 'a04-window'],
+      [4000, 5400, 'a04-clouds'],
+      [5400, 11_000, 'a04-paris'],
+      [11_800, 12_800, 'a04-naples'],
+      [33_800, 37_300, 'a04-snowman-2026'],
+    ],
+    'a04-snowman-2026',
+  ],
+] as const)(
+  'plays Chapter %i silently, protecting the authored photo holds through completion',
+  (number, album, holds, finalAsset) => {
+    viewport(false);
+    const createAudio = vi.fn();
+    vi.stubGlobal('Audio', createAudio);
+    const advance = renderPreview({ album, firstChapterNumber: number });
+    click(start);
+    expect(
+      screen
+        .getByText(`Глава ${number}`)
+        .parentElement?.getAttribute('aria-current'),
+    ).toBe('step');
+    let position = 0;
+    for (const [from, to, photoId] of holds) {
+      advance(from - position);
+      expect(assets(page()), `at ${from} ms`).toContain(photoId);
+      if (photoId === 'a02-snow') {
+        expect(page().querySelector('time')?.dateTime).toBe('2020-04');
+        expect(
+          within(page()).getByText(
+            'След рождения ми ден почти месец не се видяхме.',
+          ),
+        ).toBeTruthy();
+      }
+      if (photoId === 'a02-prom')
+        expect(page().querySelector('time')).toBeNull();
+      if (photoId === 'a04-snowman-2026')
+        expect(
+          within(page()).getByText(/връщаме към септември 2023/i),
+        ).toBeTruthy();
+      advance(to - from - 1);
+      expect(assets(page()), `at ${to - 1} ms`).toContain(photoId);
+      expect(book().dataset.storyTurn).toBeUndefined();
+      expect(main().dataset.storyStatus).toBe('playing');
+      position = to - 1;
     }
-    click('Затвори прегледа');
-    if (index < timeline.pages.length - 1) click('Напред');
+    advance(1);
+    expect(main().dataset.storyStatus).toBe('completed');
+    advance(60_000);
+    expect(assets(page())).toContain(finalAsset);
+    expect(createAudio).not.toHaveBeenCalled();
+  },
+);
+
+it.each(isolatedChapters)(
+  'recovers every Chapter %i photograph individually from the paused player',
+  (number, album) => {
+    viewport(false);
+    const advance = renderPreview({ album });
+    const timeline = compileTimeline(album);
+    const recovered: string[] = [];
+    click(start);
+    if (number === 1) advance(1400);
+    for (const [index, { id }] of timeline.pages.entries()) {
+      if (number === 4 && index === 1) advance(4700);
+      click('Пауза');
+      const positions = timeline.photoPositions.filter(
+        ({ pageId }) => pageId === id,
+      );
+      if (positions.length) {
+        const selected = () =>
+          page().querySelector('[data-inspected]')?.getAttribute('data-asset');
+        click('Разгледай снимките');
+        const currentIndex = positions.findIndex(
+          ({ assetId }) => assetId === selected(),
+        );
+        expect(currentIndex).toBeGreaterThanOrEqual(0);
+        for (let previous = currentIndex; previous > 0; previous--)
+          click('Предишна снимка');
+        for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
+          if (photoIndex) click('Следваща снимка');
+          expect(selected()).toBe(assetId);
+          expect(page().dataset.beat).toBe(beatId);
+          recovered.push(assetId);
+        }
+        click('Затвори прегледа');
+      }
+      click('Продължи');
+      if (positions.length)
+        expect(page().dataset.beat).toBe(positions.at(-1)?.beatId);
+      if (index < timeline.pages.length - 1) click('Напред');
+    }
+    expect(recovered.sort()).toEqual(
+      archiveByChapter[number - 1].filter((id) => id !== 'a01-note').sort(),
+    );
+  },
+);
+
+it('compiles exact combined chapter ranges and the cue, counting only turns with actual destinations', () => {
+  const albums = [
+    consecutiveReviewAlbum,
+    reviewThroughFirsts,
+    reviewThroughTravel,
+  ];
+  for (const [index, album] of albums.entries()) {
+    const timeline = compileTimeline(album);
+    const end = [46_700, 97_900, 135_800][index];
+    expect(getTotalDuration(timeline)).toBe(end);
+    expect(timeline.chapters).toEqual([
+      { id: 'c01', startMs: 0, endMs: 23_100 },
+      { id: 'c02', startMs: 23_100, endMs: index === 0 ? end : 47_500 },
+      ...(index > 0
+        ? [{ id: 'c03', startMs: 47_500, endMs: index === 1 ? end : 98_500 }]
+        : []),
+      ...(index > 1 ? [{ id: 'c04', startMs: 98_500, endMs: end }] : []),
+    ]);
+    expect(
+      timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
+    ).toEqual([['q01-score-in', 16_000]]);
+    expect(timeline.intervals.at(-1)?.kind).toBe('beat');
   }
-  expect(recovered).toHaveLength(36);
-  expect(new Set(recovered)).toEqual(
-    new Set(firstsReviewAlbum.assets.map(({ id }) => id)),
-  );
+  const { photoPositions } = compileTimeline(reviewThroughTravel);
+  const at = (positionMs: number) =>
+    photoPositions
+      .filter((position) => position.positionMs === positionMs)
+      .map(({ assetId }) => assetId);
+  expect(at(11_000)).toEqual(['a01-portrait']);
+  expect(at(16_000)).toEqual(['a01-cake']);
+  expect(at(23_100)).toEqual(['a02-birthday-close', 'a02-birthday-portrait']);
+  expect(at(30_100)).toEqual(['a02-snow']);
+  expect(at(88_100)).toEqual(['a03-rila-facing']);
+  expect(at(92_100)).toEqual(['a03-rila-lakeward']);
+  expect(at(103_900)).toEqual(['a04-paris']);
 });
 
-it('opens the actual Chapter 3 after Chapter 2 and can turn into a future page on the same timeline', () => {
-  const [opening, reunion, firsts] = reviewThroughFirsts.chapters;
+it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
+  viewport(true);
+  const advance = renderPreview({ album: reviewThroughTravel });
+  const timeline = compileTimeline(reviewThroughTravel);
+  const seen = new Set<string | null>();
+  click(start);
+  let position = 0;
+  for (const interval of timeline.intervals) {
+    if (interval.kind === 'opening') continue;
+    advance(interval.startMs - position);
+    position = interval.startMs;
+    expect(main().dataset.storyInterval).toBe(interval.id);
+    expect(side('left'), interval.id).toBeTruthy();
+    expect(side('right'), interval.id).toBeTruthy();
+    const right = assets(side('right')!);
+    const left = assets(side('left')!);
+    expect(left.length, interval.id).toBeGreaterThan(0);
+    expect(right.length, interval.id).toBeGreaterThan(0);
+    if (interval.kind === 'beat') {
+      expect(page().dataset.beat).toBe(interval.id);
+      for (const asset of right) seen.add(asset);
+    } else {
+      expect(book().dataset.storyTurn).toBe(interval.id);
+      expect(
+        right.every((asset) => seen.has(asset)),
+        interval.id,
+      ).toBe(true);
+    }
+    expect(
+      left.every((asset) => seen.has(asset)),
+      interval.id,
+    ).toBe(true);
+  }
+  expect(seen).toEqual(new Set(archiveByChapter.flat()));
+  advance(135_800 - position);
+  expect(main().dataset.storyStatus).toBe('completed');
+  expect(assets(side('right')!)).toContain('a04-snowman-2026');
+  expect(assets(side('left')!).length).toBeGreaterThan(0);
+});
+
+it.each([false, true])(
+  'uses one page or one spread per manual turn through odd-length travel (desktop: %s)',
+  (desktop) => {
+    viewport(desktop);
+    const {
+      chapters: [
+        {
+          pages: [paris, journeys, echoes],
+        },
+      ],
+    } = travelReviewAlbum;
+    const advance = renderPreview({
+      album: travelReviewAlbum,
+      firstChapterNumber: 4,
+    });
+    const settled = () =>
+      Array.from(
+        main().querySelectorAll<HTMLElement>('article[data-story-page]'),
+      );
+    const leafIds = () => settled().map(({ dataset }) => dataset.storyPage);
+    click(browse);
+    expect(leafIds()).toEqual(desktop ? [paris.id, journeys.id] : [paris.id]);
+    expect(assets(settled()[0])).toContain('a04-paris');
+    expect(assets(main())).not.toContain('a04-snowman-2026');
+    expect(button('Назад').disabled).toBe(true);
+    const parisGroups = within(settled()[0]).getByRole('navigation', {
+      name: /снимки/,
+    });
+    fireEvent.click(
+      within(parisGroups).getByRole('button', {
+        name: 'Предишна снимка или група',
+      }),
+    );
+    expect(assets(settled()[0])).toEqual(['a04-clouds']);
+    expect(leafIds()).toEqual(desktop ? [paris.id, journeys.id] : [paris.id]);
+    fireEvent.click(
+      within(parisGroups).getByRole('button', {
+        name: 'Следваща снимка или група',
+      }),
+    );
+    expect(assets(settled()[0])).toEqual(['a04-paris']);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+    if (!desktop) {
+      expect(leafIds()).toEqual([journeys.id]);
+      expect(assets(settled()[0])).toContain('a04-como');
+      click('Напред');
+    }
+    advance(60_000);
+    expect(leafIds()).toEqual(desktop ? [journeys.id, echoes.id] : [echoes.id]);
+    expect(assets(settled().at(-1)!)).toContain('a04-snowman-2026');
+    if (desktop) {
+      expect(assets(settled()[0])).toContain('a04-como');
+      expect(
+        settled().map(
+          (leaf) =>
+            leaf.closest<HTMLElement>('[data-book-side]')?.dataset.bookSide,
+        ),
+      ).toEqual(['left', 'right']);
+    }
+    expect(button('Напред').disabled).toBe(true);
+    click('Назад');
+    expect(leafIds()).toEqual(
+      desktop ? [paris.id, journeys.id] : [journeys.id],
+    );
+  },
+);
+
+it('can turn out of travel when a future page is actually compiled', () => {
+  viewport(false);
+  const [opening, reunion, firsts, travel] = reviewThroughTravel.chapters;
   const sequence = {
-    ...reviewThroughFirsts,
-    endpaperTurn: undefined,
+    ...reviewThroughTravel,
     chapters: [
       opening,
       reunion,
+      firsts,
       {
-        ...firsts,
-        pages: firsts.pages.map((page, index) =>
-          index === firsts.pages.length - 1
-            ? { ...page, turn: firstsOutgoingTurn }
+        ...travel,
+        pages: travel.pages.map((page, index) =>
+          index === travel.pages.length - 1
+            ? { ...page, turn: travelOutgoingTurn }
             : page,
         ),
-      },
-      {
-        id: 'synthetic-c04',
-        title: 'Тестова страница след трета глава',
-        pages: [
-          {
-            id: 'synthetic-after-firsts',
-            beats: [
-              {
-                id: 'synthetic-after-firsts.hold',
-                durationMs: 1000,
-                composition: { layout: 'text' },
-                reducedMotion: 'still',
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  } satisfies StoryAlbum;
-  const timeline = compileTimeline(sequence);
-  expect(timeline.chapters.slice(0, 3)).toEqual([
-    { id: 'c01', startMs: 0, endMs: 41_600 },
-    { id: 'c02', startMs: 41_600, endMs: 69_000 },
-    { id: 'c03', startMs: 69_000, endMs: 120_000 },
-  ]);
-  expect(timeline.audioCues.map(({ positionMs }) => positionMs)).toEqual([
-    31_500,
-  ]);
-  const advance = renderPreview({ album: sequence });
-  click(start);
-  advance(68_999);
-  expect(book().dataset.storyTurn).toBe('c02-p03-may.turn');
-  expect(assets()).toContain('a02-prom');
-  advance(1);
-  expect(page().dataset.beat).toBe('c03-p01-devin.trails');
-  advance(50_999);
-  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
-  expect(assets()).toEqual(['a03-malyovitsa']);
-  advance(1);
-  expect(page().dataset.beat).toBe('synthetic-after-firsts.hold');
-  click('Пауза');
-  click('Назад');
-  expect(page().dataset.beat).toBe('c03-p05-rila.kutra');
-  expect(main().dataset.storyStatus).toBe('paused');
-});
-
-it('plays the standalone 40-second travel chapter silently and gives Paris its full hold', () => {
-  const createAudio = vi.fn();
-  vi.stubGlobal('Audio', createAudio);
-  const advance = renderPreview({
-    album: travelReviewAlbum,
-    firstChapterNumber: 4,
-  });
-  click(start);
-  expect(assets()).toEqual(['a04-window']);
-  expect(within(page()).getByText('Януари 2023')).toBeTruthy();
-  advance(4000);
-  expect(assets()).toEqual(['a04-clouds']);
-  advance(1400);
-  expect(assets()).toEqual(['a04-paris']);
-  advance(5599);
-  expect(assets()).toEqual(['a04-paris']);
-  advance(801);
-  expect(assets()).toEqual(['a04-naples']);
-  expect(within(page()).getByText('През следващите години')).toBeTruthy();
-  advance(24_100);
-  expect(assets()).toEqual([]);
-  expect(within(page()).getByText('Септември 2023')).toBeTruthy();
-  expect(within(page()).getByText(/Тогава започнахме ремонта/)).toBeTruthy();
-  advance(3300);
-  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
-  advance(800);
-  expect(main().dataset.storyStatus).toBe('completed');
-  expect(createAudio).not.toHaveBeenCalled();
-});
-
-it('recovers all 35 travel photographs separately and resumes the chosen montage beat', () => {
-  const advance = renderPreview({ album: travelReviewAlbum });
-  const timeline = compileTimeline(travelReviewAlbum);
-  const recovered = [];
-  click(start);
-  for (const [index, { id }] of timeline.pages.entries()) {
-    if (index === 1) advance(4700);
-    click('Пауза');
-    const positions = timeline.photoPositions.filter(
-      ({ pageId }) => pageId === id,
-    );
-    click('Разгледай снимките');
-    const currentIndex = positions.findIndex(
-      ({ assetId }) =>
-        assetId ===
-        page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-    );
-    for (let previous = currentIndex; previous > 0; previous--) {
-      click('Предишна снимка');
-    }
-    for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
-      if (photoIndex) click('Следваща снимка');
-      expect(
-        page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-      ).toBe(assetId);
-      expect(page().dataset.beat).toBe(beatId);
-      recovered.push(assetId);
-    }
-    click('Затвори прегледа');
-    click('Продължи');
-    expect(page().dataset.beat).toBe(positions.at(-1)?.beatId);
-    if (index < timeline.pages.length - 1) click('Напред');
-  }
-  expect(recovered).toHaveLength(35);
-  expect(new Set(recovered)).toEqual(
-    new Set(travelReviewAlbum.assets.map(({ id }) => id)),
-  );
-});
-
-it('keeps the existing chapter ranges and turns from Chapter 3 through travel to a September 2023 test leaf', () => {
-  const [paris, journeys, echoes] = travelChapter.pages;
-  const sequence = {
-    ...reviewThroughTravel,
-    endpaperTurn: undefined,
-    chapters: [
-      ...reviewThroughTravel.chapters.slice(0, -1),
-      {
-        ...travelChapter,
-        pages: [paris, journeys, { ...echoes, turn: travelOutgoingTurn }],
       },
       {
         id: 'test-c05',
@@ -805,55 +918,18 @@ it('keeps the existing chapter ranges and turns from Chapter 3 through travel to
         ],
       },
     ],
-  } as const satisfies StoryAlbum;
-  const timeline = compileTimeline(sequence);
-  expect(timeline.chapters.slice(0, 4)).toEqual([
-    { id: 'c01', startMs: 0, endMs: 41_600 },
-    { id: 'c02', startMs: 41_600, endMs: 69_000 },
-    { id: 'c03', startMs: 69_000, endMs: 120_000 },
-    { id: 'c04', startMs: 120_000, endMs: 160_000 },
-  ]);
-  expect(timeline.audioCues.map(({ positionMs }) => positionMs)).toEqual([
-    31_500,
-  ]);
+  } satisfies StoryAlbum;
   const advance = renderPreview({ album: sequence });
   click(start);
-  advance(119_999);
-  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
-  expect(assets()).toEqual(['a03-malyovitsa']);
-  advance(1);
-  expect(assets()).toEqual(['a04-window']);
-  advance(39_999);
+  advance(136_599);
   expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
-  expect(within(page()).getByText(/Тогава започнахме ремонта/)).toBeTruthy();
+  expect(assets(page())).toContain('a04-snowman-2026');
   expect(within(page()).queryByText('Вкъщи')).toBeNull();
   advance(1);
   expect(page().dataset.beat).toBe('test-c05-renovation.hold');
   expect(within(page()).getByText('Септември 2023')).toBeTruthy();
-});
-
-it('opens both manual travel spreads with content on each leaf', () => {
-  const advance = renderPreview({
-    album: travelReviewAlbum,
-    manualAlbum: spreadTravelReview(travelReviewAlbum),
-    firstChapterNumber: 4,
-  });
-  click('Отвори албума');
-  const leaves = () => screen.getAllByRole('article');
-  expect(leaves()).toHaveLength(2);
-  expect(
-    within(leaves()[0]).getByRole('heading', { name: 'По-далеч' }),
-  ).toBeTruthy();
-  expect(
-    within(leaves()[1]).getByRole('heading', { name: 'По пътищата' }),
-  ).toBeTruthy();
-  click('Напред');
-  advance(60_000);
-  expect(
-    within(leaves()[0]).getByRole('heading', { name: 'Още спомени' }),
-  ).toBeTruthy();
-  expect(
-    within(leaves()[1]).getByRole('heading', { name: 'Към дома' }),
-  ).toBeTruthy();
-  expect(within(leaves()[1]).getByText('Септември 2023')).toBeTruthy();
+  click('Пауза');
+  click('Назад');
+  expect(page().dataset.beat).toBe('c04-p03-echoes.sunrises');
+  expect(main().dataset.storyStatus).toBe('paused');
 });

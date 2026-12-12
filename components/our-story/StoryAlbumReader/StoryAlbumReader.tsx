@@ -8,11 +8,16 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from 'react';
 import type { StoryAlbum, StoryImageResolver } from '../content';
 import { StoryPageTurn } from '../StoryPageTurn';
-import { AlbumArrow, AlbumChapterProgress } from './albumControls';
-import { renderAlbumPage } from './renderAlbumPage';
+import {
+  AlbumArrow,
+  AlbumChapterProgress,
+  AlbumPhotoGroups,
+} from './albumControls';
+import { getReadingSpreads, renderAlbumPage } from './renderAlbumPage';
 import styles from './StoryAlbumReader.module.css';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 
@@ -27,6 +32,13 @@ type StoryAlbumReaderProps = {
 
 type Reading = { index: number; step: -1 | 1 | null };
 
+const spreadQuery = '(min-width: 48rem)';
+function subscribeToSpread(onChange: () => void) {
+  const query = window.matchMedia?.(spreadQuery);
+  query?.addEventListener('change', onChange);
+  return () => query?.removeEventListener('change', onChange);
+}
+
 export function StoryAlbumReader({
   album,
   previewLabel,
@@ -38,8 +50,12 @@ export function StoryAlbumReader({
   const [reading, setReading] = useState<Reading | null>(
     initiallyOpen ? { index: 0, step: null } : null,
   );
-  const index = reading?.index ?? null;
-  const step = reading?.step ?? null;
+  const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
+  const wide = useSyncExternalStore(
+    subscribeToSpread,
+    () => window.matchMedia?.(spreadQuery).matches ?? true,
+    () => true,
+  );
   const openButton = useRef<HTMLButtonElement>(null);
   const lastIndex = useRef<number | null>(null);
   const id = useId();
@@ -54,11 +70,21 @@ export function StoryAlbumReader({
       chapterNumber: firstChapterNumber + chapterIndex,
     })),
   );
+  const spreads = getReadingSpreads(
+    pages.map(({ page }) => page),
+    wide,
+  );
+  const spread = reading
+    ? spreads.findLastIndex(({ start }) => start <= reading.index)
+    : -1;
+  const index = spreads[spread]?.start ?? null;
+  const nextSpread = reading?.step ? spreads[spread + reading.step] : undefined;
+  const step = nextSpread && reading ? reading.step : null;
   const current = index === null ? null : pages[index];
   const pageNumber = (index ?? 0) + 1;
-  const facing = pages[pageNumber];
+  const facingIndex = spreads[spread]?.facing;
+  const facing = facingIndex === undefined ? null : pages[facingIndex];
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
-  const turned = (pageNumber - 1) / 2;
   const { cover } = album;
 
   useLayoutEffect(() => {
@@ -70,10 +96,12 @@ export function StoryAlbumReader({
 
   function turn(direction: -1 | 1) {
     setReading((currentReading) => {
-      if (!currentReading || currentReading.step !== null)
+      if (
+        !currentReading ||
+        (currentReading.step !== null && spreads[spread + currentReading.step])
+      )
         return currentReading;
-      const destination = currentReading.index + 2 * direction;
-      return destination >= 0 && destination < pages.length
+      return spreads[spread + direction]
         ? { ...currentReading, step: direction }
         : currentReading;
     });
@@ -81,37 +109,82 @@ export function StoryAlbumReader({
 
   function finishTurn() {
     setReading((currentReading) =>
-      currentReading && currentReading === reading && step !== null
-        ? { index: currentReading.index + 2 * step, step: null }
+      currentReading && currentReading === reading
+        ? { index: nextSpread?.start ?? currentReading.index, step: null }
         : currentReading,
     );
   }
 
   function close() {
     if (onExit) onExit();
-    else setReading(null);
+    else {
+      setReading(null);
+      setPhotoGroups({});
+    }
   }
 
-  function renderPage(pageIndex: number, side?: 'left' | 'right') {
+  function renderPage(
+    pageIndex: number,
+    focus = false,
+    view?: Parameters<typeof renderAlbumPage>[0]['view'],
+    interactive = focus,
+  ) {
     const entry = pages[pageIndex];
-    if (!entry) {
-      return (
-        <div className={styles.endpaper} aria-hidden="true">
-          {cover?.monogram && (
-            <span className={styles.monogram}>{cover.monogram}</span>
-          )}
-          <p>{cover?.names ?? album.title}</p>
-        </div>
-      );
-    }
-
+    const { page, chapterTitle } = entry;
+    const group = photoGroups[page.id] ?? page.beats.length - 1;
     return renderAlbumPage({
       ...entry,
       assets: album.assets,
-      titleId: side === 'left' ? firstPageTitleId : side && `${titleId}-right`,
-      positionId: side === 'left' ? positionId : undefined,
+      titleId: focus ? firstPageTitleId : undefined,
+      positionId: focus ? positionId : undefined,
       resolveLocalImage,
+      view,
+      beatIndex: !view && !page.desktopSpread ? group : undefined,
+      groupControls: interactive &&
+        !view &&
+        !page.desktopSpread &&
+        page.beats.length > 1 && (
+          <AlbumPhotoGroups
+            title={page.title ?? chapterTitle}
+            index={group}
+            count={page.beats.length}
+            turning={step !== null}
+            select={(index) =>
+              setPhotoGroups((previous) => ({ ...previous, [page.id]: index }))
+            }
+          />
+        ),
     });
+  }
+
+  function renderSpread(
+    { start: pageIndex, facing }: (typeof spreads)[number],
+    focus = false,
+  ) {
+    if (!wide) return { left: null, right: renderPage(pageIndex, focus) };
+    const { desktopSpread } = pages[pageIndex].page;
+    if (desktopSpread === 'note-detail') {
+      return {
+        left: renderPage(pageIndex, focus, 'whole-note'),
+        right: renderPage(pageIndex, false, 'note-detail'),
+      };
+    }
+    if (desktopSpread === 'photo-pair') {
+      return {
+        left: renderPage(pageIndex, focus, 'first-photo'),
+        right: renderPage(pageIndex, false, 'last-photo'),
+      };
+    }
+    if (facing !== undefined) {
+      return {
+        left: renderPage(pageIndex, focus),
+        right: renderPage(facing, false, undefined, focus),
+      };
+    }
+    return {
+      left: renderPage(Math.max(0, pageIndex - 1), false, 'supporting'),
+      right: renderPage(pageIndex, focus),
+    };
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -143,27 +216,26 @@ export function StoryAlbumReader({
       </header>
 
       <div className={styles.desk}>
-        {current ? (
+        {current && index !== null ? (
           <>
             <h1 className={styles.srOnly}>{album.title}</h1>
             <div className={styles.book}>
               <StoryPageTurn
-                left={renderPage(pageNumber - 1, 'left')}
-                right={renderPage(pageNumber, 'right')}
+                {...renderSpread(spreads[spread], true)}
+                single={!wide}
                 destination={
-                  step === null
+                  !nextSpread
                     ? null
                     : {
                         direction: step === 1 ? 'forward' : 'backward',
-                        left: renderPage(pageNumber - 1 + 2 * step),
-                        right: renderPage(pageNumber + 2 * step),
-                        lifting: renderPage(
-                          step === 1 ? pageNumber : pageNumber - 1,
-                        ),
+                        ...renderSpread(nextSpread),
+                        lifting: renderSpread(spreads[spread])[
+                          step === 1 || !wide ? 'right' : 'left'
+                        ],
                       }
                 }
-                turned={turned}
-                remaining={Math.floor(pages.length / 2) - turned}
+                turned={spread}
+                remaining={spreads.length - 1 - spread}
                 onFinish={finishTurn}
               />
             </div>

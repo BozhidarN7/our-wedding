@@ -6,10 +6,7 @@ import type {
   StoryAlbum,
   StoryImageSource,
 } from '../../components/our-story/content';
-import {
-  cinematicOpeningFixture,
-  openingAlbumFixture,
-} from '../../components/our-story/openingAlbumFixture';
+import { cinematicOpeningFixture } from '../../components/our-story/openingAlbumFixture';
 import { CompositionPreview } from './CompositionPreview';
 import { firstsReviewAlbum, reviewThroughFirsts } from './firstsReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
@@ -17,11 +14,7 @@ import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from './reunionReviewAlbum';
-import {
-  reviewThroughTravel,
-  spreadTravelReview,
-  travelReviewAlbum,
-} from './travelReviewAlbum';
+import { reviewThroughTravel, travelReviewAlbum } from './travelReviewAlbum';
 
 const root = document.getElementById('root');
 const params = new URLSearchParams(location.search);
@@ -41,7 +34,6 @@ const earlierCuts = new Map<string, ReviewAlbum>([
 const combinedAlbum =
   earlierCuts.get(params.get('chapters') ?? '') ?? reviewThroughTravel;
 const reviewAlbum = chapterAlbum ?? combinedAlbum;
-const manualAlbum = spreadTravelReview(reviewAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel = chapterAlbum
   ? `Глава ${firstChapterNumber}`
@@ -59,7 +51,7 @@ if (root) {
       <CompositionPreview />
     ) : params.has('manual') ? (
       <StoryAlbumReader
-        album={chapter === '1' ? openingAlbumFixture : manualAlbum}
+        album={reviewAlbum}
         firstChapterNumber={firstChapterNumber}
         previewLabel={`${chapterLabel} · Локален преглед`}
         resolveLocalImage={resolveLocalImage}
@@ -67,7 +59,6 @@ if (root) {
     ) : (
       <OpeningPreview
         album={reviewAlbum}
-        manualAlbum={manualAlbum}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={resolveLocalImage}
       />

@@ -21,6 +21,7 @@ import {
   compileTimeline,
   getTotalDuration,
 } from '@/components/our-story/timeline';
+import { architectureOpeningFixture } from '@/components/our-story/storyFixtures';
 import {
   compositionPreviewFixture,
   resolvePreviewImage,
@@ -133,11 +134,19 @@ it('keeps captions outside the image and does not anticipate the cake or the rep
     />,
   );
   expect(view.container.querySelector('[data-asset="a01-cake"]')).toBeNull();
-  expect(getScene('c01-p04-birthday.cake').prints[0]).toMatchObject({
+  const responsiveScenes = compileStoryCompositions(
+    architectureOpeningFixture,
+    compileTimeline(architectureOpeningFixture),
+  );
+  expect(
+    responsiveScenes.get('c01-p04-birthday.cake')?.prints[0],
+  ).toMatchObject({
     wideOnly: true,
     entrance: 'held',
   });
-  expect(getScene('c01-p04-birthday.pair').prints[0]).toMatchObject({
+  expect(
+    responsiveScenes.get('c01-p04-birthday.pair')?.prints[0],
+  ).toMatchObject({
     omitOnShortScreen: true,
     entrance: 'narrow',
   });

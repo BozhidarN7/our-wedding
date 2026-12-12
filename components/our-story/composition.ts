@@ -62,6 +62,7 @@ export function compileStoryCompositions(
             revealMs: beat.revealMs ?? 0,
             reducedMotion: beat.reducedMotion,
             title: page.title,
+            desktopSpread: page.desktopSpread,
             chapterTitle: chapter.title,
             date: dateFor(beat),
             dateTime: beat.date === undefined ? page.dateTime : undefined,

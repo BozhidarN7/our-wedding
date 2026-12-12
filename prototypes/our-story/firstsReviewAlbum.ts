@@ -3,7 +3,6 @@ import type { StoryAlbum } from '@/components/our-story/content';
 import {
   firstsAssets,
   firstsChapter,
-  firstsOutgoingTurn,
 } from '@/components/our-story/firstsChapter';
 import { reunionOutgoingTurn } from '@/components/our-story/reunionChapter';
 
@@ -13,7 +12,6 @@ export const firstsReviewAlbum = {
   cover: consecutiveReviewAlbum.cover,
   assets: firstsAssets,
   chapters: [firstsChapter],
-  endpaperTurn: firstsOutgoingTurn,
 } as const satisfies StoryAlbum;
 
 const [opening, reunion] = consecutiveReviewAlbum.chapters;
@@ -31,5 +29,4 @@ export const reviewThroughFirsts = {
     },
     firstsChapter,
   ],
-  endpaperTurn: firstsOutgoingTurn,
 } as const satisfies StoryAlbum;

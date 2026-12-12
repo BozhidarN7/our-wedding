@@ -1,28 +1,137 @@
 import type { StoryAlbum, StoryAsset } from './content';
 import {
-  cinematicOpeningFixture,
   openingAlbumFixture,
+  openingOutgoingTurn,
 } from './openingAlbumFixture';
 
 const [chapter] = openingAlbumFixture.chapters;
-const [note, walk, kiss, birthday] = chapter.pages;
+const [note, birthday] = chapter.pages;
+const [portrait, cake] = birthday.beats;
 
-export const chapterOneFixture = {
+function textPage(
+  id: string,
+  title: string,
+  caption: string,
+  durationMs: number,
+  turnMs: number,
+) {
+  return {
+    id,
+    title,
+    caption,
+    beats: [
+      {
+        id: `${id}.read`,
+        durationMs,
+        composition: { layout: 'text' },
+        reducedMotion: 'cut',
+      },
+    ],
+    turn: {
+      id: `${id}.turn`,
+      durationMs: turnMs,
+      reducedMotion: 'hold-and-cut',
+    },
+  } as const;
+}
+
+// Architectural proof only: preserve text, pair and turn edge cases outside the guest cut.
+export const architectureOpeningFixture = {
   ...openingAlbumFixture,
   chapters: [
     {
       ...chapter,
       pages: [
-        note,
-        walk,
-        kiss,
+        { ...note, desktopSpread: undefined },
+        textPage(
+          'c01-p02-context',
+          'Тестов надпис',
+          'Текст за проверка на първата двойка страници.',
+          7000,
+          800,
+        ),
+        textPage(
+          'c01-p03-text',
+          'Тестова дата',
+          'Текст преди снимките.',
+          6700,
+          1000,
+        ),
         {
           ...birthday,
-          turn: cinematicOpeningFixture.endpaperTurn,
+          title: 'Тестов рожден ден',
+          desktopSpread: undefined,
+          beats: [
+            {
+              ...portrait,
+              composition: {
+                layout: 'pair',
+                prints: [
+                  {
+                    assetId: 'a01-portrait',
+                    role: 'supporting',
+                    inspect: true,
+                  },
+                ],
+              },
+            },
+            {
+              ...cake,
+              composition: {
+                layout: 'pair',
+                prints: [
+                  {
+                    assetId: 'a01-portrait',
+                    role: 'supporting',
+                    wideOnly: true,
+                  },
+                  { assetId: 'a01-cake', role: 'hero', inspect: true },
+                ],
+              },
+            },
+            {
+              id: 'c01-p04-birthday.pair',
+              durationMs: 3000,
+              revealMs: 400,
+              composition: {
+                layout: 'pair',
+                prints: [
+                  {
+                    assetId: 'a01-portrait',
+                    role: 'supporting',
+                    omitOnShortScreen: true,
+                  },
+                  { assetId: 'a01-cake', role: 'hero' },
+                ],
+              },
+              reducedMotion: 'cut',
+            },
+          ],
         },
       ],
     },
-    // A destination for the approved outgoing turn, not authored Chapter 2 content.
+  ],
+} as const satisfies StoryAlbum;
+
+const [proofChapter] = architectureOpeningFixture.chapters;
+const [first, second, third, last] = proofChapter.pages;
+
+export const chapterOneFixture = {
+  ...architectureOpeningFixture,
+  chapters: [
+    {
+      ...proofChapter,
+      pages: [
+        first,
+        second,
+        third,
+        {
+          ...last,
+          turn: openingOutgoingTurn,
+        },
+      ],
+    },
+    // Synthetic destination for the outgoing turn, not authored Chapter 2 content.
     {
       id: 'synthetic-after-chapter-1',
       title: 'Тестово продължение',

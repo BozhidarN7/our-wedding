@@ -22,10 +22,10 @@ const openingSchedule = [
   ['c01-p01-note.land', 'beat', 1400, 3000],
   ['c01-p01-note.read', 'beat', 3000, 10000],
   ['c01-p01-note.turn', 'page-turn', 10000, 11000],
-  ['c01-p02-walk.read', 'beat', 11000, 18000],
-  ['c01-p02-walk.turn', 'page-turn', 18000, 18800],
-  ['c01-p03-kiss.read', 'beat', 18800, 25500],
-  ['c01-p03-kiss.turn', 'page-turn', 25500, 26500],
+  ['c01-p02-context.read', 'beat', 11000, 18000],
+  ['c01-p02-context.turn', 'page-turn', 18000, 18800],
+  ['c01-p03-text.read', 'beat', 18800, 25500],
+  ['c01-p03-text.turn', 'page-turn', 25500, 26500],
   ['c01-p04-birthday.portrait', 'beat', 26500, 31500],
   ['c01-p04-birthday.cake', 'beat', 31500, 37800],
   ['c01-p04-birthday.pair', 'beat', 37800, 40800],
@@ -51,8 +51,8 @@ describe('compiling Our Story', () => {
       chapterOne.pages.map(({ id, startMs, endMs }) => [id, startMs, endMs]),
     ).toEqual([
       ['c01-p01-note', 1400, 11000],
-      ['c01-p02-walk', 11000, 18800],
-      ['c01-p03-kiss', 18800, 26500],
+      ['c01-p02-context', 11000, 18800],
+      ['c01-p03-text', 18800, 26500],
       ['c01-p04-birthday', 26500, 41600],
       ['synthetic-destination', 41600, 42600],
     ]);
@@ -231,9 +231,9 @@ describe('page navigation and progress', () => {
       9100 / 9600,
     );
     expect(getPageProgress(chapterOne, 'c01-p01-note', 11000)).toBe(1);
-    expect(getPageProgress(chapterOne, 'c01-p02-walk', 11000)).toBe(0);
-    expect(getPageProgress(chapterOne, 'c01-p02-walk', NaN)).toBe(0);
-    expect(getPageProgress(chapterOne, 'c01-p02-walk', Infinity)).toBe(1);
+    expect(getPageProgress(chapterOne, 'c01-p02-context', 11000)).toBe(0);
+    expect(getPageProgress(chapterOne, 'c01-p02-context', NaN)).toBe(0);
+    expect(getPageProgress(chapterOne, 'c01-p02-context', Infinity)).toBe(1);
     expect(getPageProgress(chapterOne, 'unknown', 0)).toBeUndefined();
   });
 });
@@ -253,7 +253,7 @@ describe('photograph inspection positions', () => {
       },
     ]);
     expect(getPhotoPositions(chapterOne, 'c01-p01-note')).toEqual([]);
-    expect(getPhotoPositions(chapterOne, 'c01-p02-walk')).toEqual([]);
+    expect(getPhotoPositions(chapterOne, 'c01-p02-context')).toEqual([]);
   });
 
   it('maps montage frames to distinct authored positions that seek back to the correct beats', () => {

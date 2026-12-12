@@ -16,6 +16,7 @@ type StoryPageCompositionProps = {
   selectedPhotoId?: string;
   inspecting?: boolean;
   showSettledBeat?: boolean;
+  supporting?: boolean;
   resolveImage?: StoryImageResolver;
   resolveLocalImage?: StoryImageResolver;
 };
@@ -39,6 +40,7 @@ export function StoryPageComposition({
   selectedPhotoId,
   inspecting = false,
   showSettledBeat = false,
+  supporting = false,
   resolveImage,
   resolveLocalImage,
 }: StoryPageCompositionProps) {
@@ -141,7 +143,7 @@ export function StoryPageComposition({
             />
           )}
           <div className={styles.placeholder}>
-            {transcript ? (
+            {transcript && !supporting ? (
               <blockquote>
                 {signatureBreak < 0 ? (
                   transcript
@@ -185,30 +187,43 @@ export function StoryPageComposition({
       <article
         ref={leaf}
         className={styles.leaf}
-        data-composition={scene.layout}
+        data-composition={
+          supporting && scene.layout !== 'artifact' ? 'single' : scene.layout
+        }
+        data-story-page={scene.interval.pageId}
+        data-note-detail={
+          (!supporting && scene.desktopSpread === 'note-detail') || undefined
+        }
+        data-supporting={supporting || undefined}
         data-transition={scene.transition}
         data-beat={scene.interval.id}
         data-emphasize-date={scene.emphasizeDate}
         data-settled={showSettledBeat || undefined}
         style={poseProperties(scene, positionMs) as CSSProperties}
       >
-        <header
-          className={styles.heading}
-          data-reveal={scene.revealHeading || undefined}
-        >
-          {!dateIsHeading && date}
-          {scene.reserveDate && (
-            <span className={styles.date} aria-hidden="true" />
-          )}
-          <h2>{dateIsHeading ? date : (scene.title ?? scene.chapterTitle)}</h2>
-        </header>
+        {(!supporting || scene.layout === 'artifact') && (
+          <header
+            className={styles.heading}
+            data-reveal={scene.revealHeading || undefined}
+          >
+            {!dateIsHeading && date}
+            {scene.reserveDate && (
+              <span className={styles.date} aria-hidden="true" />
+            )}
+            <h2>
+              {dateIsHeading ? date : (scene.title ?? scene.chapterTitle)}
+            </h2>
+          </header>
+        )}
         {!!scene.prints.length && (
           <div className={styles.prints}>
-            {scene.outgoing && renderPrint(scene.outgoing, true)}
-            {scene.prints.map((print) => renderPrint(print))}
+            {!supporting && scene.outgoing && renderPrint(scene.outgoing, true)}
+            {(supporting ? scene.prints.slice(0, 1) : scene.prints).map(
+              (print) => renderPrint(print),
+            )}
           </div>
         )}
-        {scene.caption && (
+        {!supporting && scene.caption && (
           <p
             className={styles.caption}
             data-reveal={scene.revealCaption || undefined}
