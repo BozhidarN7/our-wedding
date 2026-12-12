@@ -12,6 +12,9 @@ type StoryPageCompositionProps = {
   scene: StoryCompositionScene;
   positionMs: number;
   playback?: StoryPlayback;
+  selectedPhotoId?: string;
+  inspecting?: boolean;
+  showSettledBeat?: boolean;
   resolveImage?: (
     assetId: string,
   ) => { src: string; width: number; height: number } | undefined;
@@ -33,6 +36,9 @@ export function StoryPageComposition({
   scene,
   positionMs,
   playback,
+  selectedPhotoId,
+  inspecting = false,
+  showSettledBeat = false,
   resolveImage,
 }: StoryPageCompositionProps) {
   const leaf = useRef<HTMLElement>(null);
@@ -90,6 +96,7 @@ export function StoryPageComposition({
     outgoing = false,
   ) {
     const { asset, role } = print;
+    const selected = !outgoing && asset.id === selectedPhotoId;
     const image =
       asset.approval === 'approved' ? resolveImage?.(asset.id) : undefined;
     const label =
@@ -108,8 +115,9 @@ export function StoryPageComposition({
         data-asset={asset.id}
         data-role={role}
         data-entrance={print.entrance}
-        data-wide-only={print.wideOnly}
-        data-omit-on-short={print.omitOnShortScreen}
+        data-wide-only={!selected ? print.wideOnly : undefined}
+        data-omit-on-short={!selected ? print.omitOnShortScreen : undefined}
+        data-inspected={selected && inspecting ? true : undefined}
         data-outgoing={outgoing || undefined}
         aria-hidden={outgoing || undefined}
       >
@@ -161,6 +169,7 @@ export function StoryPageComposition({
         data-transition={scene.transition}
         data-beat={scene.interval.id}
         data-emphasize-date={scene.emphasizeDate}
+        data-settled={showSettledBeat || undefined}
         style={poseProperties(scene, positionMs) as CSSProperties}
       >
         <header

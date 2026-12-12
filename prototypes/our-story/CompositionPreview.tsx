@@ -1,3 +1,4 @@
+import { Button } from '@ui-sdk/react/button';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   compositionPreviewFixture,
@@ -7,8 +8,10 @@ import styles from './CompositionPreview.module.css';
 import { compileStoryCompositions } from '@/components/our-story/composition';
 import { createStoryPlayback } from '@/components/our-story/playbackController';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
+import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
   compileTimeline,
+  getAdjacentPages,
   getTotalDuration,
 } from '@/components/our-story/timeline';
 
@@ -34,10 +37,8 @@ export function CompositionPreview() {
       ),
     };
   });
-  const { interval, status } = useSyncExternalStore(
-    playback.subscribe,
-    playback.getSnapshot,
-  );
+  const { inspection, interval, showSettledBeat, status } =
+    useSyncExternalStore(playback.subscribe, playback.getSnapshot);
   const slider = useRef<HTMLInputElement>(null);
   const outgoing =
     interval?.kind === 'page-turn' &&
@@ -49,6 +50,17 @@ export function CompositionPreview() {
       ? scenes.get(outgoing.id)
       : interval && scenes.get(interval.id)) ?? initialScene;
   const playing = status === 'playing' || status === 'turning';
+  const playbackLabel = playing
+    ? 'Пауза'
+    : status === 'idle'
+      ? 'Пусни'
+      : status === 'completed'
+        ? 'Отначало'
+        : 'Продължи';
+  const adjacent = getAdjacentPages(timeline, scene.interval.pageId);
+  const selectedPrint = scene.prints.find(
+    ({ assetId }) => assetId === inspection?.assetId,
+  );
 
   useEffect(() => {
     const stop = playback.subscribeFrame(() => {
@@ -82,6 +94,12 @@ export function CompositionPreview() {
     }
   }
 
+  function navigate(direction: 'previous' | 'next') {
+    if (status === 'idle') seek(initialPosition);
+    if (direction === 'previous') playback.previousPage();
+    else playback.nextPage();
+  }
+
   return (
     <main className={styles.preview}>
       <h1>Кинематографичен макет</h1>
@@ -90,42 +108,79 @@ export function CompositionPreview() {
           scene={scene}
           positionMs={outgoing ? scene.interval.endMs : initialPosition}
           playback={playback}
+          selectedPhotoId={selectedPrint?.assetId}
+          inspecting={status === 'inspecting'}
+          showSettledBeat={showSettledBeat}
           resolveImage={resolvePreviewImage}
         />
       </div>
       <div className={styles.controls}>
-        <select
-          aria-label="Такт от макета"
-          value={scene.interval.id}
-          onChange={(event) => {
-            const selected = scenes.get(event.target.value);
-            if (selected)
-              seek(
-                Math.min(
-                  selected.interval.endMs - 1,
-                  selected.interval.startMs + selected.revealMs,
-                ),
-              );
-          }}
-        >
-          {Array.from(scenes.values(), (item, index) => (
-            <option key={item.interval.id} value={item.interval.id}>
-              {index + 1}. {item.title ?? item.date ?? item.chapterTitle}
-            </option>
-          ))}
-        </select>
-        <button id="play-composition" type="button" onClick={togglePlayback}>
-          {playing ? 'Пауза' : 'Пусни'}
-        </button>
-        <input
-          ref={slider}
-          type="range"
-          min={firstBeatMs}
-          max={durationMs}
-          defaultValue={initialPosition}
-          aria-label="Позиция в макета"
-          onChange={(event) => seek(event.target.valueAsNumber)}
+        <nav aria-label="Управление на албума" className={styles.player}>
+          <Button
+            disabled={!adjacent?.previous}
+            focusableWhenDisabled
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              navigate('previous');
+            }}
+          >
+            Предишна страница
+          </Button>
+          <Button
+            id="play-composition"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              togglePlayback();
+            }}
+          >
+            {playbackLabel}
+          </Button>
+          <Button
+            disabled={!adjacent?.next}
+            focusableWhenDisabled
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              navigate('next');
+            }}
+          >
+            Следваща страница
+          </Button>
+        </nav>
+        <StoryPhotoInspection
+          playback={playback}
+          description={selectedPrint?.asset.description}
         />
+        <div className={styles.debug}>
+          <select
+            aria-label="Такт от макета"
+            value={scene.interval.id}
+            onChange={(event) => {
+              const selected = scenes.get(event.target.value);
+              if (selected)
+                seek(
+                  Math.min(
+                    selected.interval.endMs - 1,
+                    selected.interval.startMs + selected.revealMs,
+                  ),
+                );
+            }}
+          >
+            {Array.from(scenes.values(), (item, index) => (
+              <option key={item.interval.id} value={item.interval.id}>
+                {index + 1}. {item.title ?? item.date ?? item.chapterTitle}
+              </option>
+            ))}
+          </select>
+          <input
+            ref={slider}
+            type="range"
+            min={firstBeatMs}
+            max={durationMs}
+            defaultValue={initialPosition}
+            aria-label="Позиция в макета"
+            onChange={(event) => seek(event.target.valueAsNumber)}
+          />
+        </div>
       </div>
     </main>
   );

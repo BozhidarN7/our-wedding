@@ -7,7 +7,11 @@ import {
   type PlaybackOptions,
   createStoryPlayback,
 } from './playbackController';
-import { chapterOneFixture, groupedPhotosFixture } from './storyFixtures';
+import {
+  chapterOneFixture,
+  groupedPhotosFixture,
+  montageFixture,
+} from './storyFixtures';
 import { compileTimeline } from './timeline';
 
 afterEach(() => vi.restoreAllMocks());
@@ -194,11 +198,44 @@ it('inspects an authored photo without advancing and resumes from the selected b
   playback.closeInspection();
   expect(playback.getSnapshot()).toMatchObject({
     status: 'paused',
-    inspection: null,
+    inspection: { assetId: 'a01-cake', positionMs: 31_500 },
   });
   playback.play();
   advance(500.5);
   expect(playback.getFrame()?.positionMs).toBe(32_000.5);
+});
+
+it('freezes mid-montage, recovers the previous frame, and steps through every authored photo without wrapping', () => {
+  const { playback, advance, pending } = setup({}, montageFixture);
+  playback.start();
+  advance(1125.5);
+  playback.previousPhoto();
+  expect(playback.getFrame()?.positionMs).toBe(1125.5);
+  playback.pause();
+  const paused = playback.getFrame();
+  advance(5000);
+  expect(playback.getFrame()).toBe(paused);
+  expect(playback.getSnapshot().inspection).toBeNull();
+
+  playback.openInspection();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('frame-b');
+  playback.previousPhoto();
+  playback.previousPhoto();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('frame-a');
+  expect(playback.getFrame()?.positionMs).toBe(0);
+  playback.nextPhoto();
+  expect(playback.getFrame()?.positionMs).toBe(1000);
+  playback.nextPhoto();
+  playback.nextPhoto();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('frame-c');
+  expect(playback.getFrame()?.positionMs).toBe(2200);
+  expect(pending.size).toBe(0);
+
+  playback.previousPhoto();
+  playback.play();
+  expect(playback.getFrame()?.positionMs).toBe(1000);
+  advance(1200);
+  expect(playback.getFrame()?.interval.id).toBe('montage.frame-c');
 });
 
 it('distinguishes grouped inspection selections at one cinematic position', () => {
@@ -208,16 +245,49 @@ it('distinguishes grouped inspection selections at one cinematic position', () =
   playback.pause();
   playback.inspectPhoto('grouped-encore.reveal', 'group-a');
   expect(playback.getSnapshot().inspection).toBeNull();
-  playback.inspectPhoto('grouped-page.reveal', 'group-a');
+  playback.openInspection();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('group-a');
   const frame = playback.getFrame();
-  playback.inspectPhoto('grouped-page.reveal', 'group-c');
+  playback.nextPhoto();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('group-b');
+  playback.nextPhoto();
   expect(playback.getFrame()).toBe(frame);
+  expect(playback.getSnapshot().inspection?.assetId).toBe('group-c');
+  playback.closeInspection();
+  expect(playback.getFrame()).toBe(frame);
+  playback.openInspection();
   expect(playback.getSnapshot().inspection?.assetId).toBe('group-c');
   playback.play();
   expect(playback.getSnapshot()).toMatchObject({
     status: 'playing',
     inspection: null,
   });
+});
+
+it('keeps photo steps page-local and uses page navigation to recover a photograph after crossing the boundary', () => {
+  const { playback, advance } = setup({}, groupedPhotosFixture);
+  playback.start();
+  advance(3810);
+  playback.pause();
+  playback.openInspection();
+  playback.previousPhoto();
+  expect(playback.getSnapshot().inspection).toMatchObject({
+    beatId: 'grouped-encore.reveal',
+    assetId: 'group-a',
+  });
+  playback.previousPage();
+  expect(playback.getSnapshot()).toMatchObject({
+    status: 'paused',
+    inspection: null,
+    interval: { pageId: 'grouped-page' },
+  });
+  playback.openInspection();
+  playback.nextPhoto();
+  playback.nextPhoto();
+  expect(playback.getSnapshot().inspection?.assetId).toBe('group-c');
+  playback.nextPage();
+  expect(playback.getFrame()?.positionMs).toBe(3800);
+  expect(playback.getSnapshot().status).toBe('paused');
 });
 
 it('pauses the published pose on backgrounding or page hide and never auto-resumes', () => {

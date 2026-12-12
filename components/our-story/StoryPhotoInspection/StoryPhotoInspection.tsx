@@ -1,0 +1,101 @@
+'use client';
+
+import { Button } from '@ui-sdk/react/button';
+import { useId, useRef, useSyncExternalStore } from 'react';
+import styles from './StoryPhotoInspection.module.css';
+import type { StoryPlayback } from '@/components/our-story/playbackController';
+
+type StoryPhotoInspectionProps = {
+  playback: StoryPlayback;
+  description?: string;
+};
+
+export function StoryPhotoInspection({
+  playback,
+  description,
+}: StoryPhotoInspectionProps) {
+  const { status } = useSyncExternalStore(
+    playback.subscribe,
+    playback.getSnapshot,
+    playback.getSnapshot,
+  );
+  const panelId = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const navigation = playback.getPhotoInspection();
+  if (!navigation) return null;
+
+  const open = status === 'inspecting';
+  const { index, photos } = navigation;
+
+  function close() {
+    trigger.current?.focus({ preventScroll: true });
+    playback.closeInspection();
+  }
+
+  return (
+    <section
+      className={styles.inspection}
+      aria-label="Преглед на снимките"
+      onKeyDown={(event) => {
+        if (
+          !open ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        ) {
+          return;
+        }
+        if (event.key === 'ArrowLeft') playback.previousPhoto();
+        else if (event.key === 'ArrowRight') playback.nextPhoto();
+        else if (event.key === 'Escape') close();
+        else return;
+        event.preventDefault();
+      }}
+    >
+      <Button
+        ref={trigger}
+        className={styles.trigger}
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          if (open) close();
+          else {
+            trigger.current?.focus({ preventScroll: true });
+            playback.openInspection();
+          }
+        }}
+      >
+        {open ? 'Затвори прегледа' : 'Разгледай снимките'}
+      </Button>
+      <div id={panelId} hidden={!open}>
+        <p className={styles.selection} role="status">
+          {open && (
+            <>
+              <strong>
+                Снимка {index + 1} от {photos.length}
+              </strong>
+              {description && <span>{description}</span>}
+            </>
+          )}
+        </p>
+        <div className={styles.steps}>
+          <Button
+            disabled={index === 0}
+            focusableWhenDisabled
+            onClick={playback.previousPhoto}
+          >
+            Предишна снимка
+          </Button>
+          <Button
+            disabled={index === photos.length - 1}
+            focusableWhenDisabled
+            onClick={playback.nextPhoto}
+          >
+            Следваща снимка
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}

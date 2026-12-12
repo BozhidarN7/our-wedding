@@ -389,3 +389,14 @@
     transform: none;
   }
 }
+
+/* Settle an explicit paused selection without advancing the clock. */
+.leaf[data-settled] {
+  --reveal: 1;
+  --outgoing: 0;
+}
+
+.print[data-inspected] .exposure {
+  outline: 2px solid var(--color-rose-brown);
+  outline-offset: 3px;
+}

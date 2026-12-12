@@ -18,35 +18,51 @@
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-3);
   margin-block-start: var(--space-3);
   font-family: var(--font-body);
 }
 
-.controls select,
-.controls button {
+.player,
+.debug {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.player {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.debug select,
+.player button {
   min-block-size: var(--control-size, 2.75rem);
+  min-inline-size: 0;
   max-inline-size: 100%;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-rose-brown);
   border-radius: var(--radius-small);
   background: var(--color-warm-white);
   color: inherit;
-  font: inherit;
+  font: 700 0.875rem / 1.35 var(--font-body);
 }
 
-.controls button:hover {
+.player button[aria-disabled='true'] {
+  border-style: dashed;
+  background: var(--color-warm-beige);
+  color: var(--color-rose-brown);
+}
+
+.player button:not([aria-disabled='true']):hover {
   background: var(--color-light-rose);
 }
 
-.controls :focus-visible {
+.player :focus-visible,
+.debug :focus-visible {
   outline: 2px solid var(--color-rose-brown);
   outline-offset: 2px;
 }
 
-.controls input {
-  grid-column: 1 / -1;
+.debug input {
   inline-size: 100%;
   min-block-size: 2.75rem;
   margin: 0;
@@ -76,10 +92,7 @@
     font-size: 1.5rem;
     margin-block-end: var(--space-2);
   }
-  .controls {
-    grid-template-columns: minmax(0, 1fr) auto minmax(6rem, 1fr);
-  }
-  .controls input {
-    grid-column: auto;
+  .debug {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

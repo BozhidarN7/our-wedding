@@ -1,6 +1,7 @@
 import {
   type StoryTimeline,
   getAdjacentPages,
+  getPhotoPositions,
   getTotalDuration,
   resolvePosition,
 } from './timeline';
@@ -27,6 +28,7 @@ type PlaybackSnapshot = {
   readonly status: PlaybackStatus;
   readonly interval: PlaybackFrame['interval'] | null;
   readonly inspection: PhotoPosition | null;
+  readonly showSettledBeat: boolean;
 };
 
 type Run = {
@@ -69,6 +71,7 @@ export function createStoryPlayback(
     status: 'idle',
     interval: null,
     inspection: null,
+    showSettledBeat: false,
   };
   let frame: PlaybackFrame | null = null;
   let run: Run | undefined;
@@ -79,16 +82,18 @@ export function createStoryPlayback(
     status: PlaybackStatus,
     nextFrame: PlaybackFrame | null,
     inspection: PhotoPosition | null = null,
+    showSettledBeat = inspection !== null,
   ) {
     const interval = nextFrame?.interval ?? null;
     const stateChanged =
       status !== snapshot.status ||
       interval !== snapshot.interval ||
-      inspection !== snapshot.inspection;
+      inspection !== snapshot.inspection ||
+      showSettledBeat !== snapshot.showSettledBeat;
     const frameChanged = nextFrame?.positionMs !== frame?.positionMs;
     if (frameChanged) frame = nextFrame;
     if (stateChanged) {
-      snapshot = { status, interval, inspection };
+      snapshot = { status, interval, inspection, showSettledBeat };
       stateListeners.forEach((listener) => listener());
     }
     if (stateChanged || frameChanged) {
@@ -130,7 +135,11 @@ export function createStoryPlayback(
     });
   }
 
-  function moveTo(positionMs: number, shouldPlay: boolean) {
+  function moveTo(
+    positionMs: number,
+    shouldPlay: boolean,
+    showSettledBeat = false,
+  ) {
     const next = resolveFrame(positionMs);
     stopRun();
     if (next.positionMs === durationMs) {
@@ -140,7 +149,7 @@ export function createStoryPlayback(
       requestFrame(run);
       publish(runningStatus(next), next);
     } else {
-      publish('paused', next);
+      publish('paused', next, null, showSettledBeat);
     }
   }
 
@@ -219,21 +228,44 @@ export function createStoryPlayback(
       interval.kind === 'opening'
         ? timeline.pages[0]
         : getAdjacentPages(timeline, interval.pageId)?.[direction];
-    if (target) moveTo(target.startMs, !!run);
+    if (target) moveTo(target.startMs, !!run, true);
+  }
+
+  function getPhotoInspection() {
+    if (
+      !frame ||
+      frame.interval.kind === 'opening' ||
+      (snapshot.status !== 'paused' && snapshot.status !== 'inspecting')
+    ) {
+      return;
+    }
+
+    const photos = getPhotoPositions(timeline, frame.interval.pageId);
+    if (!photos.length) return;
+    const positionMs = frame.positionMs;
+    const latest = photos.findLast((photo) => photo.positionMs <= positionMs);
+    const index = snapshot.inspection
+      ? photos.indexOf(snapshot.inspection)
+      : photos.findIndex((photo) => photo.positionMs === latest?.positionMs);
+    return { photos, index: Math.max(0, index) };
+  }
+
+  function selectPhoto(photo: PhotoPosition | undefined) {
+    if (photo) publish('inspecting', resolveFrame(photo.positionMs), photo);
   }
 
   function inspectPhoto(beatId: string, assetId: string) {
-    if (snapshot.status !== 'paused' && snapshot.status !== 'inspecting')
-      return;
-    const interval = frame?.interval;
-    if (!interval || interval.kind === 'opening') return;
-    const photo = timeline.photoPositions.find(
-      (item) =>
-        item.pageId === interval.pageId &&
-        item.beatId === beatId &&
-        item.assetId === assetId,
+    selectPhoto(
+      getPhotoInspection()?.photos.find(
+        (photo) => photo.beatId === beatId && photo.assetId === assetId,
+      ),
     );
-    if (photo) publish('inspecting', resolveFrame(photo.positionMs), photo);
+  }
+
+  function stepPhoto(step: -1 | 1) {
+    if (snapshot.status !== 'inspecting') return;
+    const navigation = getPhotoInspection();
+    if (navigation) selectPhoto(navigation.photos[navigation.index + step]);
   }
 
   function exit() {
@@ -272,9 +304,18 @@ export function createStoryPlayback(
     },
     previousPage: () => navigate('previous'),
     nextPage: () => navigate('next'),
+    getPhotoInspection,
     inspectPhoto,
+    openInspection() {
+      if (snapshot.status !== 'paused') return;
+      const navigation = getPhotoInspection();
+      if (navigation) selectPhoto(navigation.photos[navigation.index]);
+    },
+    previousPhoto: () => stepPhoto(-1),
+    nextPhoto: () => stepPhoto(1),
     closeInspection() {
-      if (snapshot.status === 'inspecting') publish('paused', frame);
+      if (snapshot.status === 'inspecting')
+        publish('paused', frame, snapshot.inspection);
     },
     replay() {
       if (frame) moveTo(0, true);
