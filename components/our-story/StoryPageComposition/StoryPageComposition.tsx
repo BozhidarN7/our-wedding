@@ -1,0 +1,193 @@
+'use client';
+
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
+import styles from './StoryPageComposition.module.css';
+import {
+  type StoryCompositionScene,
+  getCompositionPose,
+} from '@/components/our-story/composition';
+import type { StoryPlayback } from '@/components/our-story/playbackController';
+
+type StoryPageCompositionProps = {
+  scene: StoryCompositionScene;
+  positionMs: number;
+  playback?: StoryPlayback;
+  resolveImage?: (
+    assetId: string,
+  ) => { src: string; width: number; height: number } | undefined;
+};
+
+function poseProperties(scene: StoryCompositionScene, positionMs: number) {
+  const { reveal, outgoing, motion } = getCompositionPose(scene, positionMs);
+  const reduced = getCompositionPose(scene, positionMs, true);
+  return {
+    '--frame-reveal': reveal,
+    '--frame-outgoing': outgoing,
+    '--frame-motion': motion,
+    '--still-reveal': reduced.reveal,
+    '--still-outgoing': reduced.outgoing,
+  };
+}
+
+export function StoryPageComposition({
+  scene,
+  positionMs,
+  playback,
+  resolveImage,
+}: StoryPageCompositionProps) {
+  const leaf = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    if (!playback) return;
+    const element = leaf.current;
+    function applyFrame() {
+      const frame = playback?.getFrame();
+      if (!frame || frame.interval.id !== scene.interval.id || !element) return;
+      for (const [property, value] of Object.entries(
+        poseProperties(scene, frame.positionMs),
+      )) {
+        const text = String(value);
+        if (element.style.getPropertyValue(property) !== text)
+          element.style.setProperty(property, text);
+      }
+    }
+    applyFrame();
+    const unsubscribe = playback.subscribeFrame(applyFrame);
+    return () => {
+      unsubscribe();
+    };
+  }, [playback, scene, positionMs]);
+
+  const dateIsHeading =
+    scene.date && (!scene.title || scene.layout === 'date-card');
+  const dateParts =
+    scene.layout === 'date-card' && scene.date?.match(/^(.+?)\s+(\d{4})$/);
+  const dateContent = dateParts ? (
+    <>
+      {dateParts[1]} <span>{dateParts[2]}</span>
+    </>
+  ) : (
+    scene.date
+  );
+  const date =
+    scene.date &&
+    (scene.dateTime ? (
+      <time
+        className={styles.date}
+        dateTime={scene.dateTime}
+        data-reveal={scene.revealDate || undefined}
+      >
+        {dateContent}
+      </time>
+    ) : (
+      <span className={styles.date} data-reveal={scene.revealDate || undefined}>
+        {dateContent}
+      </span>
+    ));
+
+  function renderPrint(
+    print: StoryCompositionScene['prints'][number],
+    outgoing = false,
+  ) {
+    const { asset, role } = print;
+    const image =
+      asset.approval === 'approved' ? resolveImage?.(asset.id) : undefined;
+    const label =
+      'placeholderLabel' in asset
+        ? asset.placeholderLabel
+        : 'Архивният материал не е наличен';
+    const transcript = role === 'artifact' && asset.transcript;
+    const printLabel =
+      asset.printLabel ??
+      (!image && !transcript ? asset.description : undefined);
+
+    return (
+      <figure
+        key={asset.id}
+        className={styles.print}
+        data-asset={asset.id}
+        data-role={role}
+        data-entrance={print.entrance}
+        data-wide-only={print.wideOnly}
+        data-omit-on-short={print.omitOnShortScreen}
+        data-outgoing={outgoing || undefined}
+        aria-hidden={outgoing || undefined}
+      >
+        <div className={styles.exposure}>
+          {image && (
+            // The caller supplies only an approved, correctly sized derivative.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={image.src}
+              src={image.src}
+              width={image.width}
+              height={image.height}
+              alt={asset.description}
+              data-motion={print.motion}
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
+            />
+          )}
+          <div className={styles.placeholder}>
+            {transcript ? (
+              <blockquote>{transcript}</blockquote>
+            ) : (
+              <span>{label}</span>
+            )}
+          </div>
+        </div>
+        {!outgoing &&
+          (transcript ? (
+            <figcaption>
+              {image && <span className={styles.transcript}>{transcript}</span>}
+              {image
+                ? 'Набран препис'
+                : 'Набран препис · оригиналът не е показан'}
+            </figcaption>
+          ) : (
+            printLabel && <figcaption>{printLabel}</figcaption>
+          ))}
+      </figure>
+    );
+  }
+
+  return (
+    <div className={styles.container}>
+      <article
+        ref={leaf}
+        className={styles.leaf}
+        data-composition={scene.layout}
+        data-transition={scene.transition}
+        data-beat={scene.interval.id}
+        data-emphasize-date={scene.emphasizeDate}
+        style={poseProperties(scene, positionMs) as CSSProperties}
+      >
+        <header
+          className={styles.heading}
+          data-reveal={scene.revealHeading || undefined}
+        >
+          {!dateIsHeading && date}
+          {scene.reserveDate && (
+            <span className={styles.date} aria-hidden="true" />
+          )}
+          <h2>{dateIsHeading ? date : (scene.title ?? scene.chapterTitle)}</h2>
+        </header>
+        {!!scene.prints.length && (
+          <div className={styles.prints}>
+            {scene.outgoing && renderPrint(scene.outgoing, true)}
+            {scene.prints.map((print) => renderPrint(print))}
+          </div>
+        )}
+        {scene.caption && (
+          <p
+            className={styles.caption}
+            data-reveal={scene.revealCaption || undefined}
+          >
+            {scene.caption}
+          </p>
+        )}
+      </article>
+    </div>
+  );
+}

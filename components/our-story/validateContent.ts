@@ -105,14 +105,89 @@ export function validateContent(album: StoryAlbum): readonly ContentIssue[] {
           checkTime(beat.revealMs, `${path}.revealMs`, 0, beat.durationMs);
         }
 
-        if (
-          beat.composition.layout !== 'text' &&
-          !beat.composition.prints.length
-        ) {
+        const { layout, prints } = beat.composition;
+        if (prints && !prints.length) {
           issue(
             `${path}.composition.prints`,
             'Image composition must contain a print.',
           );
+        }
+        const previous = page.beats[beatIndex - 1]?.composition;
+        const singleShot = [
+          'single',
+          'montage',
+          'sequence',
+          'time-passage',
+          'before-after',
+        ].includes(layout);
+        if (singleShot && (prints?.length ?? 0) > 1) {
+          issue(
+            `${path}.composition.prints`,
+            'A single-shot layout requires one print per beat.',
+          );
+        }
+        if (
+          layout === 'date-card' &&
+          !(beat.date === undefined ? page.date : beat.date)?.trim()
+        ) {
+          issue(`${path}.date`, 'A date card needs a display date.');
+        }
+        if (
+          layout === 'hero-with-support' &&
+          (prints?.filter((print) => print.role === 'hero').length !== 1 ||
+            prints.length > 3)
+        ) {
+          issue(
+            `${path}.composition.prints`,
+            'Use one hero and up to two supporting prints.',
+          );
+        }
+        if (
+          (layout === 'pair' && (prints?.length ?? 0) > 2) ||
+          (layout === 'scrapbook' && (prints?.length ?? 0) > 4)
+        ) {
+          issue(
+            `${path}.composition.prints`,
+            'Too many prints for this layout.',
+          );
+        }
+        if (beat.transition === 'dissolve' || beat.transition === 'match-cut') {
+          const outgoing = previous?.prints?.[0];
+          const incoming = prints?.[0];
+          if (
+            !singleShot ||
+            previous?.layout !== layout ||
+            previous.prints?.length !== 1 ||
+            outgoing?.assetId === incoming?.assetId
+          ) {
+            issue(
+              `${path}.transition`,
+              'Use this transition between different shots in the same single-shot layout.',
+            );
+          } else if (beat.transition === 'match-cut') {
+            const from = assets.get(outgoing?.assetId ?? '');
+            const to = assets.get(incoming?.assetId ?? '');
+            if (
+              from?.kind !== 'photo' ||
+              to?.kind !== 'photo' ||
+              from.approval !== 'approved' ||
+              to.approval !== 'approved' ||
+              !from.matchGroup?.trim() ||
+              from.matchGroup !== to.matchGroup ||
+              outgoing?.motion ||
+              incoming?.motion
+            ) {
+              issue(
+                `${path}.transition`,
+                'A match cut needs still, approved photos with an explicitly reviewed matching frame.',
+              );
+            }
+          } else if (!beat.revealMs) {
+            issue(
+              `${path}.revealMs`,
+              'A dissolve needs a nonzero reveal duration.',
+            );
+          }
         }
         const printIds = new Set<string>();
         beat.composition.prints?.forEach((print, index) => {

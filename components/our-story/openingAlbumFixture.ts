@@ -131,7 +131,7 @@ export const openingAlbumFixture = {
               durationMs: 5000,
               revealMs: 600,
               composition: {
-                layout: 'single',
+                layout: 'pair',
                 prints: [
                   {
                     assetId: 'a01-portrait',
@@ -174,7 +174,11 @@ export const openingAlbumFixture = {
               composition: {
                 layout: 'pair',
                 prints: [
-                  { assetId: 'a01-portrait', role: 'supporting' },
+                  {
+                    assetId: 'a01-portrait',
+                    role: 'supporting',
+                    omitOnShortScreen: true,
+                  },
                   { assetId: 'a01-cake', role: 'hero' },
                 ],
               },

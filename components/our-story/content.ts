@@ -4,7 +4,8 @@ type ImageAsset = {
   readonly transcript?: string;
   readonly printLabel?: string;
 } & (
-  | { readonly approval: 'approved' | 'rejected' }
+  | { readonly approval: 'approved'; readonly matchGroup?: string }
+  | { readonly approval: 'rejected' }
   | {
       readonly approval: 'pending' | 'placeholder';
       readonly placeholderLabel: string;
@@ -19,22 +20,37 @@ export type StoryAsset = { readonly id: string } & (
     }
 );
 
-type StoryPrint = {
+export type StoryPrint = {
   readonly assetId: string;
   readonly wideOnly?: true;
+  readonly omitOnShortScreen?: true;
 } & (
-  | { readonly role: 'artifact'; readonly inspect?: never }
+  | {
+      readonly role: 'artifact';
+      readonly inspect?: never;
+      readonly motion?: never;
+    }
   | {
       readonly role: 'hero' | 'supporting' | 'montage' | 'collective';
       // Mark where inspection resumes, not every beat in which a print is visible.
       readonly inspect?: true;
+      readonly motion?: 'ken-burns' | 'parallax';
     }
 );
 
-type StoryComposition =
-  | { readonly layout: 'text'; readonly prints?: never }
+export type StoryComposition =
+  | { readonly layout: 'text' | 'date-card'; readonly prints?: never }
   | {
-      readonly layout: 'artifact' | 'single' | 'pair' | 'montage' | 'scrapbook';
+      readonly layout:
+        | 'artifact'
+        | 'single'
+        | 'pair'
+        | 'montage'
+        | 'scrapbook'
+        | 'sequence'
+        | 'hero-with-support'
+        | 'time-passage'
+        | 'before-after';
       readonly prints: readonly StoryPrint[];
     };
 
@@ -52,6 +68,8 @@ export type StoryBeat = {
   // The reveal occupies the start of this duration; the rest is the hold.
   readonly durationMs: number;
   readonly revealMs?: number;
+  // Omission reveals only new elements. A dissolve retains the preceding shot.
+  readonly transition?: 'cut' | 'dissolve' | 'match-cut';
   // Omission inherits page copy. Null explicitly hides it for this beat.
   readonly caption?: string | null;
   readonly date?: string | null;

@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  compositionPreviewFixture,
+  resolvePreviewImage,
+} from './compositionFixture';
+import styles from './CompositionPreview.module.css';
+import { compileStoryCompositions } from '@/components/our-story/composition';
+import { createStoryPlayback } from '@/components/our-story/playbackController';
+import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
+import {
+  compileTimeline,
+  getTotalDuration,
+} from '@/components/our-story/timeline';
+
+const timeline = compileTimeline(compositionPreviewFixture);
+const scenes = compileStoryCompositions(compositionPreviewFixture, timeline);
+const firstBeatMs = timeline.pages[0].startMs;
+const durationMs = getTotalDuration(timeline);
+
+export function CompositionPreview() {
+  const [playback] = useState(() => createStoryPlayback(timeline));
+  const [{ initialScene, initialPosition }] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const initialScene =
+      scenes.get(params.get('beat') ?? '') ?? scenes.get('c01-p01-note.read')!;
+    const offset = params.has('ms')
+      ? Math.max(0, Number(params.get('ms')) || 0)
+      : initialScene.revealMs;
+    return {
+      initialScene,
+      initialPosition: Math.min(
+        initialScene.interval.endMs - 1,
+        initialScene.interval.startMs + offset,
+      ),
+    };
+  });
+  const { interval, status } = useSyncExternalStore(
+    playback.subscribe,
+    playback.getSnapshot,
+  );
+  const slider = useRef<HTMLInputElement>(null);
+  const outgoing =
+    interval?.kind === 'page-turn' &&
+    timeline.intervals.findLast(
+      (item) => item.kind === 'beat' && item.endMs <= interval.startMs,
+    );
+  const scene =
+    (outgoing
+      ? scenes.get(outgoing.id)
+      : interval && scenes.get(interval.id)) ?? initialScene;
+  const playing = status === 'playing' || status === 'turning';
+
+  useEffect(() => {
+    const stop = playback.subscribeFrame(() => {
+      const frame = playback.getFrame();
+      if (frame && slider.current)
+        slider.current.value = String(Math.round(frame.positionMs));
+    });
+    return () => {
+      stop();
+      playback.exit();
+    };
+  }, [playback]);
+
+  function seek(position: number) {
+    if (status === 'idle') playback.start();
+    playback.pause();
+    playback.seek(position);
+  }
+
+  function togglePlayback() {
+    if (playing) {
+      playback.pause();
+    } else {
+      if (status === 'idle') {
+        playback.start();
+        playback.seek(initialPosition);
+      } else if (status === 'completed') {
+        playback.seek(firstBeatMs);
+      }
+      playback.play();
+    }
+  }
+
+  return (
+    <main className={styles.preview}>
+      <h1>Кинематографичен макет</h1>
+      <div className={styles.spread}>
+        <StoryPageComposition
+          scene={scene}
+          positionMs={outgoing ? scene.interval.endMs : initialPosition}
+          playback={playback}
+          resolveImage={resolvePreviewImage}
+        />
+      </div>
+      <div className={styles.controls}>
+        <select
+          aria-label="Такт от макета"
+          value={scene.interval.id}
+          onChange={(event) => {
+            const selected = scenes.get(event.target.value);
+            if (selected)
+              seek(
+                Math.min(
+                  selected.interval.endMs - 1,
+                  selected.interval.startMs + selected.revealMs,
+                ),
+              );
+          }}
+        >
+          {Array.from(scenes.values(), (item, index) => (
+            <option key={item.interval.id} value={item.interval.id}>
+              {index + 1}. {item.title ?? item.date ?? item.chapterTitle}
+            </option>
+          ))}
+        </select>
+        <button id="play-composition" type="button" onClick={togglePlayback}>
+          {playing ? 'Пауза' : 'Пусни'}
+        </button>
+        <input
+          ref={slider}
+          type="range"
+          min={firstBeatMs}
+          max={durationMs}
+          defaultValue={initialPosition}
+          aria-label="Позиция в макета"
+          onChange={(event) => seek(event.target.valueAsNumber)}
+        />
+      </div>
+    </main>
+  );
+}
