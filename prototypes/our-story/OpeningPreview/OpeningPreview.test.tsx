@@ -9,12 +9,14 @@ import {
 import { createAgent } from '@ui-sdk/react/agent';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { firstsReviewAlbum, reviewThroughFirsts } from '../firstsReviewAlbum';
 import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
 } from '../reunionReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import type { StoryAlbum } from '@/components/our-story/content';
+import { firstsOutgoingTurn } from '@/components/our-story/firstsChapter';
 import type { PlaybackClock } from '@/components/our-story/playbackController';
 import { reunionOutgoingTurn } from '@/components/our-story/reunionChapter';
 import { compileTimeline } from '@/components/our-story/timeline';
@@ -560,5 +562,137 @@ it('preserves both neighboring turn boundaries on one timeline', () => {
   click('Пауза');
   click('Назад');
   expect(page().dataset.beat).toBe('c02-p03-may.stay');
+  expect(main().dataset.storyStatus).toBe('paused');
+});
+
+it('plays the five Chapter 3 pages silently and holds the two Rila photographs in order', () => {
+  const createAudio = vi.fn();
+  vi.stubGlobal('Audio', createAudio);
+  const advance = renderPreview({
+    album: firstsReviewAlbum,
+    firstChapterNumber: 3,
+  });
+  const timeline = compileTimeline(firstsReviewAlbum);
+  expect(timeline.chapters).toEqual([{ id: 'c03', startMs: 0, endMs: 51_000 }]);
+  expect(timeline.pages.map(({ startMs }) => startMs)).toEqual([
+    0, 8600, 18_200, 26_800, 37_400,
+  ]);
+  const anchors = [
+    [10_900, 'a03-snowman'],
+    [20_800, 'a03-prom-portrait'],
+    [28_500, 'a03-sand-initials'],
+    [32_000, 'a03-musala-hands'],
+    [40_600, 'a03-rila-facing'],
+    [44_600, 'a03-rila-lakeward'],
+  ] as const;
+  click(start);
+  expect(
+    screen.getByText('Глава 3').parentElement?.getAttribute('aria-current'),
+  ).toBe('step');
+  let position = 0;
+  for (const [at, photoId] of anchors) {
+    advance(at - position);
+    expect(assets()).toEqual([photoId]);
+    position = at;
+  }
+  advance(3999);
+  expect(assets()).toEqual(['a03-rila-lakeward']);
+  advance(1);
+  expect(assets()).toEqual(['a03-malyovitsa']);
+  advance(1799);
+  expect(main().dataset.storyStatus).toBe('playing');
+  advance(1);
+  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
+  advance(600);
+  expect(main().dataset.storyStatus).toBe('completed');
+  expect(createAudio).not.toHaveBeenCalled();
+});
+
+it('recovers all 36 Chapter 3 photographs individually from the actual paused player', () => {
+  renderPreview({ album: firstsReviewAlbum });
+  const timeline = compileTimeline(firstsReviewAlbum);
+  const recovered = [];
+  click(start);
+  click('Пауза');
+  for (const [index, { id }] of timeline.pages.entries()) {
+    const positions = timeline.photoPositions.filter(
+      ({ pageId }) => pageId === id,
+    );
+    click('Разгледай снимките');
+    for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
+      if (photoIndex) click('Следваща снимка');
+      const selected = page().querySelector('[data-inspected]');
+      expect(selected?.getAttribute('data-asset')).toBe(assetId);
+      expect(page().dataset.beat).toBe(beatId);
+      recovered.push(assetId);
+    }
+    click('Затвори прегледа');
+    if (index < timeline.pages.length - 1) click('Напред');
+  }
+  expect(recovered).toHaveLength(36);
+  expect(new Set(recovered)).toEqual(
+    new Set(firstsReviewAlbum.assets.map(({ id }) => id)),
+  );
+});
+
+it('opens the actual Chapter 3 after Chapter 2 and can turn into a future page on the same timeline', () => {
+  const [opening, reunion, firsts] = reviewThroughFirsts.chapters;
+  const sequence = {
+    ...reviewThroughFirsts,
+    endpaperTurn: undefined,
+    chapters: [
+      opening,
+      reunion,
+      {
+        ...firsts,
+        pages: firsts.pages.map((page, index) =>
+          index === firsts.pages.length - 1
+            ? { ...page, turn: firstsOutgoingTurn }
+            : page,
+        ),
+      },
+      {
+        id: 'synthetic-c04',
+        title: 'Тестова страница след трета глава',
+        pages: [
+          {
+            id: 'synthetic-after-firsts',
+            beats: [
+              {
+                id: 'synthetic-after-firsts.hold',
+                durationMs: 1000,
+                composition: { layout: 'text' },
+                reducedMotion: 'still',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  } satisfies StoryAlbum;
+  const timeline = compileTimeline(sequence);
+  expect(timeline.chapters.slice(0, 3)).toEqual([
+    { id: 'c01', startMs: 0, endMs: 41_600 },
+    { id: 'c02', startMs: 41_600, endMs: 69_000 },
+    { id: 'c03', startMs: 69_000, endMs: 120_000 },
+  ]);
+  expect(timeline.audioCues.map(({ positionMs }) => positionMs)).toEqual([
+    31_500,
+  ]);
+  const advance = renderPreview({ album: sequence });
+  click(start);
+  advance(68_999);
+  expect(book().dataset.storyTurn).toBe('c02-p03-may.turn');
+  expect(assets()).toContain('a02-prom');
+  advance(1);
+  expect(page().dataset.beat).toBe('c03-p01-devin.trails');
+  advance(50_999);
+  expect(book().dataset.storyTurn).toBe('c03-p05-rila.turn');
+  expect(assets()).toEqual(['a03-malyovitsa']);
+  advance(1);
+  expect(page().dataset.beat).toBe('synthetic-after-firsts.hold');
+  click('Пауза');
+  click('Назад');
+  expect(page().dataset.beat).toBe('c03-p05-rila.kutra');
   expect(main().dataset.storyStatus).toBe('paused');
 });
