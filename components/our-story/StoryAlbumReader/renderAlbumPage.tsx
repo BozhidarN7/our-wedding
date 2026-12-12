@@ -1,4 +1,3 @@
-import type { Ref } from 'react';
 import type { StoryAlbum, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
 
@@ -6,9 +5,8 @@ type AlbumPageProps = {
   page: StoryPage;
   chapterTitle: string;
   assets: StoryAlbum['assets'];
-  titleId: string;
-  positionId: string;
-  headingRef: Ref<HTMLHeadingElement>;
+  titleId?: string;
+  positionId?: string;
 };
 
 export function renderAlbumPage({
@@ -17,7 +15,6 @@ export function renderAlbumPage({
   assets,
   titleId,
   positionId,
-  headingRef,
 }: AlbumPageProps) {
   // Manual reading opens on the page's settled composition, not its timed reveal.
   const beat = page.beats.at(-1);
@@ -38,79 +35,75 @@ export function renderAlbumPage({
 
   return (
     <article
-      className={styles.book}
+      className={styles.leaf}
       data-layout={layout}
+      data-emphasize-date={page.emphasizeDate}
       aria-labelledby={titleId}
       key={page.id}
     >
-      <div className={styles.leaf} data-emphasize-date={page.emphasizeDate}>
-        <header className={styles.leafHeading} data-date-title={dateIsTitle}>
-          <h2
-            id={titleId}
-            aria-describedby={positionId}
-            ref={headingRef}
-            tabIndex={-1}
-          >
-            {dateIsTitle ? dateLabel : (page.title ?? chapterTitle)}
-          </h2>
-          {!dateIsTitle && dateLabel}
-        </header>
-        {beat?.composition.prints && (
-          <div className={styles.prints}>
-            {beat.composition.prints.map((print) => {
-              const asset = assets.find(({ id }) => id === print.assetId);
-              if (
-                !asset ||
-                asset.kind === 'audio' ||
-                asset.approval === 'rejected'
-              )
-                return null;
+      <header className={styles.leafHeading} data-date-title={dateIsTitle}>
+        <h2
+          id={titleId}
+          aria-describedby={positionId}
+          tabIndex={positionId ? -1 : undefined}
+        >
+          {dateIsTitle ? dateLabel : (page.title ?? chapterTitle)}
+        </h2>
+        {!dateIsTitle && dateLabel}
+      </header>
+      {beat?.composition.prints && (
+        <div className={styles.prints}>
+          {beat.composition.prints.map((print) => {
+            const asset = assets.find(({ id }) => id === print.assetId);
+            if (
+              !asset ||
+              asset.kind === 'audio' ||
+              asset.approval === 'rejected'
+            )
+              return null;
 
-              if (print.role === 'artifact' && asset.transcript) {
-                const lineBreak = asset.transcript.lastIndexOf('\n');
-                return (
-                  <figure className={styles.noteMount} key={asset.id}>
-                    <blockquote className={styles.note}>
-                      {lineBreak === -1 ? (
-                        asset.transcript
-                      ) : (
-                        <>
-                          <p>{asset.transcript.slice(0, lineBreak)}</p>
-                          <p>{asset.transcript.slice(lineBreak + 1)}</p>
-                        </>
-                      )}
-                    </blockquote>
-                    <figcaption>
-                      Набран препис · оригиналът не е показан
-                    </figcaption>
-                  </figure>
-                );
-              }
-
+            if (print.role === 'artifact' && asset.transcript) {
+              const lineBreak = asset.transcript.lastIndexOf('\n');
               return (
-                <figure
-                  className={styles.print}
-                  data-role={print.role}
-                  data-wide-only={print.wideOnly}
-                  key={asset.id}
-                >
-                  <div className={styles.exposure}>
-                    <span>
-                      {'placeholderLabel' in asset
-                        ? asset.placeholderLabel
-                        : 'Архивният материал не е показан'}
-                    </span>
-                  </div>
+                <figure className={styles.noteMount} key={asset.id}>
+                  <blockquote className={styles.note}>
+                    {lineBreak === -1 ? (
+                      asset.transcript
+                    ) : (
+                      <>
+                        <p>{asset.transcript.slice(0, lineBreak)}</p>
+                        <p>{asset.transcript.slice(lineBreak + 1)}</p>
+                      </>
+                    )}
+                  </blockquote>
                   <figcaption>
-                    {asset.printLabel ?? asset.description}
+                    Набран препис · оригиналът не е показан
                   </figcaption>
                 </figure>
               );
-            })}
-          </div>
-        )}
-        {caption && <p className={styles.caption}>{caption}</p>}
-      </div>
+            }
+
+            return (
+              <figure
+                className={styles.print}
+                data-role={print.role}
+                data-wide-only={print.wideOnly}
+                key={asset.id}
+              >
+                <div className={styles.exposure}>
+                  <span>
+                    {'placeholderLabel' in asset
+                      ? asset.placeholderLabel
+                      : 'Архивният материал не е показан'}
+                  </span>
+                </div>
+                <figcaption>{asset.printLabel ?? asset.description}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      )}
+      {caption && <p className={styles.caption}>{caption}</p>}
     </article>
   );
 }

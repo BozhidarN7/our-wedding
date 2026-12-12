@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import type { StoryAlbum } from '../content';
+import { StoryPageTurn } from '../StoryPageTurn';
 import { renderAlbumPage } from './renderAlbumPage';
 import styles from './StoryAlbumReader.module.css';
 
@@ -19,6 +20,8 @@ type StoryAlbumReaderProps = {
   album: StoryAlbum;
   previewLabel?: string;
 };
+
+type Reading = { index: number; step: -1 | 1 | null };
 
 function Arrow({ back = false }: { back?: boolean }) {
   return (
@@ -44,12 +47,14 @@ export function StoryAlbumReader({
   album,
   previewLabel,
 }: StoryAlbumReaderProps) {
-  const [index, setIndex] = useState<number | null>(null);
+  const [reading, setReading] = useState<Reading | null>(null);
+  const index = reading?.index ?? null;
+  const step = reading?.step ?? null;
   const openButton = useRef<HTMLButtonElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
   const lastIndex = useRef(index);
   const id = useId();
   const titleId = `${id}-title`;
+  const firstPageTitleId = `${titleId}-left`;
   const positionId = `${id}-position`;
 
   const pages = album.chapters.flatMap((chapter, chapterIndex) =>
@@ -61,6 +66,9 @@ export function StoryAlbumReader({
   );
   const current = index === null ? null : pages[index];
   const pageNumber = (index ?? 0) + 1;
+  const facing = pages[pageNumber];
+  const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
+  const turned = (pageNumber - 1) / 2;
   const { cover } = album;
   const titleAccent = cover?.titleAccent;
   const titlePrefix =
@@ -71,15 +79,48 @@ export function StoryAlbumReader({
   useLayoutEffect(() => {
     if (lastIndex.current === index) return;
     lastIndex.current = index;
-    (index === null ? openButton : heading).current?.focus();
-  }, [index]);
+    if (index === null) openButton.current?.focus();
+    else document.getElementById(firstPageTitleId)?.focus();
+  }, [index, firstPageTitleId]);
 
-  function turn(step: -1 | 1) {
-    setIndex((currentIndex) =>
-      currentIndex === null
-        ? null
-        : Math.min(pages.length - 1, Math.max(0, currentIndex + step)),
+  function turn(direction: -1 | 1) {
+    setReading((currentReading) => {
+      if (!currentReading || currentReading.step !== null)
+        return currentReading;
+      const destination = currentReading.index + 2 * direction;
+      return destination >= 0 && destination < pages.length
+        ? { ...currentReading, step: direction }
+        : currentReading;
+    });
+  }
+
+  function finishTurn() {
+    setReading((currentReading) =>
+      currentReading && currentReading === reading && step !== null
+        ? { index: currentReading.index + 2 * step, step: null }
+        : currentReading,
     );
+  }
+
+  function renderPage(pageIndex: number, side?: 'left' | 'right') {
+    const entry = pages[pageIndex];
+    if (!entry) {
+      return (
+        <div className={styles.endpaper} aria-hidden="true">
+          {cover?.monogram && (
+            <span className={styles.monogram}>{cover.monogram}</span>
+          )}
+          <p>{cover?.names ?? album.title}</p>
+        </div>
+      );
+    }
+
+    return renderAlbumPage({
+      ...entry,
+      assets: album.assets,
+      titleId: side === 'left' ? firstPageTitleId : side && `${titleId}-right`,
+      positionId: side === 'left' ? positionId : undefined,
+    });
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -96,7 +137,7 @@ export function StoryAlbumReader({
 
     if (event.key === 'Escape') {
       event.preventDefault();
-      setIndex(null);
+      setReading(null);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       if (!event.repeat) turn(event.key === 'ArrowLeft' ? -1 : 1);
@@ -114,14 +155,27 @@ export function StoryAlbumReader({
         {current ? (
           <>
             <h1 className={styles.srOnly}>{album.title}</h1>
-            {renderAlbumPage({
-              page: current.page,
-              chapterTitle: current.chapterTitle,
-              assets: album.assets,
-              titleId,
-              positionId,
-              headingRef: heading,
-            })}
+            <div className={styles.book}>
+              <StoryPageTurn
+                left={renderPage(pageNumber - 1, 'left')}
+                right={renderPage(pageNumber, 'right')}
+                destination={
+                  step === null
+                    ? null
+                    : {
+                        direction: step === 1 ? 'forward' : 'backward',
+                        left: renderPage(pageNumber - 1 + 2 * step),
+                        right: renderPage(pageNumber + 2 * step),
+                        lifting: renderPage(
+                          step === 1 ? pageNumber : pageNumber - 1,
+                        ),
+                      }
+                }
+                turned={turned}
+                remaining={Math.floor(pages.length / 2) - turned}
+                onFinish={finishTurn}
+              />
+            </div>
             <div className={styles.readingControls}>
               <ol
                 className={styles.progress}
@@ -135,6 +189,7 @@ export function StoryAlbumReader({
                       number === current.chapterNumber ? 'step' : undefined
                     }
                     data-past={number < current.chapterNumber || undefined}
+                    data-facing={number === facing?.chapterNumber || undefined}
                   >
                     <span className={styles.srOnly}>Глава {number}</span>
                   </li>
@@ -143,7 +198,8 @@ export function StoryAlbumReader({
               <nav className={styles.rail} aria-label="Разлистване на албума">
                 <Button
                   className={styles.control}
-                  disabled={pageNumber === 1}
+                  disabled={step !== null || pageNumber === 1}
+                  focusableWhenDisabled={step !== null && pageNumber !== 1}
                   aria-keyshortcuts="ArrowLeft"
                   onClick={() => turn(-1)}
                 >
@@ -152,17 +208,27 @@ export function StoryAlbumReader({
                 <p className={styles.count}>
                   <span aria-hidden="true">
                     {String(pageNumber).padStart(2, '0')}
+                    {facing && `–${String(lastPageNumber).padStart(2, '0')}`}
                     <span className={styles.slash}>/</span>
                     {String(pages.length).padStart(2, '0')}
                   </span>
                   <span className={styles.srOnly} id={positionId}>
-                    Страница {pageNumber} от {pages.length}. Глава{' '}
-                    {current.chapterNumber} от {chapterNumbers.length}.
+                    {facing
+                      ? `Страници ${pageNumber}–${lastPageNumber}`
+                      : `Страница ${pageNumber}`}{' '}
+                    от {pages.length}.{' '}
+                    {facing && facing.chapterNumber !== current.chapterNumber
+                      ? `Глави ${current.chapterNumber} и ${facing.chapterNumber}`
+                      : `Глава ${current.chapterNumber}`}{' '}
+                    от {chapterNumbers.length}.
                   </span>
                 </p>
                 <Button
                   className={styles.control}
-                  disabled={pageNumber === pages.length}
+                  disabled={step !== null || lastPageNumber === pages.length}
+                  focusableWhenDisabled={
+                    step !== null && lastPageNumber !== pages.length
+                  }
                   aria-keyshortcuts="ArrowRight"
                   onClick={() => turn(1)}
                 >
@@ -172,7 +238,7 @@ export function StoryAlbumReader({
               <Button
                 className={`${styles.control} ${styles.exit}`}
                 aria-keyshortcuts="Escape"
-                onClick={() => setIndex(null)}
+                onClick={() => setReading(null)}
               >
                 Затвори албума
               </Button>
@@ -207,7 +273,7 @@ export function StoryAlbumReader({
                 className={`button-primary ${styles.control}`}
                 ref={openButton}
                 disabled={!pages.length}
-                onClick={() => setIndex(0)}
+                onClick={() => setReading({ index: 0, step: null })}
               >
                 Отвори албума <Arrow />
               </Button>

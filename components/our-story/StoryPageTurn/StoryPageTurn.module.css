@@ -1,0 +1,147 @@
+.stage {
+  --left-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  perspective: 4200px;
+}
+
+.paper {
+  --spine: 90deg;
+  --light: 140deg;
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  border-radius: var(--leaf-radius);
+  background:
+    linear-gradient(
+      var(--spine),
+      #80604832,
+      #80604810 0.55rem,
+      transparent 1.6rem
+    ),
+    linear-gradient(var(--light), var(--color-warm-white), transparent 72%),
+    var(--page);
+}
+
+.paper[data-book-side='left'] {
+  --spine: 270deg;
+  --light: 220deg;
+  border-radius: var(--left-radius);
+}
+
+.stage > .paper[data-book-side='left'] {
+  grid-area: 1 / 1;
+}
+
+.stage > .paper[data-book-side='right'],
+.sheet {
+  grid-area: 1 / 2;
+}
+
+.current,
+.underleaf {
+  z-index: 1;
+}
+
+/* Keep the committed page in the reading order while its visual copy turns. */
+.stage[data-page-turn='forward'] > .current[data-book-side='right'],
+.stage[data-page-turn='backward'] > .current[data-book-side='left'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sheet {
+  z-index: 3;
+  display: grid;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(0.2px);
+}
+
+.stack,
+.cast,
+.shade {
+  position: absolute;
+  inset: 0;
+}
+
+.stack,
+.cast,
+.shade,
+.sheet,
+.underleaf {
+  pointer-events: none;
+}
+
+.stack {
+  --depth: var(--turn-depth, var(--stack-depth));
+  --fore-edge: calc(-0.35 * var(--depth));
+  inset-block: 0.35rem calc(-1 * var(--depth));
+  background:
+    repeating-linear-gradient(
+        to top,
+        var(--paper-edge) 0 1px,
+        var(--page) 1px 3.5px
+      )
+      bottom / 100% var(--depth) no-repeat,
+    color-mix(in srgb, var(--page), var(--paper-edge) 30%);
+}
+
+.leftStack {
+  inset-inline: var(--fore-edge) 50%;
+  border-radius: var(--left-radius);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - min(4px, var(--depth))),
+    0 100%
+  );
+}
+
+.rightStack {
+  inset-inline: 50% var(--fore-edge);
+  border-radius: var(--leaf-radius);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 calc(100% - min(4px, var(--depth)))
+  );
+}
+
+.cast {
+  z-index: 2;
+  background: linear-gradient(90deg, #54382536, #54382512 12%, transparent 65%);
+  opacity: 0;
+}
+
+.stage[data-page-turn='forward'] .cast {
+  inset-inline: 0 50%;
+  border-radius: var(--left-radius);
+  scale: -1 1;
+}
+
+.stage[data-page-turn='backward'] .cast {
+  inset-inline-start: 50%;
+  border-radius: var(--leaf-radius);
+}
+
+.shade {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #54382525, transparent 70%);
+  opacity: 0;
+}
+
+.back .shade {
+  scale: -1 1;
+}

@@ -7,13 +7,19 @@ import {
   within,
 } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
-import { afterEach, expect, test } from 'vitest';
+import { gsap } from 'gsap';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { StoryAlbum } from '../content';
 import { openingAlbumFixture as opening } from '../openingAlbumFixture';
 import { chapterOneFixture, groupedPhotosFixture } from '../storyFixtures';
 import { StoryAlbumReader } from './index';
 
-afterEach(cleanup);
+beforeEach(() => motionPreference(true));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const agent = createAgent();
 const button = (name: string) =>
@@ -21,7 +27,23 @@ const button = (name: string) =>
 const heading = (name: string) =>
   screen.getByRole('heading', { name, level: 2 });
 
-test('opens explicitly and renders only the selected authored logical page, immediately', () => {
+function motionPreference(matches: boolean) {
+  const query = Object.assign(new EventTarget(), { matches });
+  vi.stubGlobal('matchMedia', () => query);
+  return query;
+}
+
+function currentTurn() {
+  const turns = gsap.globalTimeline.getChildren(false, false, true);
+  expect(turns).toHaveLength(1);
+  return turns[0].pause();
+}
+
+function paperStack(container: HTMLElement, side: 'left' | 'right') {
+  return container.querySelector<HTMLElement>(`[data-paper-stack="${side}"]`)!;
+}
+
+test('opens explicitly to two facing story pages and turns to the next pair', () => {
   render(<StoryAlbumReader album={opening} />);
   expect(
     screen.getByRole('heading', { level: 1, name: 'Нашата история' }),
@@ -37,31 +59,27 @@ test('opens explicitly and renders only the selected authored logical page, imme
   expect(note.getByText('Здравей', { exact: true })).toBeTruthy();
   expect(note.getByText('С.', { exact: true })).toBeTruthy();
   expect(heading('Здравей!').getAttribute('aria-describedby')).toBe(
-    screen.getByText('Страница 1 от 4. Глава 1 от 6.').id,
+    screen.getByText('Страници 1–2 от 4. Глава 1 от 6.').id,
   );
-  expect(screen.queryByText('16 април 2019')).toBeNull();
-  expect(screen.queryByText('15 май 2019')).toBeNull();
-
-  fireEvent.click(button('Напред'));
-  expect(document.activeElement).toBe(heading('16 април 2019'));
+  expect(heading('Здравей!').closest('[data-book-side="left"]')).toBeTruthy();
+  expect(
+    heading('16 април 2019').closest('[data-book-side="right"]'),
+  ).toBeTruthy();
   expect(
     screen.getByText('След училище се разходихме. Изпратих те до вкъщи.'),
   ).toBeTruthy();
-  expect(screen.queryByRole('blockquote')).toBeNull();
   expect(screen.queryByText('15 май 2019')).toBeNull();
+  expect(screen.queryByText('Юни 2019')).toBeNull();
 
   fireEvent.click(button('Напред'));
   expect(document.activeElement).toBe(heading('15 май 2019'));
-  expect(screen.queryByText('Юни 2019')).toBeNull();
-  expect(screen.queryByText('Портрет')).toBeNull();
-
-  fireEvent.click(button('Напред'));
-  expect(document.activeElement).toBe(heading('Рожденият ти ден'));
+  expect(screen.queryByRole('blockquote')).toBeNull();
+  expect(heading('Рожденият ти ден')).toBeTruthy();
   expect(screen.getByText('Юни 2019')).toHaveProperty('dateTime', '2019-06');
   expect(screen.getAllByText('Архивната снимка не е налична')).toHaveLength(2);
   expect(screen.getByText('Портрет')).toBeTruthy();
   expect(screen.getByText('Снимка с тортата')).toBeTruthy();
-  expect(screen.getByText('Страница 4 от 4. Глава 1 от 6.')).toBeTruthy();
+  expect(screen.getByText('Страници 3–4 от 4. Глава 1 от 6.')).toBeTruthy();
   expect(screen.queryByText('Тестова страница')).toBeNull();
 });
 
@@ -79,15 +97,18 @@ test('shows six non-interactive, unnamed-in-advance chapter segments and tracks 
   expect(segments.every((segment) => segment.tabIndex === -1)).toBe(true);
   expect(screen.queryByText('Тестово продължение')).toBeNull();
 
-  for (let i = 0; i < 4; i += 1) fireEvent.click(button('Напред'));
+  fireEvent.click(button('Напред'));
+  fireEvent.click(button('Напред'));
   expect(document.activeElement).toBe(heading('Тестово продължение'));
   expect(screen.getByText('Тестова страница')).toBeTruthy();
   expect(screen.getByText('Страница 5 от 5. Глава 2 от 6.')).toBeTruthy();
   expect(segments[0].hasAttribute('aria-current')).toBe(false);
   expect(segments[1].getAttribute('aria-current')).toBe('step');
+  expect(button('Напред').disabled).toBe(true);
+  expect(screen.getAllByRole('article')).toHaveLength(1);
 
   fireEvent.click(button('Назад'));
-  expect(document.activeElement).toBe(heading('Рожденият ти ден'));
+  expect(document.activeElement).toBe(heading('15 май 2019'));
   expect(segments[0].getAttribute('aria-current')).toBe('step');
   expect(screen.queryByText('Тестова страница')).toBeNull();
 });
@@ -108,17 +129,15 @@ test('scoped arrow keys and buttons stop at both boundaries without wrapping or 
   fireEvent.keyDown(button('Извън албума'), { key: 'ArrowRight' });
   expect(document.activeElement).toBe(heading('Здравей!'));
 
-  for (const name of ['16 април 2019', '15 май 2019', 'Рожденият ти ден']) {
-    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
-    expect(document.activeElement).toBe(heading(name));
-  }
+  fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+  expect(document.activeElement).toBe(heading('15 май 2019'));
 
   expect(button('Напред').disabled).toBe(true);
   fireEvent.click(button('Напред'));
   fireEvent.keyDown(heading('Рожденият ти ден'), { key: 'ArrowRight' });
-  expect(document.activeElement).toBe(heading('Рожденият ти ден'));
-  fireEvent.keyDown(heading('Рожденият ти ден'), { key: 'ArrowLeft' });
   expect(document.activeElement).toBe(heading('15 май 2019'));
+  fireEvent.keyDown(heading('Рожденият ти ден'), { key: 'ArrowLeft' });
+  expect(document.activeElement).toBe(heading('Здравей!'));
 });
 
 test('the exit button and Escape restore focus to entry and reopening starts at the first page', () => {
@@ -126,7 +145,7 @@ test('the exit button and Escape restore focus to entry and reopening starts at 
   expect(document.activeElement).toBe(document.body);
   fireEvent.click(button('Отвори албума'));
   fireEvent.click(button('Напред'));
-  fireEvent.keyDown(heading('16 април 2019'), { key: 'Escape' });
+  fireEvent.keyDown(heading('15 май 2019'), { key: 'Escape' });
   expect(document.activeElement).toBe(button('Отвори албума'));
   expect(screen.queryByRole('navigation')).toBeNull();
 
@@ -155,7 +174,7 @@ test('renders another authored layout and beat overrides without depending on op
               { ...hold, date: null, caption: 'Текст за групата.' },
             ],
           },
-          encore,
+          { ...encore, title: 'Още една снимка' },
         ],
       },
     ],
@@ -163,12 +182,15 @@ test('renders another authored layout and beat overrides without depending on op
   render(<StoryAlbumReader album={album} />);
   fireEvent.click(button('Отвори албума'));
   expect(document.activeElement).toBe(heading('Групирани снимки'));
-  expect(screen.getAllByRole('figure')).toHaveLength(3);
+  expect(
+    within(
+      screen.getByRole('article', { name: 'Групирани снимки' }),
+    ).getAllByRole('figure'),
+  ).toHaveLength(3);
   expect(screen.getByText('Текст за групата.')).toBeTruthy();
   expect(screen.queryByText('Скрит надпис')).toBeNull();
   expect(screen.queryByText('Скрита дата')).toBeNull();
-  fireEvent.click(button('Напред'));
-  expect(screen.getAllByRole('figure')).toHaveLength(1);
+  expect(screen.getAllByRole('figure')).toHaveLength(4);
 });
 
 test('the UI SDK agent can find and use the Bulgarian album controls by name', async () => {
@@ -185,4 +207,126 @@ test('the UI SDK agent can find and use the Bulgarian album controls by name', a
     });
   }
   expect(document.activeElement).toBe(button('Отвори албума'));
+});
+
+test('reveals the destination on the turning sheet and underneath it in both directions', () => {
+  motionPreference(false);
+  const { container } = render(<StoryAlbumReader album={opening} />);
+  const stage = () => container.querySelector('[data-page-turn]');
+  const paperFor = (text: string) =>
+    screen.getByText(text).closest('[data-book-side]');
+  fireEvent.click(button('Отвори албума'));
+  const left = paperStack(container, 'left');
+  const right = paperStack(container, 'right');
+  expect([left.dataset.leaves, right.dataset.leaves]).toEqual(['0', '2']);
+  fireEvent.click(button('Напред'));
+  const forward = currentTurn();
+  expect(forward.duration()).toBe(0.7);
+  expect(stage()?.getAttribute('data-page-turn')).toBe('forward');
+  act(() => {
+    forward.progress(0.65);
+  });
+  fireEvent.keyDown(heading('Здравей!'), { key: 'ArrowRight' });
+  fireEvent.keyDown(heading('Здравей!'), { key: 'ArrowLeft' });
+  fireEvent.click(button('Напред'));
+  expect(currentTurn()).toBe(forward);
+  expect(
+    paperFor('15 май 2019')?.querySelector('[data-paper-shade]'),
+  ).toBeTruthy();
+  expect(paperFor('Рожденият ти ден')?.getAttribute('aria-hidden')).toBe(
+    'true',
+  );
+  expect(screen.queryByRole('heading', { name: '15 май 2019' })).toBeNull();
+  expect(document.activeElement).toBe(heading('Здравей!'));
+  expect(screen.getByText('Страници 1–2 от 4. Глава 1 от 6.')).toBeTruthy();
+  expect([left.dataset.leaves, right.dataset.leaves]).toEqual(['0', '2']);
+  expect(left.style.getPropertyValue('--turn-depth')).toBe('0px');
+  expect(right.style.getPropertyValue('--turn-depth')).toBe('3.5px');
+
+  act(() => {
+    forward.progress(1);
+  });
+  expect(document.activeElement).toBe(heading('15 май 2019'));
+  expect(stage()).toBeNull();
+  expect(screen.queryByText('16 април 2019')).toBeNull();
+  expect([left.dataset.leaves, right.dataset.leaves]).toEqual(['1', '1']);
+  expect(left.style.getPropertyValue('--turn-depth')).toBe('');
+
+  fireEvent.click(button('Назад'));
+  const backward = currentTurn();
+  expect(stage()?.getAttribute('data-page-turn')).toBe('backward');
+  act(() => {
+    backward.progress(0.65);
+  });
+  expect(
+    paperFor('16 април 2019')?.querySelector('[data-paper-shade]'),
+  ).toBeTruthy();
+  expect(paperFor('Здравей!')?.getAttribute('aria-hidden')).toBe('true');
+  expect(screen.queryByRole('heading', { name: 'Здравей!' })).toBeNull();
+  expect(document.activeElement).toBe(heading('15 май 2019'));
+  expect(left.style.getPropertyValue('--turn-depth')).toBe('0px');
+  act(() => {
+    backward.progress(1);
+  });
+  expect(document.activeElement).toBe(heading('Здравей!'));
+  expect([left.dataset.leaves, right.dataset.leaves]).toEqual(['0', '2']);
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+});
+
+test('Escape cancels an in-flight turn and unmount reverts styles and removes the listener', () => {
+  const query = motionPreference(false);
+  const removeListener = vi.spyOn(query, 'removeEventListener');
+  const { container, unmount } = render(<StoryAlbumReader album={opening} />);
+  fireEvent.click(button('Отвори албума'));
+  fireEvent.keyDown(heading('Здравей!'), { key: 'ArrowRight' });
+  const forward = currentTurn();
+  act(() => {
+    forward.progress(0.5);
+  });
+  fireEvent.keyDown(heading('Здравей!'), { key: 'Escape' });
+  expect(document.activeElement).toBe(button('Отвори албума'));
+  expect(removeListener).toHaveBeenCalledTimes(1);
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+  fireEvent.click(button('Отвори албума'));
+  expect(document.activeElement).toBe(heading('Здравей!'));
+  expect(paperStack(container, 'left').dataset.leaves).toBe('0');
+  expect(paperStack(container, 'right').dataset.leaves).toBe('2');
+  fireEvent.click(button('Напред'));
+  const next = currentTurn();
+  act(() => {
+    next.progress(0.5);
+  });
+  const movingLayer = container.querySelector<HTMLElement>(
+    '[data-page-turn] [style*="transform:"]',
+  );
+  expect(movingLayer?.style.transform).toContain('rotateY');
+  unmount();
+  expect(movingLayer?.style.transform).toBe('');
+  expect(removeListener).toHaveBeenCalledTimes(2);
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+});
+
+test('cuts without a timeline for reduced motion and resolves a running turn when the preference changes', () => {
+  const query = motionPreference(true);
+  const { container } = render(<StoryAlbumReader album={opening} />);
+  fireEvent.click(button('Отвори албума'));
+  fireEvent.click(button('Напред'));
+  expect(document.activeElement).toBe(heading('15 май 2019'));
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+  expect(paperStack(container, 'left').dataset.leaves).toBe('1');
+
+  query.matches = false;
+  fireEvent.click(button('Назад'));
+  const backward = currentTurn();
+  act(() => {
+    backward.progress(0.35);
+  });
+  query.matches = true;
+  act(() => {
+    query.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
+  });
+  expect(document.activeElement).toBe(heading('Здравей!'));
+  expect(paperStack(container, 'left').dataset.leaves).toBe('0');
+  expect(container.querySelector('[data-page-turn]')).toBeNull();
+  expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
 });

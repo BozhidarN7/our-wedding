@@ -14,6 +14,7 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-block-size: 100svh;
+  overflow-x: clip;
   padding-inline: var(--page-gutter);
   background:
     radial-gradient(
@@ -151,14 +152,23 @@
 }
 
 .book {
+  --leaf-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
   position: relative;
   isolation: isolate;
-  inline-size: min(100%, 30rem);
+  inline-size: min(100%, 34rem);
   border: 1px solid var(--cloth);
-  border-radius: 0.25rem var(--radius-small) var(--radius-small) 0.25rem;
-  padding: 0.18rem 0.3rem 0.48rem;
-  background: var(--cloth);
+  border-radius: var(--radius-small);
+  padding: 0.26rem 0.48rem 1.16rem;
+  background:
+    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
+    var(--cloth);
   box-shadow: 0.25rem 0.6rem 1.4rem -0.45rem #49303b57;
+}
+
+@media (min-width: 52rem) {
+  .book {
+    inline-size: min(100%, 58rem);
+  }
 }
 
 .leaf {
@@ -168,16 +178,23 @@
   min-inline-size: 0;
   min-block-size: clamp(23rem, 105vw, 32rem);
   padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-6));
-  border-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
-  background:
-    linear-gradient(90deg, #80604832, #80604810 0.55rem, transparent 1.6rem),
-    linear-gradient(140deg, var(--color-warm-white), transparent 72%),
-    var(--page);
-  box-shadow:
-    0 1px var(--paper-edge),
-    0 2px var(--page),
-    0 3px var(--paper-edge),
-    0 4px var(--page);
+  overflow-wrap: anywhere;
+}
+
+.endpaper {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  color: var(--muted-ink);
+  font: var(--weight-medium) 1.25rem/1.1 var(--font-heading);
+  text-align: center;
+}
+
+.endpaper .monogram {
+  border-color: var(--rule);
+  box-shadow: none;
 }
 
 .leafHeading {
@@ -191,10 +208,10 @@
   text-wrap: balance;
 }
 
-.book[data-layout='artifact'] h2 {
+.leaf[data-layout='artifact'] h2 {
   font-size: clamp(2.125rem, 4vw, 2.8rem);
 }
-.book[data-layout='pair'] h2 {
+.leaf[data-layout='pair'] h2 {
   font-size: clamp(1.9rem, 7.8vw, 2.6rem);
 }
 
@@ -246,7 +263,7 @@
   text-wrap: balance;
 }
 
-.book[data-layout='artifact'] .prints {
+.leaf[data-layout='artifact'] .prints {
   display: block;
 }
 
@@ -284,17 +301,17 @@
   gap: var(--space-4);
 }
 
-.book[data-layout='pair'] .prints {
+.leaf[data-layout='pair'] .prints {
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
   align-items: end;
   justify-items: stretch;
 }
 
-.book[data-layout='pair'] .prints:has(> [data-role='hero']:first-child) {
+.leaf[data-layout='pair'] .prints:has(> [data-role='hero']:first-child) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
 }
 
-.book[data-layout='scrapbook'] .prints {
+.leaf[data-layout='scrapbook'] .prints {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
@@ -318,7 +335,7 @@
     display: none;
   }
 
-  .book[data-layout='pair'] .prints:has(> [data-wide-only='true']) {
+  .leaf[data-layout='pair'] .prints:has(> [data-wide-only='true']) {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
@@ -327,7 +344,7 @@
 .print[data-role='supporting'] {
   rotate: -3deg;
 }
-.book[data-layout='pair'] .print[data-role='hero'] {
+.leaf[data-layout='pair'] .print[data-role='hero'] {
   rotate: 2deg;
 }
 
@@ -354,7 +371,7 @@
   max-inline-size: 16ch;
 }
 
-.book[data-layout='pair'] .print[data-role='hero'] .exposure {
+.leaf[data-layout='pair'] .print[data-role='hero'] .exposure {
   background: color-mix(in srgb, var(--cloth), #3b2b25 68%);
   color: var(--imprint);
 }
@@ -397,6 +414,11 @@
 
 .progress [aria-current='step'] {
   block-size: 6px;
+  background: var(--text-heading);
+}
+
+.progress [data-facing]:not([aria-current]) {
+  block-size: 4px;
   background: var(--text-heading);
 }
 
@@ -449,8 +471,12 @@
   cursor: default;
 }
 
+.rail .control[aria-disabled='true'] {
+  cursor: default;
+}
+
 @media (hover: hover) {
-  .rail .control:not(:disabled):hover,
+  .rail .control:not(:disabled, [aria-disabled='true']):hover,
   .exit:hover {
     background: var(--color-light-rose);
   }
@@ -499,28 +525,90 @@
   }
 
   .leaf {
-    min-block-size: 30rem;
+    min-block-size: 31rem;
   }
 
   .note {
     min-block-size: 13rem;
   }
 
-  .book[data-layout='pair'] {
-    inline-size: min(100%, 34rem);
-  }
-
-  .book[data-layout='pair'] h2 {
-    font-size: clamp(2.3rem, 3.8vw, 3.375rem);
+  .leaf[data-layout='pair'] h2 {
+    font-size: clamp(2.3rem, 3.8vw, 2.85rem);
   }
 
   .print {
     padding: 0.45rem 0.45rem var(--space-3);
   }
 
-  .book[data-layout='pair'] .print[data-role='supporting'] {
+  .leaf[data-layout='pair'] .print[data-role='supporting'] {
     justify-self: center;
     inline-size: min(100%, 10.75rem);
+  }
+
+  .leaf[data-layout='pair'] .print[data-role='hero'] {
+    inline-size: min(100%, 13rem);
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .leaf {
+    --spread-heading: clamp(1.4rem, 5.5vw, 2.15rem);
+    gap: var(--space-3);
+    min-block-size: 25rem;
+    padding: var(--space-4) clamp(0.6rem, 3vw, 1.5rem);
+  }
+
+  .leaf[data-layout] .leafHeading h2 {
+    font-size: var(--spread-heading);
+  }
+
+  .leaf[data-emphasize-date='true'] {
+    padding-block-start: var(--space-4);
+  }
+
+  .leaf[data-emphasize-date='true'] .leafHeading h2 {
+    font-size: calc(var(--spread-heading) * 1.12);
+  }
+
+  .leafHeading > .date {
+    letter-spacing: 0.045em;
+  }
+
+  .caption {
+    font-size: 0.9375rem;
+  }
+
+  .note {
+    min-block-size: clamp(5.75rem, 25vw, 10rem);
+    padding-inline: 10%;
+    font-size: clamp(1rem, 4.3vw, 1.65rem);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .leaf[data-layout='pair'] {
+    gap: var(--space-2);
+    padding-block: calc(var(--space-3) + 0.125rem);
+  }
+
+  .leaf[data-layout='pair'] .prints:not(:has(> [data-wide-only='true'])) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .leaf[data-layout='pair'] .print {
+    inline-size: min(100%, 5.125rem);
+    padding: 0.2rem;
+    gap: var(--space-1);
+  }
+
+  .leaf[data-layout='pair'] .print[data-role='hero'] {
+    justify-self: end;
+    inline-size: min(100%, 5.375rem);
+  }
+
+  .leaf[data-layout='pair'] .exposure {
+    padding: var(--space-1);
   }
 }
 
@@ -531,9 +619,6 @@
   }
   .cover {
     min-block-size: 17rem;
-  }
-  .leaf {
-    min-block-size: 20rem;
   }
 }
 
@@ -556,6 +641,10 @@
     min-block-size: 22rem;
   }
   .leaf {
-    min-block-size: 24rem;
+    min-block-size: 27rem;
+  }
+  .leaf[data-layout='pair'] .print[data-role='hero'] {
+    inline-size: min(100%, 11.5rem);
+    justify-self: center;
   }
 }
