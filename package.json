@@ -6,6 +6,7 @@
     "dev": "next dev --experimental-https",
     "build": "next build",
     "start": "next start",
+    "prototype:story": "vite --config prototypes/our-story/vite.config.mts",
     "test": "vitest run",
     "lint": "eslint",
     "prettier:fix": "npx prettier . --write",

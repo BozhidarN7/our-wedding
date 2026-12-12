@@ -1,0 +1,1 @@
+export { OurStoryOpening } from './OurStoryOpening';
