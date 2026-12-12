@@ -90,6 +90,12 @@ const reviewImages = [
   ['a04-snowman-2024', 720, 960],
   ['a04-snowman-2025', 960, 648],
   ['a04-snowman-2026', 721, 960],
+  ['a05-bedroom-before', 1100, 825],
+  ['a05-blue-room', 825, 1100],
+  ['a05-kitchen-before', 1202, 1600],
+  ['a05-kitchen-after', 1600, 1200],
+  ['a05-bedroom-ready', 1050, 1400],
+  ['a05-graduation', 825, 1100],
 ] as const;
 
 export default defineConfig(({ command, isPreview }) => {

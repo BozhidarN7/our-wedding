@@ -10,6 +10,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { firstsReviewAlbum, reviewThroughFirsts } from '../firstsReviewAlbum';
+import { homeReviewAlbum, reviewThroughHome } from '../homeReviewAlbum';
 import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
@@ -17,9 +18,9 @@ import {
 import { reviewThroughTravel, travelReviewAlbum } from '../travelReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import type { StoryAlbum } from '@/components/our-story/content';
+import { homeOutgoingTurn } from '@/components/our-story/homeChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
 import type { PlaybackClock } from '@/components/our-story/playbackController';
-import { travelOutgoingTurn } from '@/components/our-story/travelChapter';
 import {
   compileTimeline,
   getTotalDuration,
@@ -140,6 +141,14 @@ const archiveByChapter = [
     'snowman-2025',
     'snowman-2026',
   ].map((id) => `a04-${id}`),
+  [
+    'bedroom-before',
+    'blue-room',
+    'kitchen-before',
+    'kitchen-after',
+    'bedroom-ready',
+    'graduation',
+  ].map((id) => `a05-${id}`),
 ] as const;
 
 const isolatedChapters = [
@@ -147,6 +156,7 @@ const isolatedChapters = [
   [2, reunionReviewAlbum, 23_600],
   [3, firstsReviewAlbum, 50_400],
   [4, travelReviewAlbum, 37_300],
+  [5, homeReviewAlbum, 29_300],
 ] as const;
 
 afterEach(() => {
@@ -239,7 +249,7 @@ it.each(isolatedChapters)(
 
 it('uses the same archive in the combined guest cut without standalone text, date cards or endpaper', () => {
   const archive = new Set(archiveByChapter.flat());
-  const album: StoryAlbum = reviewThroughTravel;
+  const album: StoryAlbum = reviewThroughHome;
   expect(
     new Set(
       album.assets.filter(({ kind }) => kind !== 'audio').map(({ id }) => id),
@@ -649,6 +659,18 @@ it.each([
     ],
     'a04-snowman-2026',
   ],
+  [
+    5,
+    homeReviewAlbum,
+    [
+      [0, 4500, 'a05-blue-room'],
+      [4500, 10_000, 'a05-kitchen-before'],
+      [10_000, 18_000, 'a05-kitchen-after'],
+      [18_800, 25_800, 'a05-bedroom-ready'],
+      [25_800, 29_300, 'a05-graduation'],
+    ],
+    'a05-bedroom-ready',
+  ],
 ] as const)(
   'plays Chapter %i silently, protecting the authored photo holds through completion',
   (number, album, holds, finalAsset) => {
@@ -743,10 +765,11 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
     consecutiveReviewAlbum,
     reviewThroughFirsts,
     reviewThroughTravel,
+    reviewThroughHome,
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
-    const end = [46_700, 97_900, 135_800][index];
+    const end = [46_700, 97_900, 135_800, 165_900][index];
     expect(getTotalDuration(timeline)).toBe(end);
     expect(timeline.chapters).toEqual([
       { id: 'c01', startMs: 0, endMs: 23_100 },
@@ -754,7 +777,10 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
       ...(index > 0
         ? [{ id: 'c03', startMs: 47_500, endMs: index === 1 ? end : 98_500 }]
         : []),
-      ...(index > 1 ? [{ id: 'c04', startMs: 98_500, endMs: end }] : []),
+      ...(index > 1
+        ? [{ id: 'c04', startMs: 98_500, endMs: index === 2 ? end : 136_600 }]
+        : []),
+      ...(index > 2 ? [{ id: 'c05', startMs: 136_600, endMs: end }] : []),
     ]);
     expect(
       timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -777,8 +803,8 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
 
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
   viewport(true);
-  const advance = renderPreview({ album: reviewThroughTravel });
-  const timeline = compileTimeline(reviewThroughTravel);
+  const advance = renderPreview({ album: reviewThroughHome });
+  const timeline = compileTimeline(reviewThroughHome);
   const seen = new Set<string | null>();
   click(start);
   let position = 0;
@@ -809,9 +835,9 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     ).toBe(true);
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
-  advance(135_800 - position);
+  advance(165_900 - position);
   expect(main().dataset.storyStatus).toBe('completed');
-  expect(assets(side('right')!)).toContain('a04-snowman-2026');
+  expect(assets(side('right')!)).toContain('a05-bedroom-ready');
   expect(assets(side('left')!).length).toBeGreaterThan(0);
 });
 
@@ -882,33 +908,48 @@ it.each([false, true])(
   },
 );
 
-it('can turn out of travel when a future page is actually compiled', () => {
+it('turns from the actual travel chapter into home and back with pause preserved', () => {
   viewport(false);
-  const [opening, reunion, firsts, travel] = reviewThroughTravel.chapters;
+  const advance = renderPreview({ album: reviewThroughHome });
+  click(start);
+  advance(135_799);
+  expect(page().dataset.beat).toBe('c04-p03-echoes.snowmen');
+  expect(within(page()).getByText(/връщаме към септември 2023/i)).toBeTruthy();
+  advance(800);
+  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
+  expect(assets(page())).toContain('a04-snowman-2026');
+  expect(within(page()).queryByText('Вкъщи')).toBeNull();
+  advance(1);
+  expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
+  expect(within(page()).getByText(/^С теб започнахме/)).toBeTruthy();
+  click('Пауза');
+  click('Назад');
+  expect(page().dataset.beat).toBe('c04-p03-echoes.sunrises');
+  expect(main().dataset.storyStatus).toBe('paused');
+  click('Напред');
+  expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
+  expect(main().dataset.storyStatus).toBe('paused');
+});
+
+it('holds the finished bedroom through graduation and can turn to a test-only Chapter 6 destination', () => {
+  viewport(true);
+  const [renovation, together] = homeReviewAlbum.chapters[0].pages;
   const sequence = {
-    ...reviewThroughTravel,
+    ...homeReviewAlbum,
     chapters: [
-      opening,
-      reunion,
-      firsts,
       {
-        ...travel,
-        pages: travel.pages.map((page, index) =>
-          index === travel.pages.length - 1
-            ? { ...page, turn: travelOutgoingTurn }
-            : page,
-        ),
+        ...homeReviewAlbum.chapters[0],
+        pages: [renovation, { ...together, turn: homeOutgoingTurn }],
       },
       {
-        id: 'test-c05',
-        title: 'Вкъщи',
+        id: 'test-c06',
+        title: 'Тестова глава',
         pages: [
           {
-            id: 'test-c05-renovation',
-            date: 'Септември 2023',
+            id: 'test-c06-page',
             beats: [
               {
-                id: 'test-c05-renovation.hold',
+                id: 'test-c06.hold',
                 durationMs: 1000,
                 composition: { layout: 'text' },
                 reducedMotion: 'still',
@@ -919,17 +960,17 @@ it('can turn out of travel when a future page is actually compiled', () => {
       },
     ],
   } satisfies StoryAlbum;
-  const advance = renderPreview({ album: sequence });
+  const advance = renderPreview({ album: sequence, firstChapterNumber: 5 });
   click(start);
-  advance(136_599);
-  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
-  expect(assets(page())).toContain('a04-snowman-2026');
-  expect(within(page()).queryByText('Вкъщи')).toBeNull();
-  advance(1);
-  expect(page().dataset.beat).toBe('test-c05-renovation.hold');
-  expect(within(page()).getByText('Септември 2023')).toBeTruthy();
-  click('Пауза');
-  click('Назад');
-  expect(page().dataset.beat).toBe('c04-p03-echoes.sunrises');
-  expect(main().dataset.storyStatus).toBe('paused');
+  advance(18_800);
+  expect(assets(page())).toEqual(['a05-bedroom-ready']);
+  expect(within(page()).getByText(/^През януари 2024/)).toBeTruthy();
+  advance(7000);
+  expect(assets(page())).toEqual(['a05-bedroom-ready', 'a05-graduation']);
+  expect(within(page()).getByText(/^През март 2025/)).toBeTruthy();
+  advance(3500);
+  expect(book().dataset.storyTurn).toBe(homeOutgoingTurn.id);
+  expect(assets(page())).toContain('a05-bedroom-ready');
+  advance(800);
+  expect(page().dataset.beat).toBe('test-c06.hold');
 });

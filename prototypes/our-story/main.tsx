@@ -9,6 +9,7 @@ import type {
 import { cinematicOpeningFixture } from '../../components/our-story/openingAlbumFixture';
 import { CompositionPreview } from './CompositionPreview';
 import { firstsReviewAlbum, reviewThroughFirsts } from './firstsReviewAlbum';
+import { homeReviewAlbum, reviewThroughHome } from './homeReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import {
   consecutiveReviewAlbum,
@@ -25,14 +26,16 @@ const reviewByChapter = new Map<string, ReviewAlbum>([
   ['2', reunionReviewAlbum],
   ['3', firstsReviewAlbum],
   ['4', travelReviewAlbum],
+  ['5', homeReviewAlbum],
 ]);
 const chapterAlbum = reviewByChapter.get(chapter ?? '');
 const earlierCuts = new Map<string, ReviewAlbum>([
   ['1-2', consecutiveReviewAlbum],
   ['1-3', reviewThroughFirsts],
+  ['1-4', reviewThroughTravel],
 ]);
 const combinedAlbum =
-  earlierCuts.get(params.get('chapters') ?? '') ?? reviewThroughTravel;
+  earlierCuts.get(params.get('chapters') ?? '') ?? reviewThroughHome;
 const reviewAlbum = chapterAlbum ?? combinedAlbum;
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel = chapterAlbum

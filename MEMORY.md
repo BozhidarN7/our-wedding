@@ -6,7 +6,8 @@
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
-- [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and intended travel phrasing for when a cleared recording is available.
+- [Chapter 5 review storyboard](docs/our-story-chapter-5-storyboard.md) records the home sequence, direct address to Сиси, and proposed caption and picture holds.
+- [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and picture marks through Chapter 5 for when a cleared recording is available.
 - [Revised cut](#revised-cut) records the current Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
@@ -29,6 +30,13 @@
 - **One authored model:** Both readers use the same pages. At widths below 48rem the manual reader turns a single page, and the cinematic renderer hides the facing print without changing timing. Desktop manual mode turns populated spreads with untimed in-page photo-group controls. Desktop cinema chooses the supporting print from the active opening artifact or earlier timeline intervals, not future beats. No new playback clock or asset was introduced.
 - **Local review:** `npm run prototype:story` serves Chapters 1–4 at `http://127.0.0.1:4173/`. The cover offers manual or cinematic entry, `/?manual` enters the manual-only cover, `/?chapter=1` through `/?chapter=4` isolate each chapter, and `/?compositions` remains a synthetic proof. The local cut is silent, and actual review derivatives stay in the ignored, loopback-only media directory.
 - **Verification:** Chromium at 390 × 844 reached all 13 pages in order in both modes. The manual photo-group controls exposed all 82 items. At 1440 × 900 all eight manual spreads were populated, and uninterrupted cinema showed 13 pages and all 82 items in 135.809 s with no empty settled side. Browser checks also covered no early cake reveal, pause/resume from the selected beat, backward seeking, and at 320 × 568 the reduced-motion note and keyboard turn, direct inspection of the final cake, and focus return. Lint, typecheck, both builds, 163 focused tests and 364 full-suite tests (one skipped) passed. Physical devices, Safari, screen readers and cleared audio were not verified.
+
+## Chapter 5 Review
+
+- **„Вкъщи“ is implemented for private editorial approval.** Two logical pages cover the September 2023 renovation, the unfinished and December-ready kitchen, the January 2024 move-in alongside the finished bedroom, and the supporting March 2025 graduation print. The new captions address Сиси directly as requested for this chapter. Exact lines and picture holds are proposed for approval. Chapters 1–4 retain their authored content.
+- **Duration and coverage.** Chapter 5 is 29.3 s with six individually recoverable photographs. Chapters 1–5 total 165.9 s and 88 distinct archive items including the note. The combined timeline adds the existing 0.8 s outgoing turn from Chapter 4 now that it has a destination. The Chapter 5 turn into a synthetic following leaf is verified in tests. The actual Chapter 6, full six-chapter duration, score and release approvals remain open.
+- **Review entry.** From the project, `npm run prototype:story` serves the combined cut at `http://127.0.0.1:4173/`. Use `/?chapter=5` for the chapter alone and `/?chapters=1-4` for the preceding cut. Both browsing and timed playback use the same authored pages. The local review stays silent. The coverage inventory and six derivatives are in the ignored local media directory.
+- **Verification.** Browser playback completed independently at 1440 × 900 and in sequence at 390 × 844. The uninterrupted combined run reached its final hold at approximately 166.0 s. The browser decoded and inspected all six prints, and manual page and photo-group controls were checked at 320 × 568. Automated verification passed typecheck, changed-file lint, both builds and 368 tests with one skipped. Repository-wide lint still flags the existing 303-line `StoryAlbumReader.tsx` maximum-lines violation.
 
 ## Implementation History
 
@@ -67,6 +75,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review the revised private Chapters 1–4 cut on a physical phone and desktop with the couple, and record their editorial and crop approval before any further chapter work. Chapters 5–6, score clearance and protected publication remain open and were not part of this revision.
+Review Chapter 5 alone and after Chapter 4 with the couple. Record approval of the home pacing, wording and crops before authoring Chapter 6. The earlier cut’s editorial review, score clearance and protected publication remain open.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.
