@@ -125,10 +125,6 @@
   text-wrap: balance;
 }
 
-.coverTitle:focus-visible {
-  outline-color: var(--imprint);
-}
-
 .coverTitle em {
   display: block;
 }
@@ -165,11 +161,13 @@
   box-shadow: 0.25rem 0.6rem 1.4rem -0.45rem #49303b57;
 }
 
-.leaves {
-  position: relative;
-  isolation: isolate;
+.leaf {
   display: grid;
+  align-content: center;
+  gap: var(--space-5);
+  min-inline-size: 0;
   min-block-size: clamp(23rem, 105vw, 32rem);
+  padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-6));
   border-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
   background:
     linear-gradient(90deg, #80604832, #80604810 0.55rem, transparent 1.6rem),
@@ -180,14 +178,6 @@
     0 2px var(--page),
     0 3px var(--paper-edge),
     0 4px var(--page);
-}
-
-.leaf {
-  display: grid;
-  align-content: center;
-  gap: var(--space-5);
-  min-inline-size: 0;
-  padding: var(--space-6) clamp(var(--space-4), 5vw, var(--space-6));
 }
 
 .leafHeading {
@@ -201,14 +191,14 @@
   text-wrap: balance;
 }
 
-.noteLeaf h2 {
+.book[data-layout='artifact'] h2 {
   font-size: clamp(2.125rem, 4vw, 2.8rem);
 }
-.birthdayLeaf h2 {
+.book[data-layout='pair'] h2 {
   font-size: clamp(1.9rem, 7.8vw, 2.6rem);
 }
 
-.leafHeading time {
+.leafHeading > .date {
   grid-row: 1;
   color: var(--muted-ink);
   font-size: var(--type-label);
@@ -240,6 +230,7 @@
   color: #33462a;
   font-size: clamp(1.375rem, 5vw, 2rem);
   line-height: 1.35;
+  white-space: pre-line;
   rotate: -2deg;
 }
 
@@ -255,11 +246,11 @@
   text-wrap: balance;
 }
 
-.letter {
-  justify-items: start;
+.book[data-layout='artifact'] .prints {
+  display: block;
 }
 
-.letterDate {
+.leafHeading[data-date-title='true'] h2 {
   display: grid;
   gap: var(--space-3);
   font-size: clamp(2.5rem, 7vw, 3.65rem);
@@ -268,30 +259,43 @@
   text-wrap: balance;
 }
 
-.letterDate::after {
+.leafHeading[data-date-title='true'] h2::after {
   content: '';
   inline-size: 2.5rem;
   border-block-start: 1px solid var(--color-dusty-rose);
 }
 
-.letter p {
+.caption {
   max-inline-size: var(--measure-copy);
   font-size: var(--type-lead);
   text-wrap: pretty;
 }
 
-.book[data-page='c01-p03-kiss'] .letter {
+.leaf[data-emphasize-date='true'] {
   padding-block-start: calc(var(--space-6) + var(--space-5));
 }
-.book[data-page='c01-p03-kiss'] .letterDate {
+.leaf[data-emphasize-date='true'] .leafHeading[data-date-title='true'] h2 {
   font-size: clamp(2.8rem, 8vw, 4.25rem);
 }
 
 .prints {
   display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.book[data-layout='pair'] .prints {
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
   align-items: end;
-  gap: var(--space-4);
+  justify-items: stretch;
+}
+
+.book[data-layout='pair'] .prints:has(> [data-role='hero']:first-child) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr);
+}
+
+.book[data-layout='scrapbook'] .prints {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
 .print {
@@ -299,6 +303,7 @@
   align-content: start;
   gap: var(--space-2);
   min-inline-size: 0;
+  inline-size: min(100%, 16.5rem);
   margin: 0;
   padding: 0.3rem 0.3rem var(--space-2);
   background: var(--color-warm-white);
@@ -308,10 +313,21 @@
   color: var(--text-heading);
 }
 
-.print[data-tone='portrait'] {
+@media (max-width: 51.99rem), (max-height: 37.99rem) {
+  .print[data-wide-only='true'] {
+    display: none;
+  }
+
+  .book[data-layout='pair'] .prints:has(> [data-wide-only='true']) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+}
+
+.print[data-role='supporting'] {
   rotate: -3deg;
 }
-.print[data-tone='cake'] {
+.book[data-layout='pair'] .print[data-role='hero'] {
   rotate: 2deg;
 }
 
@@ -338,7 +354,7 @@
   max-inline-size: 16ch;
 }
 
-.print[data-tone='cake'] .exposure {
+.book[data-layout='pair'] .print[data-role='hero'] .exposure {
   background: color-mix(in srgb, var(--cloth), #3b2b25 68%);
   color: var(--imprint);
 }
@@ -348,6 +364,40 @@
   font-size: var(--type-label);
   line-height: 1.45;
   text-align: center;
+}
+
+.readingControls {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  inline-size: min(100%, 24rem);
+}
+
+.progress {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: min(100%, 14rem);
+  block-size: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  block-size: 2px;
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--text-secondary) 72%, transparent);
+}
+
+.progress [data-past] {
+  background: var(--text-secondary);
+}
+
+.progress [aria-current='step'] {
+  block-size: 6px;
+  background: var(--text-heading);
 }
 
 .rail {
@@ -371,7 +421,8 @@
   cursor: pointer;
 }
 
-.rail .control {
+.rail .control,
+.exit {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -385,6 +436,11 @@
   font-weight: var(--weight-bold);
 }
 
+.exit {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
 .control svg {
   flex: none;
 }
@@ -394,7 +450,8 @@
 }
 
 @media (hover: hover) {
-  .rail .control:not(:disabled):hover {
+  .rail .control:not(:disabled):hover,
+  .exit:hover {
     background: var(--color-light-rose);
   }
 }
@@ -441,76 +498,29 @@
     font-size: 5rem;
   }
 
-  .book {
-    inline-size: 100%;
-    padding: 0.25rem 0.4rem 0.55rem;
-  }
-
-  .leaves {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-block-size: clamp(27rem, 56vh, 35rem);
-    background:
-      linear-gradient(
-        90deg,
-        transparent 47%,
-        #896d5424 49.3%,
-        #72513b43 49.95%,
-        #fffdfb8a 50.15%,
-        transparent 52.5%
-      ),
-      linear-gradient(115deg, #e4d2bb55, transparent 37%, #fffdfbb3 80%),
-      var(--page);
-  }
-
   .leaf {
-    grid-column: 2;
-    padding-inline: clamp(var(--space-6), 4.4vw, 4.5rem);
+    min-block-size: 30rem;
   }
 
   .note {
     min-block-size: 13rem;
   }
 
-  .birthdayLeaf {
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-rows: auto 1fr;
-    align-items: start;
-    column-gap: 0;
-    row-gap: var(--space-4);
-    padding-block: var(--space-6);
-    padding-inline: 0;
+  .book[data-layout='pair'] {
+    inline-size: min(100%, 34rem);
   }
 
-  .birthdayLeaf .leafHeading {
-    grid-column: 1;
-    justify-self: center;
-    padding-inline: var(--space-5);
-  }
-
-  .birthdayLeaf h2 {
+  .book[data-layout='pair'] h2 {
     font-size: clamp(2.3rem, 3.8vw, 3.375rem);
   }
 
-  .prints {
-    display: contents;
-  }
-
   .print {
-    justify-self: center;
-    inline-size: min(76%, 10.75rem);
     padding: 0.45rem 0.45rem var(--space-3);
   }
 
-  .print[data-tone='portrait'] {
-    grid-area: 2 / 1;
-    align-self: center;
-  }
-
-  .print[data-tone='cake'] {
-    grid-area: 1 / 2 / span 2;
-    align-self: center;
-    inline-size: min(72%, 16.5rem);
+  .book[data-layout='pair'] .print[data-role='supporting'] {
+    justify-self: center;
+    inline-size: min(100%, 10.75rem);
   }
 }
 
@@ -522,8 +532,19 @@
   .cover {
     min-block-size: 17rem;
   }
-  .leaves {
+  .leaf {
     min-block-size: 20rem;
+  }
+}
+
+@media (max-width: 28rem) and (max-height: 37rem) {
+  .desk {
+    gap: var(--space-4);
+    padding-block-start: var(--space-4);
+  }
+
+  .readingControls {
+    gap: var(--space-1);
   }
 }
 
@@ -534,7 +555,7 @@
   .cover {
     min-block-size: 22rem;
   }
-  .leaves {
+  .leaf {
     min-block-size: 24rem;
   }
 }

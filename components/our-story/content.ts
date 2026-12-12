@@ -2,6 +2,7 @@ type ImageAsset = {
   readonly kind: 'photo' | 'artifact';
   readonly description: string;
   readonly transcript?: string;
+  readonly printLabel?: string;
 } & (
   | { readonly approval: 'approved' | 'rejected' }
   | {
@@ -70,6 +71,8 @@ export type StoryPage = {
   readonly title?: string;
   // Authored display copy; an event can be dated to a month without a capture date.
   readonly date?: string;
+  readonly dateTime?: string;
+  readonly emphasizeDate?: true;
   readonly caption?: string;
   readonly beats: readonly StoryBeat[];
   readonly turn?: StoryTurn;
@@ -84,6 +87,12 @@ export type StoryChapter = {
 export type StoryAlbum = {
   readonly id: string;
   readonly title: string;
+  readonly cover?: {
+    readonly titleAccent: string;
+    readonly names: string;
+    readonly monogram: string;
+    readonly introduction: string;
+  };
   readonly assets: readonly StoryAsset[];
   readonly opening?: StoryTurn;
   readonly chapters: readonly StoryChapter[];

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { StoryAlbum, StoryAsset, StoryBeat, StoryPage } from './content';
+import { openingAlbumFixture } from './openingAlbumFixture';
 import {
   chapterOneFixture,
   groupedPhotosFixture,
@@ -46,6 +47,7 @@ function albumWithBeat(
 describe('validating Our Story content', () => {
   it('accepts the placeholder-only fixtures and permits a pure reveal or pure hold', () => {
     expect(validateContent(chapterOneFixture)).toEqual([]);
+    expect(validateContent(openingAlbumFixture)).toEqual([]);
     expect(validateContent(groupedPhotosFixture)).toEqual([]);
     expect(validateContent(montageFixture)).toEqual([]);
     expect(validateContent(albumWithBeat({ revealMs: 1000 }))).toEqual([]);
