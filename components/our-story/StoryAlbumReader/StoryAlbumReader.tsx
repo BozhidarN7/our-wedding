@@ -18,8 +18,13 @@ import {
   AlbumPhotoGroups,
   AlbumReadingRail,
 } from './albumControls';
-import { getReadingSpreads, renderAlbumPage } from './renderAlbumPage';
+import {
+  getReadingSpreads,
+  renderAlbumPage,
+  renderReadingSpread,
+} from './renderAlbumPage';
 import styles from './StoryAlbumReader.module.css';
+import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 
 type StoryAlbumReaderProps = {
@@ -51,6 +56,7 @@ export function StoryAlbumReader({
   const [reading, setReading] = useState<Reading | null>(
     initiallyOpen ? { index: 0, step: null } : null,
   );
+  const [backCoverOpen, setBackCoverOpen] = useState(false);
   const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
   const wide = useSyncExternalStore(
     subscribeToSpread,
@@ -89,6 +95,9 @@ export function StoryAlbumReader({
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
   const { cover } = album;
   const chapterPages = pages[0]?.page.desktopSpread === 'chapter';
+  const hasBackCover = !!album.endpaperTurn && index === pages.length - 1;
+  const lastBeat = (current?.page.beats.length ?? 1) - 1;
+  const atLastBeat = !!current && photoGroups[current.page.id] === lastBeat;
 
   useLayoutEffect(() => {
     if (lastIndex.current === index) return;
@@ -98,6 +107,10 @@ export function StoryAlbumReader({
   }, [index, firstPageTitleId]);
 
   function turn(direction: -1 | 1) {
+    if (backCoverOpen) {
+      if (direction === -1) setBackCoverOpen(false);
+      return;
+    }
     setReading((currentReading) => {
       if (
         !currentReading ||
@@ -121,6 +134,7 @@ export function StoryAlbumReader({
   function restartChapter(chapterId: string) {
     const target = pages.findIndex((page) => page.chapterId === chapterId);
     if (target < 0) return;
+    setBackCoverOpen(false);
     setPhotoGroups({});
     setReading({ index: target, step: null });
     lastIndex.current = target;
@@ -130,6 +144,7 @@ export function StoryAlbumReader({
     if (onExit) onExit();
     else {
       setReading(null);
+      setBackCoverOpen(false);
       setPhotoGroups({});
     }
   }
@@ -170,41 +185,8 @@ export function StoryAlbumReader({
     });
   }
 
-  function renderSpread(
-    { start: pageIndex, facing }: (typeof spreads)[number],
-    focus = false,
-  ) {
-    if (!wide) return { left: null, right: renderPage(pageIndex, focus) };
-    const { desktopSpread } = pages[pageIndex].page;
-    if (desktopSpread === 'chapter') {
-      return {
-        left: renderPage(pageIndex, focus, 'chapter-left'),
-        right: renderPage(pageIndex, false, 'chapter-right'),
-      };
-    }
-    if (desktopSpread === 'note-detail') {
-      return {
-        left: renderPage(pageIndex, focus, 'whole-note'),
-        right: renderPage(pageIndex, false, 'note-detail'),
-      };
-    }
-    if (desktopSpread === 'photo-pair') {
-      return {
-        left: renderPage(pageIndex, focus, 'first-photo'),
-        right: renderPage(pageIndex, false, 'last-photo'),
-      };
-    }
-    if (facing !== undefined) {
-      return {
-        left: renderPage(pageIndex, focus),
-        right: renderPage(facing, false, undefined, focus),
-      };
-    }
-    return {
-      left: renderPage(Math.max(0, pageIndex - 1), false, 'supporting'),
-      right: renderPage(pageIndex, focus),
-    };
-  }
+  const renderSpread = (target: (typeof spreads)[number], focus = false) =>
+    renderReadingSpread(target, wide, renderPage, pages, focus);
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (
@@ -238,26 +220,30 @@ export function StoryAlbumReader({
         {current && index !== null ? (
           <>
             <h1 className={styles.srOnly}>{album.title}</h1>
-            <div className={styles.book}>
-              <StoryPageTurn
-                {...renderSpread(spreads[spread], true)}
-                single={!wide}
-                destination={
-                  !nextSpread
-                    ? null
-                    : {
-                        direction: step === 1 ? 'forward' : 'backward',
-                        ...renderSpread(nextSpread),
-                        lifting: renderSpread(spreads[spread])[
-                          step === 1 || !wide ? 'right' : 'left'
-                        ],
-                      }
-                }
-                turned={spread}
-                remaining={spreads.length - 1 - spread}
-                onFinish={finishTurn}
-              />
-            </div>
+            {backCoverOpen ? (
+              <StoryBackCover />
+            ) : (
+              <div className={styles.book}>
+                <StoryPageTurn
+                  {...renderSpread(spreads[spread], true)}
+                  single={!wide}
+                  destination={
+                    !nextSpread
+                      ? null
+                      : {
+                          direction: step === 1 ? 'forward' : 'backward',
+                          ...renderSpread(nextSpread),
+                          lifting: renderSpread(spreads[spread])[
+                            step === 1 || !wide ? 'right' : 'left'
+                          ],
+                        }
+                  }
+                  turned={spread}
+                  remaining={spreads.length - 1 - spread}
+                  onFinish={finishTurn}
+                />
+              </div>
+            )}
             <div className={styles.readingControls}>
               <AlbumChapterProgress
                 current={current.chapterNumber}
@@ -276,6 +262,25 @@ export function StoryAlbumReader({
                 turning={step !== null}
                 turn={turn}
               />
+              {hasBackCover && step === null && (
+                <Button
+                  className={styles.control}
+                  onClick={() => {
+                    if (atLastBeat) setBackCoverOpen(!backCoverOpen);
+                    else
+                      setPhotoGroups((previous) => ({
+                        ...previous,
+                        [current.page.id]: lastBeat,
+                      }));
+                  }}
+                >
+                  {backCoverOpen
+                    ? 'Обратно към снимката'
+                    : atLastBeat
+                      ? 'Към задната корица'
+                      : 'Към предложението'}
+                </Button>
+              )}
               <Button
                 className={`${styles.control} ${styles.exit}`}
                 aria-keyshortcuts="Escape"

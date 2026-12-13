@@ -34,20 +34,32 @@ function createSession({
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),
   });
-  return { playback, music, timeline, scenes };
+  const preloaded = new Set<string>();
+  function preload(src: string) {
+    if (preloaded.has(src)) return;
+    preloaded.add(src);
+    const image = new Image();
+    image.onerror = () => preloaded.delete(src);
+    image.src = src;
+    void image.decode?.().catch(() => preloaded.delete(src));
+  }
+  return { playback, music, timeline, scenes, preload };
 }
 
-function preloadImage(src: string) {
-  const image = new Image();
-  image.src = src;
-  void image.decode?.().catch(() => {});
+const motionQuery = '(prefers-reduced-motion: reduce)';
+const prefersStill = () => window.matchMedia?.(motionQuery).matches ?? false;
+
+function subscribeToMotion(onChange: () => void) {
+  const query = window.matchMedia?.(motionQuery);
+  query?.addEventListener('change', onChange);
+  return () => query?.removeEventListener('change', onChange);
 }
 
 export function useOpeningPreviewSession(
   options: OpeningPreviewSessionOptions,
 ) {
-  const [{ playback, music, timeline, scenes }, setSession] = useState(() =>
-    createSession(options),
+  const [{ playback, music, timeline, scenes, preload }, setSession] = useState(
+    () => createSession(options),
   );
   const snapshot = useSyncExternalStore(
     playback.subscribe,
@@ -64,6 +76,23 @@ export function useOpeningPreviewSession(
   const sceneId = interval?.kind === 'beat' ? interval.id : outgoing?.id;
   const scene = sceneId ? scenes.get(sceneId) : undefined;
   const { album, resolveLocalImage } = options;
+  const reducedMotion = useSyncExternalStore(
+    subscribeToMotion,
+    prefersStill,
+    () => false,
+  );
+  const stillScene =
+    reducedMotion &&
+    !snapshot.showSettledBeat &&
+    scene?.prints[0]?.role === 'montage' &&
+    scene.reducedMotion === 'still'
+      ? [...scenes.values()].findLast(
+          (item) =>
+            item.interval.pageId === scene.interval.pageId &&
+            item.interval.startMs <= scene.interval.startMs &&
+            item.reducedMotionAnchor,
+        )
+      : undefined;
   const upcomingPageId =
     interval?.kind === 'opening'
       ? interval.toPageId
@@ -74,13 +103,27 @@ export function useOpeningPreviewSession(
       ? timeline.intervals.find(({ startMs }) => startMs === interval.endMs)
       : undefined;
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
-  const nextDissolveSrc =
-    nextScene?.transition === 'dissolve' &&
-    resolveLocalImage?.(nextScene.prints[0].asset.id)?.src;
-
   useEffect(() => {
-    if (nextDissolveSrc) preloadImage(nextDissolveSrc);
-  }, [nextDissolveSrc]);
+    if (!nextScene || !resolveLocalImage || nextScene.transition !== 'dissolve')
+      return;
+    const index = timeline.intervals.indexOf(nextScene.interval);
+    const lookahead = nextScene.prints[0]?.role === 'montage' ? 5 : 1;
+    for (const step of timeline.intervals.slice(index, index + lookahead)) {
+      if (step.kind !== 'beat' || step.pageId !== nextScene.interval.pageId)
+        break;
+      const upcoming = scenes.get(step.id);
+      const print = upcoming?.prints[0];
+      if (!print) continue;
+      if (
+        reducedMotion &&
+        print.role === 'montage' &&
+        !upcoming?.reducedMotionAnchor
+      )
+        continue;
+      const source = resolveLocalImage(print.asset.id);
+      if (source) preload(source.src);
+    }
+  }, [nextScene, preload, reducedMotion, resolveLocalImage, scenes, timeline]);
 
   useEffect(() => () => playback.exit(), [playback]);
 
@@ -89,16 +132,21 @@ export function useOpeningPreviewSession(
     const page = album.chapters
       .flatMap(({ pages }) => pages)
       .find(({ id }) => id === upcomingPageId);
+    if (!page) return;
+    const recap = page.beats[0].reducedMotionAnchor;
+    const beats = recap
+      ? page.beats.slice(0, reducedMotion ? 1 : 6)
+      : page.beats;
     const ids = new Set(
-      page?.beats.flatMap(({ composition }) =>
+      beats.flatMap(({ composition }) =>
         (composition.prints ?? []).map(({ assetId }) => assetId),
       ),
     );
     for (const id of ids) {
       const source = resolveLocalImage(id);
-      if (source) preloadImage(source.src);
+      if (source) preload(source.src);
     }
-  }, [album, upcomingPageId, resolveLocalImage]);
+  }, [album, preload, reducedMotion, upcomingPageId, resolveLocalImage]);
 
   function reset() {
     playback.exit();
@@ -119,6 +167,7 @@ export function useOpeningPreviewSession(
     timeline,
     scenes,
     scene,
+    stillScene,
     snapshot,
     reset,
     restartChapter,

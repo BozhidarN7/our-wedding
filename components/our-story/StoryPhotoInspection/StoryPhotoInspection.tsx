@@ -16,7 +16,7 @@ export function StoryPhotoInspection({
   description,
   revealControlsOnOpen,
 }: StoryPhotoInspectionProps) {
-  const { status, inspection } = useSyncExternalStore(
+  const { status, inspection, interval } = useSyncExternalStore(
     playback.subscribe,
     playback.getSnapshot,
     playback.getSnapshot,
@@ -32,7 +32,11 @@ export function StoryPhotoInspection({
   }, [open, inspection?.assetId, revealControlsOnOpen]);
 
   const navigation = playback.getPhotoInspection();
-  if (!navigation) return null;
+  if (
+    !navigation ||
+    (interval?.kind === 'page-turn' && interval.toPageId === null)
+  )
+    return null;
 
   const { index, photos } = navigation;
 

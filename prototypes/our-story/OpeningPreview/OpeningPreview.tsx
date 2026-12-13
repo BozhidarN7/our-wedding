@@ -40,6 +40,7 @@ export function OpeningPreview({
     timeline,
     scenes,
     scene,
+    stillScene,
     snapshot,
     reset,
     restartChapter,
@@ -57,7 +58,6 @@ export function OpeningPreview({
   const previewLabel = `${chapterLabel} · Локален преглед`;
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState(false);
-  const musicEnabled = musicStatus === 'enabled';
   const { interval, status, inspection } = snapshot;
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
@@ -76,7 +76,10 @@ export function OpeningPreview({
       timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
     );
   const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
-  const canGoBack = !!(adjacent && adjacent.previous);
+  const atClosing =
+    interval?.kind === 'page-turn' && interval.toPageId === null;
+  const canGoBack =
+    !!(adjacent && adjacent.previous) || (completed && atClosing);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
   const facingScene = getFacingScene(scenes, scene, chapterPages);
   const selectedPhoto = scene?.prints.find(
@@ -150,10 +153,10 @@ export function OpeningPreview({
     <Button
       className={`${readerStyles.control} ${styles.music}`}
       aria-label="Музика"
-      aria-pressed={musicEnabled}
+      aria-pressed={musicStatus === 'enabled'}
       onClick={music.toggle}
     >
-      Музика: {musicEnabled ? 'вкл.' : 'изкл.'}
+      Музика: {musicStatus === 'enabled' ? 'вкл.' : 'изкл.'}
     </Button>
   );
   const musicHint = (musicStatus === 'blocked' ||
@@ -185,7 +188,7 @@ export function OpeningPreview({
           album={album}
           playback={playback}
           snapshot={snapshot}
-          scene={scene}
+          scene={stillScene ?? scene}
           facingScene={facingScene}
           resolveLocalImage={resolveLocalImage}
         />
@@ -249,7 +252,7 @@ export function OpeningPreview({
             </nav>
             <p
               className={
-                pageNumber && !turnPaused && !completed
+                pageNumber && (atClosing || (!turnPaused && !completed))
                   ? readerStyles.srOnly
                   : styles.message
               }

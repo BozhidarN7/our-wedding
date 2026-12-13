@@ -83,6 +83,8 @@ export type StoryBeat = {
   readonly leftPrints?: number;
   readonly composition: StoryComposition;
   readonly reducedMotion: 'still' | 'cut' | 'fade';
+  // Hold this montage still until the next anchor when motion is reduced.
+  readonly reducedMotionAnchor?: true;
   readonly audioCues?: readonly StoryAudioCue[];
 };
 

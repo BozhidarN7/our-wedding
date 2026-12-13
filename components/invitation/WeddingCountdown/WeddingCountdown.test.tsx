@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { WeddingCountdown } from '.';
 
@@ -43,18 +37,15 @@ test('changes to the celebration message exactly at the wedding instant', () => 
   expect(vi.getTimerCount()).toBe(0);
 });
 
-test('guests can hide the changing numbers and return to the current time left', () => {
+test('keeps the countdown visible with only the wedding date beneath it', () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2027-05-15T13:59:50Z'));
   render(<WeddingCountdown />);
-  act(() => vi.advanceTimersByTime(0));
-
-  fireEvent.click(screen.getByRole('button', { name: 'Скрий отброяването' }));
-  expect(screen.queryByRole('timer')).toBeNull();
-  expect(vi.getTimerCount()).toBe(0);
-
   act(() => vi.advanceTimersByTime(3000));
-  fireEvent.click(screen.getByRole('button', { name: 'Покажи отброяването' }));
-  act(() => vi.advanceTimersByTime(0));
+
   expect(screen.getByRole('timer').textContent).toContain('07 секунди');
+  expect(screen.queryByRole('button')).toBeNull();
+  expect(
+    screen.getByText('На 15.05.2027 в 17:00 ч.').parentElement?.textContent,
+  ).toBe('На 15.05.2027 в 17:00 ч.');
 });

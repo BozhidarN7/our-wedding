@@ -2,6 +2,10 @@
   --desk: color-mix(in srgb, var(--color-warm-beige), #d6bfaa 23%);
   --cloth: color-mix(in srgb, var(--text-heading), var(--color-dusty-rose) 24%);
   --cloth-dark: color-mix(in srgb, var(--text-heading), #281821 35%);
+  --album-cloth:
+    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
+    var(--cloth);
+  --album-shadow-color: #49303b57;
   --imprint: #fff3df;
   --page: color-mix(in srgb, var(--color-warm-white), #e8d6be 22%);
   --paper-edge: color-mix(in srgb, var(--page), #ad8d72 42%);
@@ -86,10 +90,8 @@
   border: 1px solid var(--cloth);
   border-radius: var(--radius-small);
   padding: 0.26rem 0.48rem 1.16rem;
-  background:
-    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
-    var(--cloth);
-  box-shadow: 0.25rem 0.6rem 1.4rem -0.45rem #49303b57;
+  background: var(--album-cloth);
+  box-shadow: 0.25rem 0.6rem 1.4rem -0.45rem var(--album-shadow-color);
 }
 
 @media (min-width: 48rem) {

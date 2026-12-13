@@ -2,12 +2,12 @@
 
 ## Active Feature
 
-**„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The proposal photograph explains why the wedding is on **15 May**, exactly eight years after they became a couple. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.
+**„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The finale reprises 40 earlier photographs, holds on the proposal and explains why the wedding is on **15 May**, exactly eight years after they became a couple. The album closes onto the invitation’s live countdown. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
 - [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen.
-- [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the proposal, delayed date connection and final held photograph.
+- [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the recap, proposal, delayed date connection and countdown on the back cover.
 - [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
 - [Revised cut](#revised-cut) records the earlier Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
@@ -67,12 +67,17 @@
 - **Verification.** Chrome played and browsed all five prints at 1440 × 900, 390 × 844 and 320 × 568, with reduced motion at the smallest size. Checks covered photo decoding, title placement, caption visibility, the bedroom final hold and dash restart. Chrome also decoded Photo 57 in Chapter 4. Motion samples verified that the two supporting prints fade in while the kitchen holds and that reduced motion shows the settled group immediately. Lint, typecheck, both builds and Vitest passed (375 passed, one skipped).
 - **Review.** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=5` or add `&manual` for direct manual browsing. Next, approve the Bulgarian caption, hold lengths and framing, including the view from the blue room. The review photos are served locally. Physical devices, Safari, the cleared score, corresponding audio picture marks and publication approval remain open.
 
-## Chapter 6 Review
+## Chapter 6 private review
 
-- **„Пак е 15 май“ is implemented for private editorial approval.** One authored page uses the existing renderer and controller. The joined hands and ring register first. The 26 July 2026 proposal follows, then the 15 May 2019–2027 connection appears on the same photo and holds indefinitely. The new captions address Сиси directly. Previous chapters' photos and captions are unchanged.
-- **Duration and coverage.** Chapter 6 runs 26.0 s. The complete album runs 192.7 s (3:12.7) and plays 89 of 95 catalogued originals, including the note, across 16 pages. All 88 photographs in the cut have individual inspection positions. The local proposal derivative and coverage record are in the ignored media directory. The cleared track, final crop and publication approvals remain open.
-- **Verification.** Typecheck, changed-file lint, both builds and 372 tests passed, with one test skipped. Standalone Chrome playback, photo inspection and the final silent hold passed at 320 × 568, 740 × 360 and 1440 × 900. Manual reading passed at 320 × 568. Uninterrupted Chrome playback at 390 × 844 reached the final hold in 192.769 s, including the Chapter 5 handoff and 25.999 s of Chapter 6. Repository-wide lint still flags the existing maximum-lines violation in `StoryAlbumReader.tsx`.
-- **Review entry.** Use the default local review for the full album, `/?chapter=6` for the standalone chapter or `/?chapter=6&manual` for manual reading. Review the final Bulgarian wording and the silence-first pacing before approving the cut.
+- **„Предложението“ is ready for editorial review.** Forty distinct earlier pictures dissolve in quick succession, then an extended dissolve reveals Photo 85. The ring and joined hands hold through the proposal date and the eight-year connection. The last sheet folds onto the back cover, which uses the invitation’s live wedding countdown for 15 May 2027 at 17:00 Sofia time. The captions are in Bulgarian and address Сиси.
+- **Timing and coverage.** The 25.260 s recap, 8.500 s proposal and 1.400 s close total 35.160 s. The six-page preview compiles to 239.260 s with 93 distinct archive items including the note. Four authored recap stills replace the rapid image changes in reduced motion. All 41 photographs remain individually recoverable. The chapter reuses the existing loopback review derivatives. See the [storyboard](docs/our-story-chapter-6-storyboard.md) and the ignored local Chapter 6 coverage inventory.
+- **Verification.** Chrome at 1440 × 900, 390 × 844 and 320 × 568 decoded the active photos, checked the anchored title, the slow reveal and the close, confirmed the countdown advances, and exercised manual reading, inspection and chapter restart. The 320 × 568 check used reduced motion. Lint, typecheck, Vitest (375 passed, one skipped) and the standalone build passed. Next production built with webpack after Turbopack’s worker failed to bind in this environment. The standalone build contains no local photo files or media route.
+- **Review.** Open `/?chapter=6` or `/?chapter=6&manual` on the local preview. The final caption and picture selections, cleared score and matching cue marks, physical devices, Safari, crops and publication approval remain open.
+
+### Closing revision
+
+- The final sheet now acts as a rigid cover. It swings around the spine while the book recenters, with the countdown attached to its reverse. The same surface lands and remains visible. Reduced motion holds the proposal and cuts directly to the closed cover. Desktop and phone Chrome checks sampled the turn, confirmed a fixed position during a mid-fold pause and checked that the timer continues counting.
+- The homepage and back cover share the always-visible countdown. The wedding date is the last line, and the number labels stay on one line on the smallest review viewport. Review the new fold and captions together during the next private editorial pass.
 
 ## Implementation History
 
@@ -111,6 +116,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review Chapter 4’s Bulgarian captions, Paris-to-Venice rhythm and the handoff into the dated home scene with the couple before revising the audio picture marks.
+Review Chapter 6’s recap selection, Bulgarian captions and final close with the couple. Once the six-chapter picture edit is approved, revise the audio cue marks against the complete cut.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

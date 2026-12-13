@@ -177,6 +177,18 @@ export default defineConfig(({ command, isPreview }) => {
           root,
           fileURLToPath(new URL('../../app/globals.css', import.meta.url)),
           fileURLToPath(new URL('../../components/our-story', import.meta.url)),
+          fileURLToPath(
+            new URL(
+              '../../components/invitation/WeddingCountdown',
+              import.meta.url,
+            ),
+          ),
+          fileURLToPath(
+            new URL(
+              '../../components/invitation/wedding-content.ts',
+              import.meta.url,
+            ),
+          ),
           fileURLToPath(new URL('../../node_modules', import.meta.url)),
         ],
       },

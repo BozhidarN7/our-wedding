@@ -61,6 +61,7 @@ export function compileStoryCompositions(
             transition: beat.transition ?? 'reveal',
             revealMs: beat.revealMs ?? 0,
             reducedMotion: beat.reducedMotion,
+            reducedMotionAnchor: beat.reducedMotionAnchor,
             title: page.title,
             desktopSpread: page.desktopSpread,
             leftPrints: beat.leftPrints,

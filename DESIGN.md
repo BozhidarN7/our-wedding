@@ -194,7 +194,7 @@ Use paper layers for the interface and cinematic light for the artwork. Warm Bei
 ### Invitation Signatures
 
 - **Opening and couple scene:** the title unfolds along a thin rose crease before the hand-joining flourish. The 3D couple is decorative; the invitation uses static artwork where appropriate and does not depend on WebGL or motion for its text or actions.
-- **Countdown:** an oval, softly lit illustration pairs rose and sage tracks with tabular serif numerals. Keep the readable date and pause control independent of the tracing effects.
+- **Countdown:** an oval, softly lit illustration pairs rose and sage tracks with tabular serif numerals. Keep the live numbers and the wedding date readable independently of the tracing effects.
 - Keep the title reveal, countdown effects, and masthead transitions conditional on motion preference. Music stays opt-in.
 
 ## Do's and Don'ts

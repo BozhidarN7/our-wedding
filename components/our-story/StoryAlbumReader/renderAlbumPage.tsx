@@ -32,6 +32,50 @@ type AlbumPageProps = {
   groupControls?: ReactNode;
 };
 
+export function renderReadingSpread(
+  { start: pageIndex, facing }: ReturnType<typeof getReadingSpreads>[number],
+  wide: boolean,
+  renderPage: (
+    index: number,
+    focus?: boolean,
+    view?: AlbumPageProps['view'],
+    interactive?: boolean,
+  ) => ReactNode,
+  pages: readonly { page: StoryPage }[],
+  focus = false,
+) {
+  if (!wide) return { left: null, right: renderPage(pageIndex, focus) };
+  const { desktopSpread } = pages[pageIndex].page;
+  if (desktopSpread === 'chapter') {
+    return {
+      left: renderPage(pageIndex, focus, 'chapter-left'),
+      right: renderPage(pageIndex, false, 'chapter-right'),
+    };
+  }
+  if (desktopSpread === 'note-detail') {
+    return {
+      left: renderPage(pageIndex, focus, 'whole-note'),
+      right: renderPage(pageIndex, false, 'note-detail'),
+    };
+  }
+  if (desktopSpread === 'photo-pair') {
+    return {
+      left: renderPage(pageIndex, focus, 'first-photo'),
+      right: renderPage(pageIndex, false, 'last-photo'),
+    };
+  }
+  if (facing !== undefined) {
+    return {
+      left: renderPage(pageIndex, focus),
+      right: renderPage(facing, false, undefined, focus),
+    };
+  }
+  return {
+    left: renderPage(Math.max(0, pageIndex - 1), false, 'supporting'),
+    right: renderPage(pageIndex, focus),
+  };
+}
+
 export function renderAlbumPage({
   page,
   chapterTitle,

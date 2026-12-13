@@ -764,14 +764,22 @@
   }
 }
 
-.leaf:is([data-story-page='c02'], [data-story-page='c05'])
+.leaf:is(
+    [data-story-page='c02'],
+    [data-story-page='c05'],
+    [data-story-page='c06']
+  )
   .exposure:has(img:not([hidden])) {
   padding: 0;
   border: 0;
   background: transparent;
 }
 
-.leaf:is([data-story-page='c02'], [data-story-page='c05'])
+.leaf:is(
+    [data-story-page='c02'],
+    [data-story-page='c05'],
+    [data-story-page='c06']
+  )
   .exposure
   img:not([hidden]) {
   inline-size: auto;
@@ -884,5 +892,25 @@
   .leaf[data-story-page='c05'][data-composition='hero-with-support']
     .print[data-role='supporting'] {
     --print-height: 13svh;
+  }
+}
+
+.leaf[data-story-page='c06'][data-transition='dissolve'] .prints > .print {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+.leaf[data-story-page='c06'] .print[data-outgoing] {
+  opacity: calc(var(--outgoing) * min(1, 2 * (1 - var(--reveal))));
+}
+
+@media (max-width: 47.99rem) and (max-height: 38rem) {
+  .leaf[data-story-page='c06'][data-spread-side='right'] {
+    --shot-height: min(38svh, 15rem);
+  }
+
+  .leaf[data-story-page='c06'] .caption {
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
 }

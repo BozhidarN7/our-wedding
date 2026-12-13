@@ -10,6 +10,7 @@ import type {
 } from '@/components/our-story/content';
 import { followStoryAnimation } from '@/components/our-story/followStoryAnimation';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
+import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
@@ -34,11 +35,14 @@ export function StoryCinematicBook({
   const turning =
     interval?.kind === 'opening' || interval?.kind === 'page-turn';
   const turnId = turning && status !== 'completed' ? interval.id : undefined;
+  const closing = interval?.kind === 'page-turn' && interval.toPageId === null;
+  const closed = closing && status === 'completed';
   const front = !interval || interval.kind === 'opening';
   const chapterPage = scene?.desktopSpread === 'chapter';
   const split = chapterPage && scene.leftPrints !== undefined;
   const scenePosition =
     scene && (turnId ? scene.interval.endMs : scene.interval.startMs);
+  const book = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -46,6 +50,15 @@ export function StoryCinematicBook({
   useLayoutEffect(() => {
     if (!turnId || !sheet.current || !shade.current) return;
     const roll = gsap.timeline({ paused: true });
+    if (closing && book.current) {
+      // Drive the hinge and the book's recentering from the same fold.
+      roll.fromTo(
+        book.current,
+        { '--fold': 0 },
+        { '--fold': 1, duration: 1, ease: 'power2.inOut' },
+      );
+      return followStoryAnimation(playback, turnId, roll);
+    }
     roll
       .fromTo(
         sheet.current,
@@ -70,23 +83,28 @@ export function StoryCinematicBook({
         0.48,
       );
     return followStoryAnimation(playback, turnId, roll);
-  }, [playback, turnId]);
+  }, [playback, turnId, closing]);
 
   return (
     <div
+      ref={book}
       className={front ? styles.book : `${readerStyles.book} ${styles.book}`}
       data-book={front ? (turnId ? 'opening' : 'closed') : 'open'}
       data-story-turn={turnId}
+      data-story-closing={closing || undefined}
+      data-story-finished={closed || undefined}
       data-chapter-page={chapterPage || undefined}
     >
       {chapterPage && (
-        <h2 className={styles.chapterTitle}>{scene.chapterTitle}</h2>
+        <h2 className={styles.chapterTitle} hidden={closed}>
+          {scene.chapterTitle}
+        </h2>
       )}
       {!front && (split || facingScene) && (
         <div
           className={styles.facing}
           data-story-side="left"
-          aria-hidden={split ? undefined : true}
+          aria-hidden={closed || !split || undefined}
         >
           {split ? (
             <StoryPageComposition
@@ -119,7 +137,12 @@ export function StoryCinematicBook({
           <div ref={shade} className={styles.shade} />
         </div>
         <div className={styles.sheet} ref={sheet}>
-          <div className={styles.front}>
+          <div className={styles.front} aria-hidden={closed || undefined}>
+            {closing && chapterPage && (
+              <span className={styles.foldTitle} aria-hidden="true">
+                {scene.chapterTitle}
+              </span>
+            )}
             {front ? (
               <StoryAlbumCover
                 {...album}
@@ -139,7 +162,16 @@ export function StoryCinematicBook({
               />
             ) : null}
           </div>
-          {turnId && <div className={styles.back} aria-hidden="true" />}
+          {closing ? (
+            <div
+              className={`${styles.back} ${styles.hardcover}`}
+              inert={!closed}
+            >
+              <StoryBackCover />
+            </div>
+          ) : (
+            turnId && <div className={styles.back} aria-hidden="true" />
+          )}
         </div>
       </div>
     </div>
