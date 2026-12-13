@@ -1,10 +1,7 @@
 import type { StoryCompositionScene } from '@/components/our-story/composition';
 import type { StoryImageResolver } from '@/components/our-story/content';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
-import {
-  type StoryTimeline,
-  getAdjacentPages,
-} from '@/components/our-story/timeline';
+import type { StoryTimeline } from '@/components/our-story/timeline';
 
 type PreviewInterval = StoryTimeline['intervals'][number];
 
@@ -18,7 +15,6 @@ export function isChapterOneReview(interval: PreviewInterval | null) {
 
 export function subscribeToChapterOneMedia(
   playback: StoryPlayback,
-  timeline: StoryTimeline,
   scenes: ReadonlyMap<string, StoryCompositionScene>,
   resolve: StoryImageResolver,
 ) {
@@ -35,11 +31,7 @@ export function subscribeToChapterOneMedia(
       return [assetId];
     }),
   );
-  const aprilPage = getAdjacentPages(timeline, 'c01')?.next;
-  const aprilOpener = [...scenes.values()]
-    .find(({ interval }) => interval.pageId === aprilPage?.id)
-    ?.prints.find(({ assetId }) => assetId === 'a02-snow');
-  const retained = new Map<string, HTMLImageElement>();
+  const retained = createStoryMediaWindow(resolve);
   let previous: PreviewInterval | null = null;
   let previousStatus = playback.getSnapshot().status;
 
@@ -98,12 +90,22 @@ export function subscribeToChapterOneMedia(
           if (seen.has(id)) ids.add(id);
         }
       }
-      if (aprilOpener && index === shots.length - 1) {
-        add(aprilOpener);
-        priority.add(aprilOpener.assetId);
-      }
     }
 
+    retained.update(ids, priority);
+  }
+
+  const unsubscribe = playback.subscribeFrame(update);
+  update(false);
+  return () => {
+    unsubscribe();
+    retained.clear();
+  };
+}
+
+export function createStoryMediaWindow(resolve: StoryImageResolver) {
+  const retained = new Map<string, HTMLImageElement>();
+  function update(ids: ReadonlySet<string>, priority: ReadonlySet<string>) {
     const sources = new Map<string, boolean>();
     for (const id of ids) {
       const source = resolve(id);
@@ -131,12 +133,8 @@ export function subscribeToChapterOneMedia(
       void image.decode?.().catch(forget);
     }
   }
-
-  const unsubscribe = playback.subscribeFrame(update);
-  update(false);
-  return () => {
-    unsubscribe();
-    for (const image of retained.values()) image.onerror = null;
-    retained.clear();
+  return {
+    update,
+    clear: () => update(new Set(), new Set()),
   };
 }

@@ -1,0 +1,1 @@
+export { StoryManualPhoto } from './StoryManualPhoto';

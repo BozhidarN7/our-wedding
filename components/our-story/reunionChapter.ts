@@ -4,6 +4,14 @@ import type {
   StoryChapter,
   StoryPrint,
 } from './content';
+import {
+  april,
+  devin,
+  graduations,
+  proms,
+  reunionFilmBeats,
+  twoWeeks,
+} from './reunionFilm';
 
 const photo = (id: string, description: string): StoryAsset => ({
   id,
@@ -67,15 +75,6 @@ const heldHero = (assetId: keyof typeof descriptions): StoryPrint => ({
   role: 'hero',
 });
 
-const twoWeeks =
-  'Ковид пак ни раздели за месец. После имахме две цели седмици под един покрив и светът ни се събра там.';
-const proms =
-  'От моя бал до синята рокля на Сиси — две вечери, които още светят в албума ни.';
-const graduations =
-  'От последния звънец до дипломите — всяко сбогуване правеше място за още едно начало.';
-const devin =
-  'В Девин за пръв път тръгнахме на път заедно. Три дни, а още чуваме водата между скалите.';
-
 function beat(
   id: string,
   durationMs: number,
@@ -108,15 +107,9 @@ export const reunionChapter = {
     {
       id: 'c02',
       desktopSpread: 'chapter',
-      beats: [
-        beat(
-          'april.snow',
-          7000,
-          'Беше прекрасно да се видим отново след месец разделени заради ковид',
-          'single',
-          0,
-          print('a02-snow', 'hero'),
-        ),
+      beats: reunionFilmBeats,
+      manualBeats: [
+        beat('april.snow', 7000, april, 'single', 0, print('a02-snow', 'hero')),
         beat(
           'may.forehead',
           2000,

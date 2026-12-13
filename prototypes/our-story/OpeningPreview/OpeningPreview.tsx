@@ -76,7 +76,8 @@ export function OpeningPreview({
   const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const atClosing =
     interval?.kind === 'page-turn' && interval.toPageId === null;
-  const turnPaused = status === 'paused' && interval?.kind === 'page-turn';
+  const turnPaused =
+    !chapterPages && status === 'paused' && interval?.kind === 'page-turn';
   const canGoBack =
     Boolean(adjacent && adjacent.previous) || (completed && atClosing);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
@@ -183,7 +184,6 @@ export function OpeningPreview({
           snapshot={snapshot}
           scene={stillScene ?? scene}
           facingScene={getFacingScene(scenes, scene, chapterPages)}
-          scenes={scenes}
           reducedMotion={reducedMotion}
           resolveLocalImage={resolveLocalImage}
         />

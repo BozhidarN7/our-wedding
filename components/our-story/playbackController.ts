@@ -1,3 +1,4 @@
+import { type PlaybackClock, browserClock, isHidden } from './playbackClock';
 import {
   type StoryTimeline,
   getAdjacentPages,
@@ -6,11 +7,7 @@ import {
   resolvePosition,
 } from './timeline';
 
-export type PlaybackClock = {
-  now: () => number;
-  // Request one asynchronous frame; return its cancellation function.
-  requestFrame: (callback: () => void) => () => void;
-};
+export type { PlaybackClock } from './playbackClock';
 
 type PlaybackFrame = NonNullable<ReturnType<typeof resolvePosition>>;
 type PhotoPosition = StoryTimeline['photoPositions'][number];
@@ -41,25 +38,18 @@ export type PlaybackOptions = {
   clock?: PlaybackClock;
   // Optional readiness gate for the opening. Rejection returns to idle for retry.
   prepare?: (signal: AbortSignal) => Promise<void>;
+  preserveInspectionPosition?: (chapterId: string) => boolean;
 };
-
-const browserClock: PlaybackClock = {
-  now: () => performance.now(),
-  requestFrame(callback) {
-    const id = requestAnimationFrame(callback);
-    return () => cancelAnimationFrame(id);
-  },
-};
-
-function isHidden() {
-  return typeof document !== 'undefined' && document.hidden;
-}
 
 export type StoryPlayback = ReturnType<typeof createStoryPlayback>;
 
 export function createStoryPlayback(
   timeline: StoryTimeline,
-  { clock = browserClock, prepare }: PlaybackOptions = {},
+  {
+    clock = browserClock,
+    prepare,
+    preserveInspectionPosition,
+  }: PlaybackOptions = {},
 ) {
   const durationMs = getTotalDuration(timeline);
   if (!durationMs)
@@ -75,6 +65,7 @@ export function createStoryPlayback(
   };
   let frame: PlaybackFrame | null = null;
   let run: Run | undefined;
+  let inspectionReturn: PlaybackFrame | null = null;
   let preparation: AbortController | undefined;
   let playWhenPrepared = true;
 
@@ -142,6 +133,7 @@ export function createStoryPlayback(
     showSettledBeat = false,
   ) {
     const next = resolveFrame(positionMs);
+    inspectionReturn = null;
     stopRun();
     if (next.positionMs === durationMs) {
       publish('completed', next, null, false, true);
@@ -216,7 +208,7 @@ export function createStoryPlayback(
       frame &&
       (snapshot.status === 'paused' || snapshot.status === 'inspecting')
     ) {
-      moveTo(frame.positionMs, true);
+      moveTo((inspectionReturn ?? frame).positionMs, true);
     }
   }
 
@@ -246,12 +238,11 @@ export function createStoryPlayback(
   function getPhotoInspection() {
     if (!frame || frame.interval.kind === 'opening') return;
     const { status } = snapshot;
-    if (
-      status === 'completed'
-        ? frame.interval.kind !== 'beat'
-        : status !== 'paused' && status !== 'inspecting'
-    )
-      return;
+    const canInspect =
+      status === 'paused' ||
+      status === 'inspecting' ||
+      (status === 'completed' && frame.interval.kind === 'beat');
+    if (!canInspect) return;
 
     const photos = getPhotoPositions(timeline, frame.interval.pageId);
     const positionMs = frame.positionMs;
@@ -263,8 +254,13 @@ export function createStoryPlayback(
   }
 
   function selectPhoto(photo: PhotoPosition | undefined) {
-    if (photo)
-      publish('inspecting', resolveFrame(photo.positionMs), photo, true, true);
+    if (!photo) return;
+    if (
+      snapshot.status !== 'inspecting' &&
+      preserveInspectionPosition?.(photo.chapterId)
+    )
+      inspectionReturn = frame;
+    publish('inspecting', resolveFrame(photo.positionMs), photo, true, true);
   }
 
   function inspectPhoto(beatId: string, assetId: string) {
@@ -320,14 +316,15 @@ export function createStoryPlayback(
     getPhotoInspection,
     inspectPhoto,
     openInspection() {
-      if (snapshot.status === 'inspecting') return;
       const navigation = getPhotoInspection();
-      if (navigation) selectPhoto(navigation.photos[navigation.index]);
+      if (navigation && snapshot.status !== 'inspecting')
+        selectPhoto(navigation.photos[navigation.index]);
     },
     previousPhoto: () => stepPhoto(-1),
     nextPhoto: () => stepPhoto(1),
     closeInspection() {
-      if (snapshot.status === 'inspecting')
+      if (inspectionReturn) moveTo(inspectionReturn.positionMs, false);
+      else if (snapshot.status === 'inspecting')
         publish('paused', frame, snapshot.inspection);
     },
     replay() {

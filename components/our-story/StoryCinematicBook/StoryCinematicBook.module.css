@@ -72,16 +72,6 @@
   opacity: 0;
 }
 
-.underleaf[data-story-underleaf] {
-  overflow: clip;
-}
-
-.underleafContent,
-.underleaf[data-story-underleaf] .shade {
-  position: absolute;
-  inset: 0;
-}
-
 .sheet {
   position: relative;
   display: grid;
@@ -135,13 +125,6 @@
   }
 }
 
-@media (max-height: 30rem) and (orientation: landscape) {
-  .underleafContent {
-    /* The compact landscape leaf can't register with Chapter 2's spread. */
-    display: none;
-  }
-}
-
 @media (min-width: 48rem) and (min-height: 38rem) {
   .book[data-book='open'] {
     --opening-leaf-height: 31rem;
@@ -172,10 +155,6 @@
 
   .book[data-story-turn] .shade {
     opacity: 0 !important;
-  }
-
-  .underleafContent {
-    display: none;
   }
 }
 

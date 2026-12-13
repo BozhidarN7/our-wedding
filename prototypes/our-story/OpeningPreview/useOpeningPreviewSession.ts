@@ -3,6 +3,7 @@ import {
   isChapterOneReview,
   subscribeToChapterOneMedia,
 } from './chapterOneMedia';
+import { subscribeToReunionMedia } from './reunionMedia';
 import {
   type StoryCompositionScene,
   compileStoryCompositions,
@@ -38,7 +39,10 @@ function createSession({
 }: OpeningPreviewSessionOptions) {
   const timeline = compileTimeline(album);
   const scenes = compileStoryCompositions(album, timeline);
-  const playback = createStoryPlayback(timeline, { clock });
+  const playback = createStoryPlayback(timeline, {
+    clock,
+    preserveInspectionPosition: (chapterId) => chapterId === 'c02',
+  });
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),
   });
@@ -120,13 +124,21 @@ export function useOpeningPreviewSession(
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
   const chapterOneReview = isChapterOneReview(interval);
   useEffect(() => {
-    if (resolveLocalImage)
-      return subscribeToChapterOneMedia(
-        playback,
-        timeline,
-        scenes,
-        resolveLocalImage,
-      );
+    if (!resolveLocalImage) return;
+    const opening = subscribeToChapterOneMedia(
+      playback,
+      scenes,
+      resolveLocalImage,
+    );
+    const reunion = subscribeToReunionMedia(
+      playback,
+      timeline,
+      resolveLocalImage,
+    );
+    return () => {
+      opening?.();
+      reunion?.();
+    };
   }, [playback, timeline, scenes, resolveLocalImage]);
 
   useEffect(() => {
@@ -179,7 +191,14 @@ export function useOpeningPreviewSession(
   }, [approachingProposal, preload, resolveLocalImage]);
 
   useEffect(() => {
-    if (chapterOneReview || !upcomingPageId || !resolveLocalImage) return;
+    if (
+      chapterOneReview ||
+      interval?.chapterId === 'c02' ||
+      !upcomingPageId ||
+      upcomingPageId === 'c02' ||
+      !resolveLocalImage
+    )
+      return;
     const page = album.chapters
       .flatMap(({ pages }) => pages)
       .find(({ id }) => id === upcomingPageId);
@@ -200,6 +219,7 @@ export function useOpeningPreviewSession(
   }, [
     album,
     chapterOneReview,
+    interval?.chapterId,
     preload,
     reducedMotion,
     upcomingPageId,

@@ -43,7 +43,7 @@
 }
 
 @media (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
-  [data-story-status='inspecting'] .desk {
+  [data-story-status='inspecting'] .desk:not(:has([data-story-reunion-stage])) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     padding-block-start: var(--space-4);
@@ -196,5 +196,128 @@
     order: 0;
     inline-size: min(20vw, 12rem);
     margin-inline: 0;
+  }
+}
+
+:global([data-story-opening]):has([data-story-reunion-stage]) {
+  --reunion-matte: var(--color-warm-white);
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100dvh;
+  min-block-size: 0;
+  padding: 0;
+  background: var(--reunion-matte);
+}
+
+:global([data-story-opening]):has(
+  [data-story-reunion-stage][data-matte='paper']
+) {
+  --reunion-matte: var(--color-warm-beige);
+}
+
+:global([data-story-opening]):has(
+  [data-story-reunion-stage][data-matte='charcoal']
+) {
+  --reunion-matte: #252122;
+  --text-heading: #fff3e7;
+  --muted-ink: #eeddd1;
+  --text-secondary: #eeddd1;
+  --color-rose-brown: #eeddd1;
+  --color-light-rose: #513e43;
+  --control-surface: var(--reunion-matte);
+  --color-deep-rose: #fff3e7;
+  --color-warm-white: var(--reunion-matte);
+}
+
+:global([data-story-opening]):has([data-story-reunion-stage]) > header {
+  display: none;
+}
+
+.desk:has([data-story-reunion-stage]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  inline-size: 100%;
+  min-block-size: 0;
+  gap: 0;
+  padding: 0;
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--space-2);
+  inline-size: 100%;
+  padding: 0 max(0.35rem, env(safe-area-inset-right))
+    max(0.2rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-left));
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls > :is(ol, ul) {
+  order: -2;
+  flex-basis: min(15vw, 11rem);
+  gap: 0;
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls > nav {
+  display: flex;
+  inline-size: auto;
+  gap: 0;
+  border: 0;
+  padding: 0;
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls > nav p {
+  display: none;
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.desk:has([data-story-reunion-stage]) .cinemaControls > section {
+  padding: 0;
+  border: 0;
+}
+
+[data-story-status='inspecting']
+  .desk:has([data-story-reunion-stage])
+  .cinemaControls
+  > section {
+  order: -3;
+  flex-basis: 100%;
+}
+
+@media (max-width: 39rem) {
+  .desk:has([data-story-reunion-stage]) .cinemaControls {
+    position: relative;
+    gap: 0;
+  }
+
+  .desk:has([data-story-reunion-stage]) .cinemaControls > :is(ol, ul) {
+    flex-basis: 100%;
+    justify-content: center;
+    min-block-size: var(--control-size);
+    padding-inline: 0.6rem;
+  }
+
+  .desk:has([data-story-reunion-stage])
+    .cinemaControls:has(> section [aria-expanded='false'])
+    > :is(ol, ul) {
+    padding-inline-end: 9rem;
+  }
+
+  .desk:has([data-story-reunion-stage])
+    .cinemaControls
+    > section:not(:has([aria-expanded='true'])) {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: max(0.35rem, env(safe-area-inset-right));
+  }
+
+  .desk:has([data-story-reunion-stage]) .cinemaControls button {
+    font-size: 0.75rem;
+    padding-inline: 0.4rem;
   }
 }

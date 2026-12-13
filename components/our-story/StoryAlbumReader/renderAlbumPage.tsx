@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StoryAlbum, StoryImageResolver, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
+import { StoryManualPhoto } from '@/components/our-story/StoryManualPhoto';
 
 export function getReadingSpreads(pages: readonly StoryPage[], wide: boolean) {
   const spreads: { start: number; facing?: number }[] = [];
@@ -30,6 +31,7 @@ type AlbumPageProps = {
     | 'chapter-right';
   beatIndex?: number;
   groupControls?: ReactNode;
+  inspectPhotos?: boolean;
 };
 
 export function renderReadingSpread(
@@ -49,7 +51,7 @@ export function renderReadingSpread(
   if (desktopSpread === 'chapter') {
     return {
       left: renderPage(pageIndex, focus, 'chapter-left'),
-      right: renderPage(pageIndex, false, 'chapter-right'),
+      right: renderPage(pageIndex, false, 'chapter-right', focus),
     };
   }
   if (desktopSpread === 'note-detail') {
@@ -86,6 +88,7 @@ export function renderAlbumPage({
   view,
   beatIndex,
   groupControls,
+  inspectPhotos,
 }: AlbumPageProps) {
   const beat = page.beats.at(view === 'first-photo' ? 0 : (beatIndex ?? -1));
   const date = beat?.date === undefined ? page.date : beat.date;
@@ -235,6 +238,16 @@ export function renderAlbumPage({
               );
             }
 
+            const placeholder =
+              'placeholderLabel' in asset
+                ? asset.placeholderLabel
+                : 'Архивният материал не е показан';
+            const exposure = (
+              <>
+                {image}
+                <span>{placeholder}</span>
+              </>
+            );
             return (
               <figure
                 className={styles.print}
@@ -243,14 +256,18 @@ export function renderAlbumPage({
                 data-asset={asset.id}
                 key={asset.id}
               >
-                <div className={styles.exposure}>
-                  {image}
-                  <span>
-                    {'placeholderLabel' in asset
-                      ? asset.placeholderLabel
-                      : 'Архивният материал не е показан'}
-                  </span>
-                </div>
+                {inspectPhotos && asset.kind === 'photo' ? (
+                  <StoryManualPhoto
+                    source={source}
+                    description={asset.description}
+                    placeholder={placeholder}
+                    exposureClassName={styles.exposure}
+                  >
+                    {exposure}
+                  </StoryManualPhoto>
+                ) : (
+                  <div className={styles.exposure}>{exposure}</div>
+                )}
                 {(asset.printLabel || !source) && (
                   <figcaption>
                     {asset.printLabel ?? asset.description}

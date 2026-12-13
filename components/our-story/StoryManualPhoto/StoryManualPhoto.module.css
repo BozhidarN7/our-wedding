@@ -1,0 +1,73 @@
+.trigger {
+  inline-size: 100%;
+  border: 0;
+  cursor: zoom-in;
+}
+
+.trigger:is(:focus-visible, :hover) {
+  outline: 2px solid var(--text-heading);
+  outline-offset: -2px;
+}
+
+.detail {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  inline-size: min(94vw, 56rem);
+  block-size: min(94dvh, 60rem);
+  max-inline-size: none;
+  max-block-size: none;
+  margin: auto;
+  border: 1px solid var(--color-rose-brown);
+  padding: clamp(0.5rem, 2vmin, 1.25rem);
+  background: var(--color-warm-white);
+  color: var(--text-heading);
+  text-align: center;
+}
+
+.detail::backdrop {
+  background: #252122d9;
+}
+
+.title {
+  margin: 0;
+  font: 600 clamp(1.05rem, 3vmin, 1.65rem) / 1.2 var(--font-heading);
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  min-block-size: 0;
+  background: var(--color-warm-beige);
+}
+
+.photo img:not([hidden]) {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: contain;
+}
+
+.photo:has(img:not([hidden])) > span {
+  display: none;
+}
+
+.close {
+  justify-self: center;
+  min-block-size: var(--control-size);
+  border: 1px solid var(--color-rose-brown);
+  border-radius: var(--radius-small);
+  padding-inline: var(--space-3);
+  background: transparent;
+  color: var(--text-heading);
+  font: 700 var(--type-small) / 1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--text-heading);
+  outline-offset: 2px;
+}

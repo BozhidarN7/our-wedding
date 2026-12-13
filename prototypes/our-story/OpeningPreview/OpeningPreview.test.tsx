@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -45,11 +46,14 @@ const side = (name: 'left' | 'right') =>
   book()?.querySelector<HTMLElement>(`[data-story-side="${name}"]`);
 const stage = () =>
   main().querySelector<HTMLElement>('[data-story-proposal-stage]');
+const reunion = () =>
+  main().querySelector<HTMLElement>('[data-story-reunion-stage]');
 const page = () =>
   stage() ??
+  reunion() ??
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
-const assets = (root: ParentNode = book()) =>
+const assets = (root: ParentNode = reunion() ?? book()) =>
   Array.from(
     root.querySelectorAll(
       'figure[data-asset]:not([data-outgoing], [data-memory-layer])',
@@ -671,20 +675,29 @@ it.each([
     [
       [0, 7000, 'a02-snow'],
       [7000, 9000, 'a02-forehead'],
-      [9000, 14_000, 'a02-pizza'],
+      [9000, 11_350, 'a02-hearts'],
+      [11_350, 14_000, 'a02-pizza'],
       [14_000, 16_400, 'a02-prom'],
-      [16_400, 21_200, 'a03-prom-fountain'],
-      [21_200, 26_000, 'a03-prom-hands'],
+      [16_400, 17_850, 'a03-prom-mirror'],
+      [17_850, 21_200, 'a03-prom-fountain'],
+      [21_200, 22_650, 'a03-prom-rail'],
+      [22_650, 26_000, 'a03-prom-hands'],
       [26_000, 30_400, 'a03-prom-portrait'],
-      [30_400, 33_400, 'a03-school-evergreen'],
-      [33_400, 37_400, 'a05-graduation'],
+      [30_400, 31_800, 'a03-school-mirror'],
+      [31_800, 33_400, 'a03-school-evergreen'],
+      [33_400, 35_350, 'a03-diploma'],
+      [35_350, 37_400, 'a05-graduation'],
       [37_400, 42_400, 'a03-devin-boardwalk'],
-      [42_400, 45_700, 'a03-devin-trail'],
-      [45_700, 49_000, 'a03-devin-lookout'],
+      [42_400, 44_050, 'a03-devin-ridge'],
+      [44_050, 45_700, 'a03-devin-trail'],
+      [45_700, 46_800, 'a03-devin-kiss'],
+      [46_800, 47_900, 'a03-devin-tree'],
+      [47_900, 49_000, 'a03-devin-lookout'],
       [49_000, 54_000, 'a03-devin-valley'],
-      [54_000, 57_000, 'a02-devin-platform'],
+      [54_000, 55_500, 'a03-devin-gorge'],
+      [55_500, 57_000, 'a02-devin-platform'],
     ],
-    'a03-devin-valley',
+    'a02-devin-platform',
   ],
   [
     3,
@@ -752,7 +765,7 @@ it.each([
         expect(page().querySelector('time')).toBeNull();
       advance(to - from - 1);
       expect(assets(page()), `at ${to - 1} ms`).toContain(photoId);
-      expect(book().dataset.storyTurn).toBeUndefined();
+      expect(book()?.dataset.storyTurn).toBeUndefined();
       expect(main().dataset.storyStatus).toBe('playing');
       position = to - 1;
     }
@@ -798,7 +811,9 @@ it.each(isolatedChapters)(
       }
       click('Продължи');
       if (positions.length)
-        expect(page().dataset.beat).toBe(positions.at(-1)?.beatId);
+        expect(page().dataset.beat).toBe(
+          number === 2 ? positions[0].beatId : positions.at(-1)?.beatId,
+        );
       if (index < timeline.pages.length - 1) click('Напред');
     }
     expect(recovered.sort()).toEqual(
@@ -878,14 +893,23 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       );
       continue;
     }
+    if (interval.chapterId === 'c02') {
+      expect(reunion()).toBeTruthy();
+      expect(book()).toBeNull();
+      const current = assets(reunion()!);
+      if (interval.kind === 'beat') {
+        expect(page().dataset.beat).toBe(interval.id);
+        for (const asset of current) seen.add(asset);
+      } else {
+        expect(current).toEqual(['a02-devin-platform']);
+      }
+      continue;
+    }
     expect(side('left'), interval.id).toBeTruthy();
     expect(side('right'), interval.id).toBeTruthy();
     const right = assets(side('right')!);
     const left = assets(side('left')!);
-    if (
-      ['c02', 'c03', 'c04', 'c05'].includes(interval.chapterId) &&
-      !left.length
-    ) {
+    if (['c03', 'c04', 'c05'].includes(interval.chapterId) && !left.length) {
       expect(
         side('left')?.querySelector('article > p')?.textContent,
       ).toBeTruthy();
@@ -910,7 +934,9 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
         }
       }
     } else {
-      expect(book().dataset.storyTurn).toBe(interval.id);
+      expect(book().dataset.storyTurn).toBe(
+        interval.chapterId === 'c01' ? interval.id : undefined,
+      );
       expect(
         right.every((asset) => seen.has(asset)),
         interval.id,
@@ -962,7 +988,8 @@ it('turns from the actual travel chapter into home and back with pause preserved
   expect(page().dataset.beat).toBe('c04.venice');
   expect(within(page()).getByText(/На мост във Венеция/i)).toBeTruthy();
   advance(800);
-  expect(book().dataset.storyTurn).toBe('c04.turn');
+  expect(main().dataset.storyInterval).toBe('c04.turn');
+  expect(book().dataset.storyTurn).toBeUndefined();
   expect(assets(page())).toContain('a04-venice');
   expect(within(page()).queryByText('Нашият дом')).toBeNull();
   advance(1);
@@ -985,7 +1012,8 @@ it('turns from home through all 40 unique reprises, then holds the proposal and 
   advance(188_900);
   expect(assets(page())).toEqual(['a05-bedroom-before', 'a05-bedroom-ready']);
   advance(4300);
-  expect(book().dataset.storyTurn).toBe(homeOutgoingTurn.id);
+  expect(main().dataset.storyInterval).toBe(homeOutgoingTurn.id);
+  expect(book().dataset.storyTurn).toBeUndefined();
   advance(800);
   const chapterStart = 194_000;
   let position = chapterStart;
@@ -1315,18 +1343,10 @@ it.each([false, true])(
     expect(assets()).not.toContain('a02-snow');
     expect(book().dataset.storyTurn).toBeUndefined();
     advance(401);
-    const turn = book().dataset.storyTurn;
-    expect(turn).toBeTruthy();
+    expect(main().dataset.storyInterval).toMatch(/turn$/);
+    expect(book().dataset.storyTurn).toBeUndefined();
     expect(assets()).toContain('a03-new-year');
-    const snow = book().querySelector('[data-asset="a02-snow"]');
-    if (!reducedMotion) expect(snow).toBeTruthy();
-    if (snow) {
-      const underleaf = snow.closest('[data-story-underleaf]');
-      expect(underleaf?.getAttribute('aria-hidden')).toBe('true');
-      expect(underleaf?.hasAttribute('inert')).toBe(true);
-      const image = snow.querySelector('img')!;
-      expect(screen.queryByRole('img', { name: image.alt })).toBeNull();
-    }
+    expect(assets()).not.toContain('a02-snow');
     expect(screen.queryByRole('heading', reunionTitle)).toBeNull();
     expect(
       progress()
@@ -1335,18 +1355,15 @@ it.each([false, true])(
     ).toBe('step');
     click('Пауза');
     advance(60_000);
-    expect(book().dataset.storyTurn).toBe(turn);
-    expect(screen.getByRole('status').textContent).toBe(
-      'Обръщането е на пауза',
-    );
+    expect(book().dataset.storyTurn).toBeUndefined();
+    expect(assets()).toContain('a03-new-year');
     click('Продължи');
     advance(399);
-    expect(book().dataset.storyTurn).toBe(turn);
+    expect(assets()).toContain('a03-new-year');
     advance(1);
-    expect(book().dataset.storyTurn).toBeUndefined();
+    expect(book()).toBeNull();
     expect(screen.getByRole('heading', reunionTitle)).toBeTruthy();
     expect(assets()).toEqual(['a02-snow']);
-    expect(book().querySelector('[data-story-underleaf]')).toBeNull();
     expect(
       progress().getAllByRole('button')[1].getAttribute('aria-current'),
     ).toBe('step');
@@ -1370,30 +1387,86 @@ it.each([false, true])(
   },
 );
 
-it('keeps the reunion caption opposite the snow photo and stages the May prints on the same spread', () => {
+it('keeps the manual reunion on a spread with grouped, untimed photos', async () => {
   viewport(true);
-  const advance = renderPreview({
-    album: reunionReviewAlbum,
-    firstChapterNumber: 2,
-  });
-  click(start);
+  renderPreview({ album: reunionReviewAlbum, firstChapterNumber: 2 });
+  click(browse);
   const heading = screen.getByRole('heading', { name: 'Отново заедно' });
-  expect(assets(side('left')!)).toEqual([]);
-  expect(assets(side('right')!)).toEqual(['a02-snow']);
-  expect(side('left')?.querySelector('article > p')?.textContent).toBe(
-    'Беше прекрасно да се видим отново след месец разделени заради ковид',
-  );
-  advance(7000);
-  expect(assets(side('right')!)).toEqual(['a02-forehead']);
-  advance(2000);
-  expect(assets(side('left')!)).toEqual(['a02-hearts', 'a02-pizza']);
   expect(
-    side('right')
-      ?.querySelector('[data-asset="a02-forehead"]')
-      ?.getAttribute('data-entrance'),
-  ).toBe('held');
+    main().querySelector('[data-book-side="left"] article > p')?.textContent,
+  ).toBe('Беше прекрасно да се видим отново след месец разделени заради ковид');
+  expect(assets(main())).toEqual(['a02-snow']);
+  const trigger = screen.getByRole('button', {
+    name: /Разгледай снимката:.*снега/,
+  });
+  const popoverStyle = document.createElement('style');
+  popoverStyle.textContent = '[popover] { display: block !important }';
+  document.head.append(popoverStyle);
+  Object.defineProperty(Element.prototype, 'getAnimations', {
+    configurable: true,
+    value: () => [],
+  });
+  try {
+    trigger.focus();
+    const agent = createAgent();
+    await act(async () => {
+      const result = await agent.act({
+        steps: [{ ref: trigger.getAttribute('aria-label')!, action: 'press' }],
+      });
+      expect(result.ok, result.error?.message).toBe(true);
+    });
+    const detail = await screen.findByRole('dialog', { name: /снега/ });
+    fireEvent.click(
+      within(detail).getByRole('button', { name: 'Затвори снимката' }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+  } finally {
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
+    popoverStyle.remove();
+  }
+  click('Следваща снимка или група');
+  expect(assets(main())).toEqual(['a02-forehead']);
+  click('Следваща снимка или група');
+  expect(assets(main())).toEqual(['a02-hearts', 'a02-pizza', 'a02-forehead']);
+  const recovered = new Set(['a02-snow', ...assets(main())]);
+  for (let index = 3; index < 14; index++) {
+    click('Следваща снимка или група');
+    assets(main()).forEach((asset) => recovered.add(asset));
+  }
+  expect(recovered.size).toBe(23);
   expect(screen.getByRole('heading', { name: 'Отново заедно' })).toBe(heading);
-  expect(book().dataset.storyTurn).toBeUndefined();
+});
+
+it('restores a paused boardwalk frame after inspection and holds the platform until the Chapter 3 cut', () => {
+  viewport(false, false);
+  const album = chapterPageReview(completeReviewAlbum);
+  const create = vi.spyOn(playbackController, 'createStoryPlayback');
+  const advance = renderPreview({ album, resolveLocalImage });
+  const playback = create.mock.results[0].value;
+  click(start);
+  advance(33_200 + 39_800);
+  const boardwalk = () => reunion()?.querySelector<HTMLImageElement>('img');
+  const pose = boardwalk()?.style.transform;
+  expect(pose).toContain('scale(');
+  click('Пауза');
+  expect(boardwalk()?.style.transform).toBe(pose);
+  click('Разгледай снимките');
+  expect(boardwalk()?.style.transform).toBe('none');
+  click('Следваща снимка');
+  expect(assets()).toEqual(['a03-devin-ridge']);
+  click('Затвори прегледа');
+  expect(playback.getFrame()?.positionMs).toBe(73_000);
+  expect(boardwalk()?.style.transform).toBe(pose);
+  act(() => playback.seek(90_999));
+  expect(assets()).toEqual(['a02-devin-platform']);
+  expect(screen.getByRole('heading', { name: 'Отново заедно' })).toBeTruthy();
+  act(() => playback.seek(91_000));
+  expect(reunion()).toBeNull();
+  expect(assets(page())).toContain('a03-sea-fridge');
+  click('Отначало: Отново заедно');
+  expect(assets()).toEqual(['a02-snow']);
+  expect(main().dataset.storyStatus).toBe('paused');
 });
 
 it('browses all 13 Chapter 1 shots without a duplicate basket stop and restarts at the note', () => {

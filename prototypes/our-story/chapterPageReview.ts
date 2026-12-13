@@ -281,6 +281,7 @@ export function chapterPageReview<Cover extends StoryAlbum['cover']>(
           id,
           desktopSpread: 'chapter',
           turn: pages.at(-1)?.turn,
+          manualBeats: pages.length === 1 ? pages[0].manualBeats : undefined,
           beats:
             id === 'c01'
               ? firstMemories

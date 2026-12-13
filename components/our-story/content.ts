@@ -124,6 +124,7 @@ export type StoryPage = {
   readonly emphasizeDate?: true;
   readonly caption?: string;
   readonly beats: readonly StoryBeat[];
+  readonly manualBeats?: readonly StoryBeat[];
   readonly turn?: StoryTurn;
 };
 

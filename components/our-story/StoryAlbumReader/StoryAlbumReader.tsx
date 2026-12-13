@@ -72,7 +72,7 @@ export function StoryAlbumReader({
 
   const pages = album.chapters.flatMap((chapter, chapterIndex) =>
     chapter.pages.map((page) => ({
-      page,
+      page: page.manualBeats ? { ...page, beats: page.manualBeats } : page,
       chapterTitle: chapter.title,
       chapterId: chapter.id,
       chapterNumber: firstChapterNumber + chapterIndex,
@@ -82,18 +82,17 @@ export function StoryAlbumReader({
     pages.map(({ page }) => page),
     wide,
   );
-  const spread = reading
-    ? spreads.findLastIndex(({ start }) => start <= reading.index)
-    : -1;
+  const spread = spreads.findLastIndex(
+    ({ start }) => start <= (reading?.index ?? -1),
+  );
   const index = spreads[spread]?.start ?? null;
   const nextSpread = reading?.step ? spreads[spread + reading.step] : undefined;
   const step = nextSpread && reading ? reading.step : null;
   const current = index === null ? null : pages[index];
   const pageNumber = (index ?? 0) + 1;
-  const facingIndex = spreads[spread]?.facing;
-  const facing = facingIndex === undefined ? null : pages[facingIndex];
+  const facing = pages[spreads[spread]?.facing ?? -1];
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
-  const { cover } = album;
+  const { cover, title } = album;
   const chapterPages = pages[0]?.page.desktopSpread === 'chapter';
   const hasBackCover = !!album.endpaperTurn && index === pages.length - 1;
   const lastBeat = (current?.page.beats.length ?? 1) - 1;
@@ -169,7 +168,9 @@ export function StoryAlbumReader({
       view,
       beatIndex:
         chapterPage || (!view && !page.desktopSpread) ? group : undefined,
+      inspectPhotos: interactive && !step && !!page.manualBeats,
       groupControls: interactive &&
+        view !== 'chapter-right' &&
         (chapterPage || (!view && !page.desktopSpread)) &&
         page.beats.length > 1 && (
           <AlbumPhotoGroups
@@ -192,6 +193,8 @@ export function StoryAlbumReader({
     if (
       !current ||
       event.defaultPrevented ||
+      (event.target instanceof Element &&
+        event.target.closest('[data-story-photo-detail]')) ||
       isComposing(event.nativeEvent) ||
       event.altKey ||
       event.ctrlKey ||
@@ -212,14 +215,14 @@ export function StoryAlbumReader({
   return (
     <main className={styles.shell} onKeyDown={handleKeyDown}>
       <header className={styles.masthead}>
-        <p>{cover?.names ?? album.title}</p>
+        <p>{cover?.names ?? title}</p>
         {previewLabel && <p>{previewLabel}</p>}
       </header>
 
       <div className={styles.desk}>
         {current && index !== null ? (
           <>
-            <h1 className={styles.srOnly}>{album.title}</h1>
+            <h1 className={styles.srOnly}>{title}</h1>
             {backCoverOpen ? (
               <StoryBackCover />
             ) : (
@@ -292,11 +295,7 @@ export function StoryAlbumReader({
           </>
         ) : (
           <>
-            <StoryAlbumCover
-              title={album.title}
-              cover={cover}
-              titleId={titleId}
-            />
+            <StoryAlbumCover title={title} cover={cover} titleId={titleId} />
             <div className={styles.entry}>
               {cover && <p>{cover.introduction}</p>}
               <Button

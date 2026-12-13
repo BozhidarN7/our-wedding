@@ -153,7 +153,7 @@ test('entry warms only the note, June portrait and their next two new images wit
   ]);
 });
 
-test('warms the signature together before the basket and only the April opener for the turn', () => {
+test('warms the signature together before the basket and the first two reunion exposures for the cut', () => {
   const media = setup();
   media.start();
   for (const [id] of pictures.slice(0, 6)) media.advanceTo(`c01.${id}`);
@@ -175,18 +175,18 @@ test('warms the signature together before the basket and only the April opener f
     'a01-first-new-year',
     'a03-new-year',
     'a02-snow',
+    'a02-forehead',
   ]);
   expect(media.requested()).toEqual([
     ...pictures.map(([, asset]) => asset),
     'a02-snow',
+    'a02-forehead',
   ]);
   const april = media.result.current.timeline.intervals.find(
     ({ kind, chapterId }) => kind === 'beat' && chapterId === 'c02',
   )!;
   media.advanceTo(april.id);
-  expect(
-    media.images.find(({ src }) => src === 'a02-snow')?.onerror,
-  ).toBeNull();
+  expect(media.retained()).toEqual(['a02-snow', 'a02-forehead', 'a02-hearts']);
 });
 
 test('seeks trim the window and exit releases it, even with pending decodes', async () => {
@@ -232,4 +232,35 @@ test('keeps Chapter 6 proposal and initial recap warming on direct entry', () =>
       )
       .filter((id, index, ids) => ids.indexOf(id) === index),
   ]);
+});
+
+test('retains the boardwalk, warms four woodland cuts, and narrows the window on a direct valley seek', () => {
+  const media = setup();
+  media.start();
+  media.advanceTo('c02.devin.boardwalk');
+  expect(media.retained()).toEqual([
+    'a03-devin-boardwalk',
+    'a03-devin-ridge',
+    'a03-devin-trail',
+    'a03-devin-kiss',
+    'a03-devin-tree',
+  ]);
+  media.advanceTo('c02.devin.trail');
+  expect(media.retained()).toEqual([
+    'a03-devin-boardwalk',
+    'a03-devin-trail',
+    'a03-devin-kiss',
+    'a03-devin-tree',
+    'a03-devin-lookout',
+    'a03-devin-valley',
+  ]);
+  media.seek('c02.devin.valley');
+  expect(media.retained()).toEqual([
+    'a03-devin-valley',
+    'a03-devin-gorge',
+    'a02-devin-platform',
+    'a03-sea-fridge',
+  ]);
+  media.seek('c01.note');
+  expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
 });
