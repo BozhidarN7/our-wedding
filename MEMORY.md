@@ -12,6 +12,7 @@
 - [Revised cut](#revised-cut) records the earlier Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
+- [Cinematic Creative Director](.kilo/agent/cinematic-creative-director.md) is a selectable, planning-only Kilo agent for directing a specified chapter. Kilo CLI discovery was verified. A live chapter run remains untested; the first use should name the chapter and check photo coverage against its current inventory.
 
 ## Chapter 4 private review
 
