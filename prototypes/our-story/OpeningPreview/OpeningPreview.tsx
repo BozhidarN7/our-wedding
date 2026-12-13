@@ -6,6 +6,7 @@ import {
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
+import { StoryTravelStage } from '@/components/our-story/StoryTravelStage';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
 import {
   AlbumArrow,
@@ -29,9 +30,7 @@ type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
 export function OpeningPreview({
   album = cinematicOpeningFixture,
   firstChapterNumber = 1,
-  clock,
-  resolveLocalImage,
-  resolveScore,
+  ...options
 }: OpeningPreviewProps) {
   const {
     playback,
@@ -45,14 +44,10 @@ export function OpeningPreview({
     reset,
     restartChapter,
     opticalStage,
+    travelStage,
     pausedMessage,
     photoDescription,
-  } = useOpeningPreviewSession({
-    album,
-    clock,
-    resolveLocalImage,
-    resolveScore,
-  });
+  } = useOpeningPreviewSession({ album, ...options });
   const chapterCount = album.chapters.length;
   const chapterLabel =
     chapterCount === 1
@@ -102,7 +97,7 @@ export function OpeningPreview({
         album={album}
         previewLabel={previewLabel}
         firstChapterNumber={firstChapterNumber}
-        resolveLocalImage={resolveLocalImage}
+        resolveLocalImage={options.resolveLocalImage}
         initiallyOpen
         onExit={() => {
           focusTarget.current = browseButton;
@@ -143,7 +138,7 @@ export function OpeningPreview({
     event.preventDefault();
   }
 
-  const soundControl = resolveScore && (
+  const soundControl = options.resolveScore && (
     <Button
       className={`${readerStyles.control} ${styles.music}`}
       aria-label="Музика"
@@ -173,7 +168,9 @@ export function OpeningPreview({
       </header>
       <div className={`${readerStyles.desk} ${styles.desk}`}>
         {pageId && <h1 className={readerStyles.srOnly}>{album.title}</h1>}
-        {opticalStage ? (
+        {travelStage ? (
+          <StoryTravelStage {...travelStage} />
+        ) : opticalStage ? (
           <StoryAdventuresStage {...opticalStage} />
         ) : (
           <StoryCinematicBook {...book} />
@@ -186,7 +183,7 @@ export function OpeningPreview({
               playback={playback}
               description={photoDescription}
               revealControlsOnOpen
-              reserveTriggerSpace={!!opticalStage}
+              reserveTriggerSpace={!!opticalStage || !!travelStage}
             />
             <div className={styles.transport}>
               <Button
@@ -242,6 +239,7 @@ export function OpeningPreview({
             <p
               className={
                 opticalStage ||
+                travelStage ||
                 (pageNumber && (atClosing || (!pausedMessage && !completed)))
                   ? readerStyles.srOnly
                   : styles.message
@@ -275,19 +273,26 @@ export function OpeningPreview({
             <Button
               className={`button-primary ${readerStyles.control}`}
               ref={browseButton}
-              onClick={() => setBrowsing(true)}
+              onClick={() => {
+                if (status === 'preparing') reset();
+                setBrowsing(true);
+              }}
             >
               Отвори албума <AlbumArrow />
             </Button>
             <div className={styles.transport}>
               <Button
                 ref={startButton}
+                disabled={status === 'preparing'}
+                focusableWhenDisabled
                 onClick={() => {
                   focusTarget.current = playButton;
                   playback.start();
                 }}
               >
-                Преживей историята
+                {status === 'preparing'
+                  ? 'Зареждаме снимката…'
+                  : 'Преживей историята'}
               </Button>
               {soundControl}
             </div>

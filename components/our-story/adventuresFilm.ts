@@ -68,7 +68,7 @@ const marks: readonly ShotMark[] = [
     ['a04-snowman-2024', [50, 49, 72, 99]],
   ],
   ['W07', 'winter.more-snowmen', 56200, ['a04-snowman-2025', wide]],
-  ['W08', 'winter.more-snowmen', 58050, ['a04-snowman-2026', portrait(52)]],
+  ['W08', 'winter.more-snowmen', 57450, ['a04-snowman-2026', portrait(52)]],
 ];
 
 export const adventuresFilmShots = marks.map(
@@ -84,15 +84,6 @@ export const adventuresFilmShots = marks.map(
 
 export const adventuresDissolve = { startMs: 7800, endMs: 8040 };
 export const adventuresRilaStartMs = 31_100;
-export const travelWindowBeatId = 'c04.window';
-export const travelWindowShot = {
-  id: 'plane',
-  beatId: travelWindowBeatId,
-  startMs: 0,
-  endMs: 2300,
-  primary: ['a04-window', [50, 50, 96, 98]],
-  carry: undefined,
-} as const satisfies (typeof adventuresFilmShots)[number];
 
 export function projectAdventuresFilm(timeline: StoryTimeline) {
   const first = timeline.intervals.find(

@@ -7,9 +7,10 @@ import { subscribeToAdventuresMedia } from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
 import {
-  projectAdventuresFilm,
-  travelWindowBeatId,
-} from '@/components/our-story/adventuresFilm';
+  projectTravelFilm,
+  travelShots,
+} from '@/components/our-story/travelFilm';
+import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
 import { compileStoryCompositions } from '@/components/our-story/composition';
 import type {
   StoryAlbum,
@@ -38,27 +39,53 @@ export type OpeningPreviewSessionOptions = Pick<PlaybackOptions, 'clock'> & {
 function createSession({
   album,
   clock,
+  resolveLocalImage,
   resolveScore,
 }: OpeningPreviewSessionOptions) {
+  const film = projectTravelFilm(album);
   const { timeline, startMs: adventuresStartMs } = projectAdventuresFilm(
-    compileTimeline(album),
+    compileTimeline(film),
   );
-  const scenes = compileStoryCompositions(album, timeline);
+  const scenes = compileStoryCompositions(film, timeline);
+  function prepareTravel(signal: AbortSignal) {
+    const first = resolveLocalImage?.(travelShots[0].assetId);
+    if (!first) return Promise.resolve();
+    const ready = preload(first.src, true);
+    const next = resolveLocalImage?.(travelShots[1].assetId);
+    if (next) preload(next.src);
+    if (!ready) return Promise.resolve();
+    return new Promise<void>((resolve) => {
+      function finish() {
+        clearTimeout(timeout);
+        signal.removeEventListener('abort', finish);
+        resolve();
+      }
+      const timeout = setTimeout(finish, 1200);
+      signal.addEventListener('abort', finish, { once: true });
+      void ready.then(finish, finish);
+    });
+  }
   const playback = createStoryPlayback(timeline, {
     clock,
-    preserveInspectionPosition: (chapterId) => chapterId === 'c02',
+    prepare:
+      resolveLocalImage && timeline.intervals[0].id === travelShots[0].id
+        ? prepareTravel
+        : undefined,
+    preserveInspectionPosition: (chapterId) =>
+      chapterId === 'c02' || chapterId === 'c04',
   });
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),
   });
   const preloaded = new Set<string>();
-  function preload(src: string) {
+  function preload(src: string, priority = false) {
     if (preloaded.has(src)) return;
     preloaded.add(src);
     const image = new Image();
+    if (priority) image.fetchPriority = 'high';
     image.onerror = () => preloaded.delete(src);
     image.src = src;
-    void image.decode?.().catch(() => preloaded.delete(src));
+    return image.decode?.().catch(() => preloaded.delete(src));
   }
   return { playback, music, timeline, scenes, preload, adventuresStartMs };
 }
@@ -129,8 +156,8 @@ export function useOpeningPreviewSession(
       : undefined;
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
   const chapterOneReview = isChapterOneReview(interval);
-  const adventuresOrBridge =
-    interval?.chapterId === 'c03' || interval?.id === travelWindowBeatId;
+  const opticalMedia =
+    interval?.chapterId === 'c03' || interval?.chapterId === 'c04';
   useEffect(() => {
     if (!resolveLocalImage) return;
     const opening = subscribeToChapterOneMedia(
@@ -159,7 +186,7 @@ export function useOpeningPreviewSession(
   useEffect(() => {
     if (
       chapterOneReview ||
-      adventuresOrBridge ||
+      opticalMedia ||
       !nextScene ||
       !resolveLocalImage ||
       nextScene.transition !== 'dissolve'
@@ -185,7 +212,7 @@ export function useOpeningPreviewSession(
   }, [
     chapterOneReview,
     nextScene,
-    adventuresOrBridge,
+    opticalMedia,
     preload,
     reducedMotion,
     resolveLocalImage,
@@ -211,10 +238,11 @@ export function useOpeningPreviewSession(
     if (
       chapterOneReview ||
       interval?.chapterId === 'c02' ||
-      adventuresOrBridge ||
+      opticalMedia ||
       !upcomingPageId ||
       upcomingPageId === 'c02' ||
       upcomingPageId === 'c03' ||
+      upcomingPageId === 'c04' ||
       !resolveLocalImage
     )
       return;
@@ -239,7 +267,7 @@ export function useOpeningPreviewSession(
     album,
     chapterOneReview,
     interval?.chapterId,
-    adventuresOrBridge,
+    opticalMedia,
     preload,
     reducedMotion,
     upcomingPageId,

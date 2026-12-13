@@ -1,9 +1,9 @@
 import { createStoryMediaWindow } from './chapterOneMedia';
+import { travelShots } from '@/components/our-story/travelFilm';
 import {
   adventuresFilmShots,
   adventuresRilaStartMs,
   getAdventuresShotIndex,
-  travelWindowBeatId,
 } from '@/components/our-story/adventuresFilm';
 import type { StoryImageResolver } from '@/components/our-story/content';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
@@ -18,8 +18,9 @@ export function subscribeToAdventuresMedia(
   const first = timeline.intervals.findIndex(
     ({ id }) => id === adventuresFilmShots[0].beatId,
   );
-  const bridge = timeline.intervals.find(({ id }) => id === travelWindowBeatId);
+  const bridge = timeline.intervals.find(({ id }) => id === travelShots[0].id);
   if (first < 0 && !bridge) return;
+  const home = timeline.intervals.some(({ id }) => id === 'c05.kitchen-before');
   const approach =
     first < 0
       ? []
@@ -37,11 +38,27 @@ export function subscribeToAdventuresMedia(
     const index =
       interval?.chapterId === 'c03' ? getAdventuresShotIndex(local) : -1;
     const shot = adventuresFilmShots[index];
-    const key = shot?.id ?? interval?.id;
+    const travel =
+      interval?.chapterId === 'c04'
+        ? travelShots.findIndex(({ id }) => id === interval.id)
+        : -1;
+    const current = travelShots[travel];
+    const overlap =
+      current?.overlap &&
+      frame &&
+      frame.positionMs - frame.interval.startMs < current.overlap;
+    const key = overlap ? 'edge-' + interval?.id : (shot?.id ?? interval?.id);
     if (!discontinuity && key === previous) return;
     previous = key;
-    if (bridge && interval === bridge) {
-      media.update(new Set([windowId, parisId]), new Set([windowId]));
+    if (current || interval?.id === 'c04.turn') {
+      const i = current ? travel : travelShots.length - 1;
+      const priority = new Set([travelShots[i].assetId]);
+      const ids = new Set(priority);
+      if (overlap) ids.add(travelShots[i - 1].assetId);
+      for (const next of travelShots.slice(i + 1, i + (travel === 0 ? 2 : 3)))
+        ids.add(next.assetId);
+      if (home && i >= travelShots.length - 2) ids.add('a05-kitchen-before');
+      media.update(ids, priority);
       return;
     }
     if (interval && approach.includes(interval)) {

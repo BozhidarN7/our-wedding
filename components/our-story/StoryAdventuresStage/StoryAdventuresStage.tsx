@@ -13,7 +13,6 @@ import {
   adventuresDissolve,
   adventuresFilmShots,
   getAdventuresShotIndex,
-  travelWindowShot,
 } from '@/components/our-story/adventuresFilm';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
 import type {
@@ -29,7 +28,6 @@ export type StoryAdventuresStageProps = {
   assets: readonly StoryAsset[];
   playback: StoryPlayback;
   startMs: number;
-  bridge: boolean;
   reducedMotion: boolean;
   inspecting: boolean;
   resolveLocalImage?: StoryImageResolver;
@@ -40,7 +38,6 @@ export function StoryAdventuresStage({
   assets,
   playback,
   startMs,
-  bridge,
   reducedMotion,
   inspecting,
   resolveLocalImage,
@@ -49,7 +46,6 @@ export function StoryAdventuresStage({
   const caption = useRef<HTMLParagraphElement>(null);
   const position = () => (playback.getFrame()?.positionMs ?? startMs) - startMs;
   const getMembership = () => {
-    if (bridge) return 'plane';
     const at = position();
     const index = getAdventuresShotIndex(at);
     const shot = adventuresFilmShots[index];
@@ -66,13 +62,10 @@ export function StoryAdventuresStage({
     getMembership,
   );
   const shot =
-    membership === 'plane'
-      ? travelWindowShot
-      : adventuresFilmShots[membership === 'dissolve' ? dawnIndex : membership];
-  const cue =
-    bridge || inspecting
-      ? undefined
-      : getAdventuresCue(shot.startMs, shot.endMs);
+    adventuresFilmShots[membership === 'dissolve' ? dawnIndex : membership];
+  const cue = inspecting
+    ? undefined
+    : getAdventuresCue(shot.startMs, shot.endMs);
   const carry = !inspecting && shot.carry;
   const dissolving = membership === 'dissolve';
   const prints: {
@@ -91,7 +84,7 @@ export function StoryAdventuresStage({
     if (!picture) return;
     const subtitle = caption.current;
     function apply() {
-      if (!picture || bridge || inspecting) return;
+      if (!picture || inspecting) return;
       const at = (playback.getFrame()?.positionMs ?? startMs) - startMs;
       const pose = getAdventuresPose(at, shot.id, reducedMotion, cue);
       if (shot.id === 'M01' || shot.id === 'M02') {
@@ -113,34 +106,25 @@ export function StoryAdventuresStage({
     return () => {
       unsubscribe();
     };
-  }, [
-    bridge,
-    cue,
-    dissolving,
-    inspecting,
-    playback,
-    reducedMotion,
-    shot,
-    startMs,
-  ]);
+  }, [cue, dissolving, inspecting, playback, reducedMotion, shot, startMs]);
 
-  const matte =
-    bridge || ['S01', 'S02', 'S05', 'S06', 'S07', 'S08'].includes(shot.id)
-      ? 'paper'
-      : shot.id.startsWith('M') || shot.id === 'W04'
-        ? 'charcoal'
-        : 'white';
+  const matte = ['S01', 'S02', 'S05', 'S06', 'S07', 'S08'].includes(shot.id)
+    ? 'paper'
+    : shot.id.startsWith('M') || shot.id === 'W04'
+      ? 'charcoal'
+      : 'white';
 
   return (
     <article
       className={styles.stage}
       lang="bg"
       data-story-adventures-stage=""
+      data-story-optical-stage=""
       data-story-page={scene.interval.pageId}
       data-beat={shot.beatId}
       data-shot={shot.id}
       data-matte={matte}
-      data-cue={cue?.id ?? (bridge ? 'flight' : undefined)}
+      data-cue={cue?.id}
       data-inspecting={inspecting || undefined}
     >
       <h2 className={styles.title}>{scene.chapterTitle}</h2>
@@ -212,17 +196,10 @@ export function StoryAdventuresStage({
           );
         })}
       </div>
-      {bridge ? (
-        <p className={styles.caption}>
-          {scene.date && <time dateTime={scene.dateTime}>{scene.date}</time>}
-          {scene.caption}
+      {cue && (
+        <p className={styles.caption} ref={caption}>
+          {cue.text}
         </p>
-      ) : (
-        cue && (
-          <p className={styles.caption} ref={caption}>
-            {cue.text}
-          </p>
-        )
       )}
     </article>
   );

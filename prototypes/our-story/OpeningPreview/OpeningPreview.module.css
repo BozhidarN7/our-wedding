@@ -45,7 +45,7 @@
 @media (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
   [data-story-status='inspecting']
     .desk:not(
-      :has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+      :has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     ) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
@@ -203,7 +203,7 @@
 }
 
 :global([data-story-opening]):has(
-  :is([data-story-reunion-stage], [data-story-adventures-stage])
+  :is([data-story-reunion-stage], [data-story-optical-stage])
 ) {
   --reunion-matte: var(--color-warm-white);
   --adventures-caption-ink: #552f3a;
@@ -218,18 +218,18 @@
 :global([data-story-opening]):has(
   :is(
     [data-story-reunion-stage],
-    [data-story-adventures-stage]
+    [data-story-optical-stage]
   )[data-matte='paper']
 ) {
   --reunion-matte: var(--color-warm-beige);
 }
 
-:global([data-story-opening]):has(
-  :is(
-    [data-story-reunion-stage],
-    [data-story-adventures-stage]
-  )[data-matte='charcoal']
-) {
+:global([data-story-opening]):not([data-album-light]):has(
+    :is(
+      [data-story-reunion-stage],
+      [data-story-optical-stage]
+    )[data-matte='charcoal']
+  ) {
   --reunion-matte: #252122;
   --text-heading: #fff3e7;
   --muted-ink: #eeddd1;
@@ -242,13 +242,13 @@
 }
 
 :global([data-story-opening]):has(
-    :is([data-story-reunion-stage], [data-story-adventures-stage])
+    :is([data-story-reunion-stage], [data-story-optical-stage])
   )
   > header {
   display: none;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage])) {
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage])) {
   grid-template-rows: minmax(0, 1fr) auto;
   align-content: stretch;
   inline-size: 100%;
@@ -257,7 +257,7 @@
   padding: 0;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls {
   display: flex;
   flex-wrap: wrap;
@@ -270,7 +270,7 @@
     max(0.35rem, env(safe-area-inset-left));
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   > :is(ol, ul) {
   order: -2;
@@ -278,7 +278,7 @@
   gap: 0;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   > nav {
   display: flex;
@@ -288,21 +288,21 @@
   padding: 0;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   > nav
   p {
   display: none;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   > section {
   padding: 0;
@@ -310,7 +310,7 @@
 }
 
 [data-story-status='inspecting']
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
   .cinemaControls
   > section {
   order: -3;
@@ -318,13 +318,13 @@
 }
 
 @media (max-width: 39rem) {
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls {
     position: relative;
     gap: 0;
   }
 
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls
     > :is(ol, ul) {
     flex-basis: 100%;
@@ -333,13 +333,13 @@
     padding-inline: 0.6rem;
   }
 
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls:has(> section [aria-expanded='false'])
     > :is(ol, ul) {
     padding-inline-end: 9rem;
   }
 
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls
     > section:not(:has([aria-expanded='true'])) {
     position: absolute;
@@ -347,7 +347,7 @@
     inset-inline-end: max(0.35rem, env(safe-area-inset-right));
   }
 
-  .desk:has(:is([data-story-reunion-stage], [data-story-adventures-stage]))
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls
     button {
     font-size: 0.75rem;
@@ -355,58 +355,56 @@
   }
 }
 
-.desk:has([data-story-adventures-stage]) .transport > button:first-child {
+.desk:has([data-story-optical-stage]) .transport > button:first-child {
   min-inline-size: 4.75rem;
 }
 
-.desk:has([data-story-adventures-stage]) .cinemaControls li[data-jump] button {
+.desk:has([data-story-optical-stage]) .cinemaControls li[data-jump] button {
   min-inline-size: 44px;
 }
 
-.desk:has([data-story-adventures-stage])
+.desk:has([data-story-optical-stage])
   .cinemaControls
   li[data-jump]
   button::after {
   inline-size: min(85%, 2.2rem);
 }
 
-.desk:has([data-story-adventures-stage]) .cinemaControls > ol:has([data-jump]) {
+.desk:has([data-story-optical-stage]) .cinemaControls > ol:has([data-jump]) {
   flex: 0 0 max-content;
   inline-size: auto;
   grid-auto-flow: column;
 }
 
 @media (max-width: 39rem) {
-  .desk:has([data-story-adventures-stage]) .cinemaControls {
+  .desk:has([data-story-optical-stage]) .cinemaControls {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     justify-items: center;
   }
 
-  .desk:has([data-story-adventures-stage]) .cinemaControls > :is(ol, ul) {
+  .desk:has([data-story-optical-stage]) .cinemaControls > :is(ol, ul) {
     grid-column: 1 / -1;
     grid-row: 1;
     padding-inline: 0.6rem;
   }
 
-  .desk:has([data-story-adventures-stage])
-    .cinemaControls
-    > ol:has([data-jump]) {
+  .desk:has([data-story-optical-stage]) .cinemaControls > ol:has([data-jump]) {
     grid-auto-columns: minmax(44px, 1fr);
     inline-size: 100%;
   }
 
-  .desk:has([data-story-adventures-stage]) .cinemaControls .transport {
+  .desk:has([data-story-optical-stage]) .cinemaControls .transport {
     grid-area: 2 / 1;
     justify-self: end;
   }
 
-  .desk:has([data-story-adventures-stage]) .cinemaControls > nav {
+  .desk:has([data-story-optical-stage]) .cinemaControls > nav {
     grid-area: 2 / 2;
     justify-self: start;
   }
 
-  .desk:has([data-story-adventures-stage])
+  .desk:has([data-story-optical-stage])
     .cinemaControls
     > section:not(:has([aria-expanded='true'])) {
     position: static;
@@ -414,21 +412,21 @@
     justify-self: end;
   }
 
-  .desk:has([data-story-adventures-stage])
+  .desk:has([data-story-optical-stage])
     .cinemaControls
     > [aria-keyshortcuts='Escape'] {
     grid-area: 3 / 2;
     justify-self: start;
   }
 
-  .desk:has([data-story-adventures-stage])
+  .desk:has([data-story-optical-stage])
     .cinemaControls:has([data-story-inspection-reserved])
     > [aria-keyshortcuts='Escape'] {
     grid-column: 1 / -1;
     justify-self: center;
   }
 
-  .desk:has([data-story-adventures-stage])
+  .desk:has([data-story-optical-stage])
     .cinemaControls:has(> section [aria-expanded='true']) {
     & > section {
       grid-area: 3 / 1 / 4 / -1;
@@ -441,7 +439,58 @@
     }
   }
 
-  .desk:has([data-story-adventures-stage]) .cinemaControls .musicHint {
+  .desk:has([data-story-optical-stage]) .cinemaControls .musicHint {
     grid-column: 1 / -1;
   }
+}
+@media (max-width: 39rem) {
+  .desk:has([data-story-travel-stage]) .cinemaControls {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .desk:has([data-story-travel-stage]) .cinemaControls > nav button {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 39rem), (max-height: 480px) {
+  .desk:has([data-story-travel-stage][data-inspecting])
+    .cinemaControls
+    > section {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem;
+    & > div {
+      display: contents;
+    }
+    & [role='status'] {
+      margin: 0;
+      text-align: center;
+    }
+    & [role='status'] span {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & > div > div {
+      grid-column: 1/-1;
+    }
+  }
+}
+@media (min-width: 40rem) and (max-height: 480px) {
+  .desk:has([data-story-travel-stage][data-inspecting])
+    .cinemaControls
+    > section {
+    grid-template-columns: auto auto 1fr;
+    & > div > div {
+      grid-column: 3;
+    }
+  }
+}
+
+:global([data-story-opening]):has([data-binding]) {
+  background:
+    linear-gradient(rgb(37 33 34 / calc(1 - var(--album-return, 0))) 0 100%),
+    radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%), var(--desk);
 }

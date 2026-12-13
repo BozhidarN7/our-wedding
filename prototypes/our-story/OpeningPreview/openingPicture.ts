@@ -1,4 +1,4 @@
-import { travelWindowBeatId } from '@/components/our-story/adventuresFilm';
+import type { StoryTravelStageProps } from '@/components/our-story/StoryTravelStage';
 import type { StoryAdventuresStageProps } from '@/components/our-story/StoryAdventuresStage';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
 import type {
@@ -31,27 +31,46 @@ export function getOpeningPicture({
   resolveLocalImage,
 }: OpeningPictureOptions) {
   const { interval, status, inspection } = snapshot;
-  const bridge = interval?.id === travelWindowBeatId;
   const adventures =
     adventuresStartMs !== undefined && interval?.chapterId === 'c03';
+  const travel =
+    scene &&
+    (scene.interval.chapterId === 'c04' ||
+      scene.interval.id === 'c03.winter.more-snowmen' ||
+      scene.interval.id === 'c05.kitchen-before' ||
+      scene.interval.id === 'c05.unfinished-rooms');
+  const common = {
+    assets: album.assets,
+    playback,
+    reducedMotion,
+    resolveLocalImage,
+    inspecting: status === 'inspecting',
+  };
   const opticalStage =
-    scene && (bridge || adventures)
+    scene && adventures && !travel
       ? ({
+          ...common,
           scene,
-          assets: album.assets,
-          playback,
-          startMs: bridge ? scene.interval.startMs : (adventuresStartMs ?? 0),
-          bridge,
-          reducedMotion,
-          inspecting: status === 'inspecting',
-          resolveLocalImage,
+          startMs: adventuresStartMs,
         } satisfies StoryAdventuresStageProps)
       : undefined;
-  const bookScene =
-    scene?.interval.id === 'c04.paris' &&
-    scene.outgoing?.assetId === 'a04-window'
-      ? { ...scene, transition: 'cut' as const, outgoing: undefined }
-      : (stillScene ?? scene);
+  const travelStage =
+    scene && travel
+      ? ({
+          ...common,
+          scene,
+          landing:
+            interval?.id === 'c04.turn'
+              ? scenes.get('c05.kitchen-before')
+              : undefined,
+          selected: common.inspecting ? inspection?.assetId : undefined,
+          turn:
+            interval?.id === 'c03.turn' || interval?.id === 'c04.turn'
+              ? interval.id
+              : undefined,
+        } satisfies StoryTravelStageProps)
+      : undefined;
+  const bookScene = stillScene ?? scene;
   const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const heldEdit =
     interval?.kind === 'page-turn' &&
@@ -61,6 +80,7 @@ export function getOpeningPicture({
   return {
     chapterPages,
     opticalStage,
+    travelStage,
     book: {
       album,
       playback,
@@ -73,7 +93,7 @@ export function getOpeningPicture({
     pausedMessage:
       status !== 'paused'
         ? undefined
-        : opticalStage || heldEdit
+        : opticalStage || travelStage || heldEdit
           ? 'Прожекцията е на пауза'
           : !chapterPages && interval?.kind === 'page-turn'
             ? 'Обръщането е на пауза'

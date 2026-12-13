@@ -1,7 +1,10 @@
 import { reviewThroughTravel } from './travelReviewAlbum';
 import type { StoryAlbum } from '@/components/our-story/content';
 import { homeAssets, homeChapter } from '@/components/our-story/homeChapter';
-import { travelOutgoingTurn } from '@/components/our-story/travelChapter';
+import {
+  travelAssets,
+  travelOutgoingTurn,
+} from '@/components/our-story/travelChapter';
 
 export const homeReviewAlbum = {
   id: 'our-story-chapter-5-review',
@@ -28,4 +31,11 @@ export const reviewThroughHome = {
     },
     homeChapter,
   ],
+} as const satisfies StoryAlbum;
+
+export const travelToHomeReview = {
+  ...homeReviewAlbum,
+  id: 'our-story-chapters-4-5-review',
+  assets: [...travelAssets, ...homeAssets],
+  chapters: [reviewThroughHome.chapters[3], homeChapter],
 } as const satisfies StoryAlbum;

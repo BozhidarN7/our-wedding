@@ -1,0 +1,575 @@
+.stage {
+  inline-size: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  --paper: 0;
+  --page: #f5eadd;
+  --ink: #492f32;
+  --left: 5cqw;
+  --hinge: 50cqw;
+  --px: 73cqw;
+  --py: 53cqh;
+  --pw: 33cqw;
+  --ph: 73cqh;
+  --w: 64cqw;
+  --h: 96cqh;
+  --x: 50cqw;
+  --y: 50cqh;
+  --caption: 3.75rem;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) var(--caption);
+  padding: max(0.6rem, env(safe-area-inset-top)) env(safe-area-inset-right) 0
+    env(safe-area-inset-left);
+  min-height: 0;
+  color: var(--text-heading);
+  overflow: clip;
+}
+.stage h2 {
+  margin: 0 5%;
+  font: 500 clamp(1.7rem, 3.35vw, 3rem) / 1.02 var(--font-heading);
+  text-wrap: balance;
+}
+.stage time {
+  position: absolute;
+  padding: 0.15rem 0.4rem;
+  background: var(--reunion-matte);
+  top: calc(1.3rem + clamp(1.7rem, 3.35vw, 3rem));
+  left: 6%;
+  z-index: 2;
+  font: 700 0.88rem/1.3 var(--font-body);
+}
+.stage p {
+  grid-row: 3;
+  align-self: center;
+  margin: 0 auto;
+  padding: 0 0.6rem;
+  text-align: center;
+  text-wrap: balance;
+  font: 500 clamp(1.25rem, 5.4vw, 1.4375rem) / 1.12 var(--font-heading);
+}
+.stage[data-inspecting] {
+  --caption: auto;
+}
+.stage[data-inspecting] p {
+  font-size: 1.125rem;
+  padding-block: 0.3rem;
+}
+.field {
+  grid-area: 2/1;
+  container-type: size;
+  position: relative;
+  perspective: 2000px;
+  overflow: clip;
+}
+.stage[data-frame='W'] {
+  --w: 94cqw;
+  --h: 94cqh;
+}
+.stage[data-frame='X'] {
+  --w: 100cqw;
+  --h: 100cqh;
+}
+.stage[data-home]:not([data-inspecting]) {
+  --x: 65cqw;
+  --w: 60cqw;
+}
+.book,
+.sheet,
+.front,
+.back,
+.under {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.book {
+  --open: var(--paper);
+  --open-film: min(var(--w), calc(var(--h) * var(--ratio)));
+  --on-page: min(var(--pw), calc(var(--ph) * var(--ratio)));
+}
+.book[data-gateway] {
+  --travel: calc(1 - var(--open));
+  --zoom: tan(atan2(var(--open-film), var(--on-page)));
+  transform-origin: var(--px) var(--py);
+  transform: translate(
+      calc((var(--x) - var(--px)) * var(--travel)),
+      calc((var(--y) - var(--py)) * var(--travel))
+    )
+    rotateX(calc(2deg * var(--open)))
+    scale(calc(1 + (var(--zoom) - 1) * var(--travel)));
+}
+.stage .book[data-gateway] figure {
+  left: var(--px);
+  top: var(--py);
+  width: var(--print);
+  box-shadow:
+    0 0 0 calc(6px * var(--open)) #fffaf3,
+    0 calc(6px * var(--open)) 12px rgb(60 38 25 / calc(0.26 * var(--open)));
+}
+.book::before,
+.front::before,
+.back::before,
+.under::before,
+.under::after {
+  content: '';
+  position: absolute;
+  inset: 3cqh var(--left) 3cqh var(--left);
+  background: var(--page);
+}
+.book::before {
+  box-shadow:
+    0 2px #c9b9a7,
+    0 5px #e6d9c8,
+    0 7px #bbae9c,
+    0 13px 24px #150b0940;
+  opacity: clamp(0, calc((var(--open) - 0.45) * 2), 1);
+  background: linear-gradient(
+    to right,
+    #f9f1e7,
+    #f4e9da 45%,
+    #c9b8a5 50%,
+    #f6ecde 54%
+  );
+}
+.sheet {
+  transform-origin: var(--hinge) center;
+  transform: rotateY(calc(-1 * var(--turn, 0deg)));
+}
+.front,
+.back {
+  backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+}
+.front::before,
+.under::before,
+.under::after,
+.back::before {
+  left: var(--hinge);
+  background: linear-gradient(
+    to right,
+    #c7b49f,
+    #ecdece 3%,
+    var(--page) 10%,
+    #faf3e9
+  );
+}
+.back::before {
+  left: var(--left);
+  right: var(--hinge);
+  background: linear-gradient(
+    to left,
+    #c7b49f,
+    #ecdece 3%,
+    var(--page) 10%,
+    #faf3e9
+  );
+}
+.front::before {
+  --mask: calc(1 - var(--open));
+  --half: calc(var(--on-page) / 2);
+  opacity: clamp(0, calc(var(--open) * 6), 1);
+  clip-path: inset(
+    calc((var(--py) - 3cqh - var(--half) / var(--ratio)) * var(--mask))
+      calc((100cqw - var(--left) - var(--px) - var(--half)) * var(--mask))
+      calc((97cqh - var(--py) - var(--half) / var(--ratio)) * var(--mask))
+      calc((var(--px) - var(--hinge) - var(--half)) * var(--mask))
+  );
+}
+.under::after {
+  background: #261713;
+  opacity: var(--shade);
+}
+.stage figure {
+  --film: min(var(--w), calc(var(--h) * var(--ratio)));
+  --print: min(var(--pw), calc(var(--ph) * var(--ratio)));
+
+  position: absolute;
+  margin: 0;
+  left: var(--x);
+  top: var(--y);
+  width: var(--film);
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -50%);
+  overflow: clip;
+  background: #40393a;
+  color: white;
+}
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.stage span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 600 clamp(0.7rem, 2cqh, 0.95rem) / 1.15 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.stage img[data-ready]:not([hidden]) {
+  visibility: visible;
+}
+.stage img[data-ready]:not([hidden]) + span {
+  display: none;
+}
+.stage [data-role='edge'] {
+  opacity: var(--edge);
+}
+.stage [data-role='edge'] + figure:has([data-ready]) {
+  clip-path: inset(0 calc(6% * var(--edge)) 0 0);
+}
+.stage [data-asset='a04-como'] img[data-ready] {
+  transform-origin: 0 5%;
+  transform: scale(calc(1 + 0.35 * var(--close)));
+}
+.stage [data-role='room'] {
+  --w: 30cqw;
+  --h: 46cqh;
+  --x: 17cqw;
+  --y: 25cqh;
+  opacity: var(--rooms);
+}
+.stage [data-asset='a05-blue-room'][data-role='room'] {
+  --y: 75cqh;
+}
+.stage[data-beat='c04.window'] .front figure {
+  margin-left: calc(-4cqw * var(--open) * (1 - var(--open)));
+}
+.stage:not([data-inspecting]):is(
+    [data-beat='c04.window'],
+    [data-beat='c05.kitchen-before']
+  )
+  .book:not(:has([data-role='primary'] img[data-ready])) {
+  --open: 1;
+}
+
+@media (orientation: portrait) {
+  .stage {
+    --left: 4cqw;
+    --hinge: 4cqw;
+    --px: 50cqw;
+    --py: 51cqh;
+    --pw: 72cqw;
+    --ph: 65cqh;
+    --w: 100cqw;
+    --h: 98cqh;
+    --caption: 4rem;
+  }
+  .stage:is([data-frame='W'], [data-frame='X']) {
+    --w: 100cqw;
+    --h: 80cqh;
+    --y: 49cqh;
+  }
+  .stage h2 {
+    font-size: clamp(1.45rem, 6.6vw, 2.1rem);
+    min-height: 2.08em;
+  }
+  .stage time {
+    top: auto;
+    position: relative;
+    grid-area: 2/1;
+    align-self: start;
+    left: auto;
+    justify-self: center;
+  }
+  .stage:has(time) .field,
+  .stage[data-home] .field,
+  .stage[data-turn] .field,
+  .stage[data-beat='c04.venice'] .field,
+  .stage[data-shot='W08'] .field {
+    margin-top: 1.4rem;
+  }
+  .stage[data-home]:not([data-inspecting]) {
+    --x: 50cqw;
+    --y: 35cqh;
+    --w: 100cqw;
+    --h: 67cqh;
+  }
+  .stage [data-role='room'] {
+    --w: 48cqw;
+    --h: 28cqh;
+    --x: 25cqw;
+    --y: 84cqh;
+  }
+  .stage [data-asset='a05-blue-room'][data-role='room'] {
+    --x: 75cqw;
+    --y: 84cqh;
+  }
+  .book::before,
+  .front::before,
+  .under::before {
+    background: var(--page);
+  }
+}
+@media (max-width: 350px), (max-height: 480px) {
+  .stage p {
+    font-size: 1.125rem;
+  }
+  .stage {
+    --caption: 3rem;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .stage {
+    --px: 70cqw;
+    --py: 52cqh;
+    --pw: 28cqw;
+    --ph: 72cqh;
+    --w: 60cqw;
+    --h: 98cqh;
+    --caption: 1.85rem;
+  }
+  .stage h2 {
+    font-size: clamp(1.4rem, 6dvh, 1.85rem);
+  }
+  .stage time {
+    top: 3rem;
+    font-size: 0.78rem;
+  }
+  .stage[data-frame='T']:not(
+      [data-inspecting],
+      [data-home],
+      [data-beat='c04.naples'],
+      [data-beat='c04.milan'],
+      [data-beat='c04.zagreb']
+    )
+    p {
+    position: absolute;
+    bottom: 15%;
+    right: 1%;
+    width: 26%;
+  }
+  .field {
+    perspective: 3000px;
+  }
+}
+
+.stage [data-asset='a04-como']:has(img[data-ready]) {
+  margin-left: calc(min(10cqw, 14cqh) * var(--close));
+}
+@media (orientation: portrait) {
+  .stage [data-asset='a04-como']:has(img[data-ready]) {
+    --w: calc(100cqw - 6cqw * var(--close));
+    margin-left: calc(3cqw * var(--close));
+    margin-top: calc(
+      min(16cqh, (100cqh - var(--film) / var(--ratio))/2) * var(--close)
+    );
+  }
+  .stage time {
+    padding: 0;
+  }
+}
+@media (orientation: landscape) {
+  .stage[data-settled] h2 {
+    position: relative;
+    z-index: 1;
+    top: calc(100% + 6dvh);
+    left: 4%;
+    color: var(--ink);
+    width: 36%;
+    font-size: clamp(1.35rem, 3.1vw, 2.9rem);
+  }
+  .stage[data-settled] time {
+    top: calc(3rem + 7dvh + clamp(2.8rem, 6.4vw, 6rem));
+    left: 9%;
+    background: none;
+    color: var(--ink);
+  }
+  .stage[data-settled][data-home] time {
+    top: calc(3rem + 7dvh + clamp(1.4rem, 3vw, 3rem));
+  }
+  .stage[data-home]:not([data-settled]) time {
+    top: 0.6rem;
+    left: auto;
+    right: 5%;
+  }
+  .stage h2 {
+    height: clamp(1.7rem, 3.35vw, 3rem);
+  }
+  .stage[data-settled] h2 {
+    height: clamp(1.7rem, 3.35vw, 3rem);
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .stage h2,
+  .stage[data-settled] h2 {
+    height: clamp(1.4rem, 6dvh, 1.85rem);
+  }
+}
+
+/* The camera projects the reader's bound pages into the film's picture area. */
+.stage[data-binding] {
+  --spread: min(90cqw, 58rem, 165cqh);
+  --height: min(90cqh, 36rem, calc(var(--spread) * 0.66));
+  --left: calc((100cqw - var(--spread)) / 2);
+  --top: calc((100cqh - var(--height)) / 2);
+  --hinge: 50cqw;
+  --px: calc(50cqw + var(--spread) * 0.25);
+  --py: 50cqh;
+  --pw: calc(var(--spread) * 0.39);
+  --ph: calc(var(--height) * 0.8);
+  --ink: #502e39;
+  --muted-ink: #775059;
+  --color-warm-white: #fffdfb;
+  --paper-edge: #d6c6b3;
+  --leaf-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
+  --left-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
+  --stack-depth: 0.65rem;
+  --appear: clamp(0, calc((var(--paper) - 0.18) * 2.1), 1);
+}
+.stage[data-binding] .field {
+  overflow: visible;
+}
+.stage[data-binding] > :is(h2, time, p) {
+  opacity: clamp(0, calc(1 - var(--paper) * 3), 1) !important;
+}
+.stage[data-binding] .book::before,
+.stage[data-binding] .front::before,
+.stage[data-binding] .back::before,
+.stage[data-binding] .under::before {
+  content: none;
+}
+.binding {
+  position: absolute;
+  inset: var(--top) var(--left);
+  opacity: var(--appear);
+}
+.binding [data-album-binding] {
+  position: absolute;
+  inset: -0.32rem -0.52rem -1.16rem;
+  inline-size: auto;
+  padding: 0;
+  --album-cloth:
+    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
+    #754554;
+  --cloth: #54313e;
+}
+.stacks {
+  position: absolute;
+  inset: 0.26rem 0.46rem 1.1rem;
+}
+.binding .facing {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+.stage[data-binding] .under::after,
+.front .page {
+  position: absolute;
+  inset: var(--top) var(--left) var(--top) var(--hinge);
+}
+.front .page {
+  opacity: clamp(0, calc(var(--paper) * 2), 1);
+}
+.back .facing {
+  position: absolute;
+  inset: var(--top) var(--hinge) var(--top) var(--left);
+}
+.inscription {
+  display: grid;
+  align-content: center;
+  gap: clamp(0.65rem, 3cqh, 2rem);
+  padding: 8%;
+  color: var(--ink);
+  opacity: clamp(0, calc((var(--paper) - 0.78) * 5), 1);
+}
+.inscription strong {
+  font: 500 clamp(1.45rem, min(4cqw, 6.8cqh), 2.85rem) / 1.04
+    var(--font-heading);
+  text-wrap: balance;
+}
+.inscription strong::after {
+  content: attr(data-title);
+}
+.inscription [data-date]::after {
+  content: attr(data-date);
+}
+.letter {
+  font: 500 clamp(1.125rem, min(2.4cqw, 4.2cqh), 1.6rem) / 1.23
+    var(--font-heading);
+  text-wrap: balance;
+}
+.letter::after {
+  content: attr(data-caption);
+}
+.page .inscription {
+  display: none;
+}
+.stage[data-binding] .under::after {
+  background: linear-gradient(to right, #331a1d, #57383155);
+}
+.stage[data-binding] .sheet .front {
+  filter: brightness(calc(1 - var(--shade, 0) * 0.64));
+}
+@media (max-width: 47.99rem) and (min-height: 481px), (max-width: 36rem) {
+  .stage[data-binding] {
+    --spread: min(88cqw, 32rem);
+    --height: min(91cqh, calc(var(--spread) * 1.44));
+    --hinge: var(--left);
+    --px: 50cqw;
+    --py: calc(50cqh + var(--height) * 0.068);
+    --pw: calc(var(--spread) * 0.77);
+    --ph: calc(var(--height) * 0.56);
+  }
+  .binding .facing,
+  .back .facing {
+    display: none;
+  }
+  .page .inscription {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 4% 5%;
+  }
+  .inscription strong {
+    font-size: clamp(1rem, 4.7cqw, 1.65rem);
+  }
+  .inscription [data-date] {
+    font-size: 0.68rem;
+  }
+  .inscription > div:first-child {
+    justify-items: center;
+    gap: 0.12rem;
+  }
+  .letter {
+    font-size: clamp(0.95rem, 3.8cqw, 1.25rem);
+    line-height: 1.04;
+  }
+}
+@media (max-height: 650px) and (max-width: 36rem) {
+  .stage[data-binding] {
+    --ph: calc(var(--height) * 0.46);
+  }
+  .page .inscription {
+    padding: 2% 4%;
+  }
+  .inscription strong {
+    font-size: 1rem;
+  }
+  .letter {
+    font-size: 0.9rem;
+  }
+}
+@media (max-height: 480px) and (min-width: 36.01rem) {
+  .stage[data-binding] {
+    --spread: min(83cqw, 235cqh);
+  }
+  .inscription {
+    padding: 5%;
+    gap: 0.5rem;
+  }
+  .inscription strong {
+    font-size: 1.25rem;
+  }
+  .letter {
+    font-size: 1rem;
+  }
+}

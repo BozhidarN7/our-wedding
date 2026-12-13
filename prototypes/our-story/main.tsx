@@ -13,7 +13,11 @@ import {
   adventuresReviewAlbum,
   reviewThroughAdventures,
 } from './adventuresReviewAlbum';
-import { homeReviewAlbum, reviewThroughHome } from './homeReviewAlbum';
+import {
+  homeReviewAlbum,
+  reviewThroughHome,
+  travelToHomeReview,
+} from './homeReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
 import {
   completeReviewAlbum,
@@ -33,7 +37,12 @@ const reviewByChapter = new Map<string, ReviewAlbum>([
   ['1', cinematicOpeningFixture],
   ['2', reunionReviewAlbum],
   ['3', adventuresReviewAlbum],
-  ['4', travelReviewAlbum],
+  [
+    '4',
+    params.has('manual') || params.has('solo')
+      ? travelReviewAlbum
+      : travelToHomeReview,
+  ],
   ['5', homeReviewAlbum],
   ['6', proposalReviewAlbum],
 ]);
@@ -48,9 +57,12 @@ const combinedAlbum =
   earlierCuts.get(params.get('chapters') ?? '') ?? completeReviewAlbum;
 const reviewAlbum = chapterPageReview(chapterAlbum ?? combinedAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
-const chapterLabel = chapterAlbum
-  ? `Глава ${firstChapterNumber}`
-  : `Глави 1–${combinedAlbum.chapters.length}`;
+const chapterLabel =
+  chapterAlbum === travelToHomeReview
+    ? 'Глави 4–5'
+    : chapterAlbum
+      ? `Глава ${firstChapterNumber}`
+      : `Глави 1–${combinedAlbum.chapters.length}`;
 declare const __LOCAL_STORY_IMAGES__: Record<
   string,
   StoryImageSource | undefined

@@ -301,3 +301,28 @@ test('warms the Adventures aperture, both Rila plates and the travel edit in a r
   media.unmount();
   expect(media.retained()).toEqual([]);
 });
+
+test('retains the current travel print, short overlap and two successors, then only the handoff', () => {
+  const media = setup();
+  media.start();
+  media.seek('c04.pompeii');
+  expect(media.retained()).toEqual(
+    expect.arrayContaining([
+      'a04-vesuvius',
+      'a04-pompeii',
+      'a04-rome',
+      'a04-corfu',
+    ]),
+  );
+  expect(media.retained()).toHaveLength(4);
+  media.seek('c04.como');
+  expect(media.retained()).toEqual([
+    'a04-como',
+    'a04-zagreb',
+    'a04-alpine-heart',
+  ]);
+  media.seek('c04.turn');
+  expect(media.retained()).toEqual(['a04-venice', 'a05-kitchen-before']);
+  media.unmount();
+  expect(media.retained()).toEqual([]);
+});
