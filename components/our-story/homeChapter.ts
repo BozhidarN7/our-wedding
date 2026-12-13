@@ -1,105 +1,126 @@
-import type { StoryAsset, StoryChapter, StoryPage } from './content';
+import type {
+  StoryAsset,
+  StoryChapter,
+  StoryPage,
+  StoryPrint,
+} from './content';
 
-const photoDescriptions = {
-  'bedroom-before': 'Розовата спалня с недовършен под и отвор без врата.',
-  'blue-room': 'Синя стая с недовършен под и малка стълба до прозореца.',
-  'kitchen-before':
-    'Кухнята преди ремонта, с бял хладилник с магнити и висяща лампа.',
-  'kitchen-after':
-    'Готовата кухня със сини долни шкафове, бели горни шкафове и тъмен плот.',
-  'bedroom-ready': 'Готовата розова спалня с бял гардероб и легло.',
+const photos = {
+  'kitchen-before': {
+    description:
+      'Кухнята преди ремонта, с бял хладилник с магнити и висяща лампа.',
+    printLabel: 'Преди ремонта',
+  },
+  'bedroom-before': {
+    description: 'Розовата спалня с недовършен под и отвор без врата.',
+    printLabel: 'Преди ремонта',
+  },
+  'blue-room': {
+    description: 'Синя стая с недовършен под и малка стълба до прозореца.',
+  },
+  'kitchen-after': {
+    description:
+      'Готовата кухня със сини долни шкафове, бели горни шкафове и тъмен плот.',
+    printLabel: 'След ремонта',
+  },
+  'bedroom-ready': {
+    description: 'Готовата розова спалня с бял гардероб и легло.',
+    printLabel: 'След ремонта',
+  },
 };
 
-export const homeAssets: readonly StoryAsset[] = Object.entries(
-  photoDescriptions,
-).map(([id, description]) => ({
-  id: `a05-${id}`,
-  kind: 'photo',
-  approval: 'pending',
-  description,
-  placeholderLabel: 'Архивната снимка не е налична',
-}));
+export const homeAssets: readonly StoryAsset[] = Object.entries(photos).map(
+  ([id, photo]) => ({
+    ...photo,
+    id: `a05-${id}`,
+    kind: 'photo',
+    approval: 'pending',
+    placeholderLabel: 'Архивната снимка не е налична',
+  }),
+);
 
-const renovation = 'c05-p01-renovation';
-const together = 'c05-p02-together';
+const chapter = 'c05';
+const caption =
+  'Сиси, още сред голите стени „вкъщи“ вече означаваше „при теб“.';
+
+function print(
+  photo: keyof typeof photos,
+  role: 'hero' | 'supporting',
+): StoryPrint {
+  return { assetId: `a05-${photo}`, role, inspect: true };
+}
 
 export const homeOutgoingTurn = {
-  id: `${together}.turn`,
+  id: `${chapter}.turn`,
   durationMs: 800,
   reducedMotion: 'hold-and-cut',
 } as const satisfies NonNullable<StoryPage['turn']>;
 
 export const homeChapter = {
-  id: 'c05',
-  title: 'Вкъщи',
+  id: chapter,
+  title: 'Нашият дом',
   pages: [
     {
-      id: renovation,
-      title: 'Вкъщи',
+      id: chapter,
+      desktopSpread: 'chapter',
+      caption,
       beats: [
         {
-          id: `${renovation}.rooms`,
-          durationMs: 4500,
-          caption:
-            'С теб започнахме ремонта на първия ни дом през септември 2023.',
+          id: 'c05.kitchen-before',
+          durationMs: 3000,
+          date: 'Септември 2023',
+          dateTime: '2023-09',
+          leftPrints: 0,
           composition: {
-            layout: 'scrapbook',
+            layout: 'hero-with-support',
+            prints: [print('kitchen-before', 'hero')],
+          },
+          transition: 'cut',
+          reducedMotion: 'cut',
+        },
+        {
+          id: 'c05.unfinished-rooms',
+          durationMs: 3400,
+          date: 'Септември 2023',
+          dateTime: '2023-09',
+          leftPrints: 2,
+          composition: {
+            layout: 'hero-with-support',
             prints: [
-              {
-                assetId: 'a05-bedroom-before',
-                role: 'supporting',
-                inspect: true,
-              },
-              { assetId: 'a05-blue-room', role: 'supporting', inspect: true },
+              print('bedroom-before', 'supporting'),
+              print('blue-room', 'supporting'),
+              { assetId: 'a05-kitchen-before', role: 'hero' },
+            ],
+          },
+          revealMs: 560,
+          reducedMotion: 'cut',
+        },
+        {
+          id: 'c05.kitchen-comparison',
+          durationMs: 4600,
+          date: 'Кухнята · декември 2023',
+          dateTime: '2023-12',
+          leftPrints: 1,
+          composition: {
+            layout: 'pair',
+            prints: [
+              { assetId: 'a05-kitchen-before', role: 'supporting' },
+              print('kitchen-after', 'hero'),
             ],
           },
           transition: 'cut',
           reducedMotion: 'cut',
         },
         {
-          id: `${renovation}.kitchen-before`,
-          durationMs: 5500,
+          id: 'c05.bedroom-comparison',
+          durationMs: 4300,
+          date: 'Розовата спалня',
+          leftPrints: 1,
           composition: {
-            layout: 'before-after',
+            layout: 'pair',
             prints: [
-              { assetId: 'a05-kitchen-before', role: 'hero', inspect: true },
-            ],
-          },
-          transition: 'cut',
-          reducedMotion: 'cut',
-        },
-        {
-          id: `${renovation}.kitchen-after`,
-          durationMs: 8000,
-          caption: 'През декември 2023 кухнята ни вече беше готова.',
-          composition: {
-            layout: 'before-after',
-            prints: [
-              { assetId: 'a05-kitchen-after', role: 'hero', inspect: true },
-            ],
-          },
-          transition: 'cut',
-          reducedMotion: 'cut',
-        },
-      ],
-      turn: {
-        id: `${renovation}.turn`,
-        durationMs: 800,
-        reducedMotion: 'hold-and-cut',
-      },
-    },
-    {
-      id: together,
-      title: 'Заедно',
-      beats: [
-        {
-          id: `${together}.bedroom`,
-          durationMs: 7000,
-          caption: 'През януари 2024 се нанесохме в първия ни дом.',
-          composition: {
-            layout: 'single',
-            prints: [
-              { assetId: 'a05-bedroom-ready', role: 'hero', inspect: true },
+              { assetId: 'a05-bedroom-before', role: 'supporting' },
+              print('bedroom-ready', 'hero'),
             ],
           },
           transition: 'cut',

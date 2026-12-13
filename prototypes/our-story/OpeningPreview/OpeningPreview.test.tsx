@@ -152,12 +152,12 @@ const archiveByChapter = [
     'venice',
   ].map((id) => `a04-${id}`),
   [
-    'bedroom-before',
-    'blue-room',
-    'kitchen-before',
-    'kitchen-after',
-    'bedroom-ready',
-  ].map((id) => `a05-${id}`),
+    'a05-kitchen-before',
+    'a05-bedroom-before',
+    'a05-blue-room',
+    'a05-kitchen-after',
+    'a05-bedroom-ready',
+  ],
   ['a06-proposal'],
 ] as const;
 
@@ -166,7 +166,7 @@ const isolatedChapters = [
   [2, reunionReviewAlbum, 57_000],
   [3, adventuresReviewAlbum, 59_900],
   [4, travelReviewAlbum, 35_700],
-  [5, homeReviewAlbum, 25_800],
+  [5, homeReviewAlbum, 15_300],
   [6, proposalReviewAlbum, 26_000],
 ] as const;
 
@@ -683,10 +683,10 @@ it.each([
     5,
     homeReviewAlbum,
     [
-      [0, 4500, 'a05-blue-room'],
-      [4500, 10_000, 'a05-kitchen-before'],
-      [10_000, 18_000, 'a05-kitchen-after'],
-      [18_800, 25_800, 'a05-bedroom-ready'],
+      [0, 3000, 'a05-kitchen-before'],
+      [3000, 6400, 'a05-blue-room'],
+      [6400, 11_000, 'a05-kitchen-after'],
+      [11_000, 15_300, 'a05-bedroom-ready'],
     ],
     'a05-bedroom-ready',
   ],
@@ -794,7 +794,7 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
-    const end = [80_100, 140_800, 177_100, 203_700, 230_500][index];
+    const end = [80_100, 140_800, 177_100, 193_200, 220_000][index];
     expect(getTotalDuration(timeline)).toBe(end);
     expect(timeline.chapters).toEqual([
       { id: 'c01', startMs: 0, endMs: 23_100 },
@@ -806,9 +806,9 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
         ? [{ id: 'c04', startMs: 141_400, endMs: index === 2 ? end : 177_900 }]
         : []),
       ...(index > 2
-        ? [{ id: 'c05', startMs: 177_900, endMs: index === 3 ? end : 204_500 }]
+        ? [{ id: 'c05', startMs: 177_900, endMs: index === 3 ? end : 194_000 }]
         : []),
-      ...(index > 3 ? [{ id: 'c06', startMs: 204_500, endMs: end }] : []),
+      ...(index > 3 ? [{ id: 'c06', startMs: 194_000, endMs: end }] : []),
     ]);
     expect(
       timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -845,7 +845,10 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     expect(side('right'), interval.id).toBeTruthy();
     const right = assets(side('right')!);
     const left = assets(side('left')!);
-    if (['c02', 'c03', 'c04'].includes(interval.chapterId) && !left.length) {
+    if (
+      ['c02', 'c03', 'c04', 'c05'].includes(interval.chapterId) &&
+      !left.length
+    ) {
       expect(
         side('left')?.querySelector('article > p')?.textContent,
       ).toBeTruthy();
@@ -856,11 +859,10 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     if (interval.kind === 'beat') {
       expect(page().dataset.beat).toBe(interval.id);
       for (const asset of right) seen.add(asset);
-      if (interval.chapterId === 'c03') {
-        const activeBeat =
-          adventuresReviewAlbum.chapters[0].pages[0].beats.find(
-            ({ id }) => id === interval.id,
-          );
+      if (['c03', 'c05'].includes(interval.chapterId)) {
+        const activeBeat = completeReviewAlbum.chapters
+          .find(({ id }) => id === interval.chapterId)
+          ?.pages[0].beats.find(({ id }) => id === interval.id);
         for (const asset of left) {
           expect(
             activeBeat?.composition.prints?.some(
@@ -886,7 +888,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     );
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
-  advance(230_500 - position);
+  advance(getTotalDuration(timeline) - position);
   expect(main().dataset.storyStatus).toBe('completed');
   expect(assets(side('right')!)).toEqual(['a06-proposal']);
   expect(assets(side('left')!).length).toBeGreaterThan(0);
@@ -927,16 +929,16 @@ it('turns from the actual travel chapter into home and back with pause preserved
   advance(800);
   expect(book().dataset.storyTurn).toBe('c04.turn');
   expect(assets(page())).toContain('a04-venice');
-  expect(within(page()).queryByText('Вкъщи')).toBeNull();
+  expect(within(page()).queryByText('Нашият дом')).toBeNull();
   advance(1);
-  expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
-  expect(within(page()).getByText(/^С теб започнахме/)).toBeTruthy();
+  expect(page().dataset.beat).toBe('c05.kitchen-before');
+  expect(within(page()).getByText(/^Сиси, още сред голите стени/)).toBeTruthy();
   click('Пауза');
   click('Назад');
   expect(page().dataset.beat).toBe('c04.window');
   expect(main().dataset.storyStatus).toBe('paused');
   click('Напред');
-  expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
+  expect(page().dataset.beat).toBe('c05.kitchen-before');
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
@@ -944,10 +946,10 @@ it('turns from the actual home chapter into the proposal and holds the final dat
   viewport(true);
   const advance = renderPreview({ album: completeReviewAlbum });
   click(start);
-  advance(196_700);
-  expect(assets(page())).toEqual(['a05-bedroom-ready']);
-  expect(within(page()).getByText(/^През януари 2024/)).toBeTruthy();
-  advance(7000);
+  advance(188_900);
+  expect(assets(page())).toEqual(['a05-bedroom-before', 'a05-bedroom-ready']);
+  expect(within(book()).getByText('Розовата спалня')).toBeTruthy();
+  advance(4300);
   expect(book().dataset.storyTurn).toBe(homeOutgoingTurn.id);
   expect(assets(page())).toContain('a05-bedroom-ready');
   expect(book().textContent).not.toContain('15 май');
@@ -989,7 +991,7 @@ it('plays four opening sequences on one page and restarts the six chapters from 
   viewport(true);
   const album = chapterPageReview(completeReviewAlbum);
   const timeline = compileTimeline(album);
-  expect(getTotalDuration(timeline)).toBe(239_800);
+  expect(getTotalDuration(timeline)).toBe(230_100);
   expect(timeline.audioCues[0]?.positionMs).toBe(7900);
   expect(timeline.pages.map(({ id }) => id)).toEqual([
     'c01',

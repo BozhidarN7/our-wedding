@@ -6,10 +6,10 @@
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
-- [Chapter 5 review storyboard](docs/our-story-chapter-5-storyboard.md) records the home sequence, direct address to Сиси, and proposed caption and picture holds.
+- [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen.
 - [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the proposal, delayed date connection and final held photograph.
 - [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
-- [Revised cut](#revised-cut) records the current Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
+- [Revised cut](#revised-cut) records the earlier Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 
@@ -60,12 +60,12 @@
 - **Local review:** `npm run prototype:story` serves Chapters 1–4 at `http://127.0.0.1:4173/`. The cover offers manual or cinematic entry, `/?manual` enters the manual-only cover, `/?chapter=1` through `/?chapter=4` isolate each chapter, and `/?compositions` remains a synthetic proof. The local cut is silent, and actual review derivatives stay in the ignored, loopback-only media directory.
 - **Verification:** Chromium at 390 × 844 reached all 13 pages in order in both modes. The manual photo-group controls exposed all 82 items. At 1440 × 900 all eight manual spreads were populated, and uninterrupted cinema showed 13 pages and all 82 items in 135.809 s with no empty settled side. Browser checks also covered no early cake reveal, pause/resume from the selected beat, backward seeking, and at 320 × 568 the reduced-motion note and keyboard turn, direct inspection of the final cake, and focus return. Lint, typecheck, both builds, 163 focused tests and 364 full-suite tests (one skipped) passed. Physical devices, Safari, screen readers and cleared audio were not verified.
 
-## Chapter 5 Review
+## Chapter 5 private review
 
-- **„Вкъщи“ is implemented for private editorial approval.** Two logical pages cover the September 2023 renovation, the unfinished and December-ready kitchen, the January 2024 move-in alongside the finished bedroom, and the supporting March 2025 graduation print. The new captions address Сиси directly as requested for this chapter. Exact lines and picture holds are proposed for approval. Chapters 1–4 retain their authored content.
-- **Duration and coverage.** Chapter 5 is 29.3 s with six individually recoverable photographs. Chapters 1–5 total 165.9 s and 88 distinct archive items including the note. The combined timeline adds the existing 0.8 s outgoing turn from Chapter 4 now that it has a destination. The complete cut also uses the existing 0.8 s Chapter 5 turn to reach the proposal.
-- **Review entry.** `npm run prototype:story` serves the six-chapter cut at `http://127.0.0.1:4173/`. Use `/?chapter=5` for the chapter alone, `/?chapters=1-4` for the preceding cut and `/?chapters=1-5` for the cut that ends on the home spread. Both browsing and timed playback use the same authored pages. The local review stays silent. The coverage inventory and six derivatives are in the ignored local media directory.
-- **Verification.** Browser playback completed independently at 1440 × 900 and in sequence at 390 × 844. The uninterrupted combined run reached its final hold at approximately 166.0 s. The browser decoded and inspected all six prints, and manual page and photo-group controls were checked at 320 × 568. Automated verification passed typecheck, changed-file lint, both builds and 368 tests with one skipped. Repository-wide lint still flags the existing 303-line `StoryAlbumReader.tsx` maximum-lines violation.
+- **„Нашият дом“ plays as one 15.3 s screen.** The unfinished kitchen opens in September 2023, and two unfinished room prints join it. The kitchen comparison follows, and the chapter holds on the labeled pink bedroom pair. The poetic caption addresses Сиси across the screen. The finished room photos document the renovation.
+- **Implementation and timing.** The authored model drives both readers and the existing motion clock. A progressive reveal keeps the opening kitchen visible. Clean cuts protect the pairs taken at different angles, and reduced motion settles immediately. Photos 52–56 are individually inspectable. Photo 57 plays in Chapter 4. The outgoing turn brings Chapter 5 to 16.1 s, and the six-page cut is 230.1 s with 93 distinct archive items including the note.
+- **Verification.** Chrome played and browsed all five prints at 1440 × 900, 390 × 844 and 320 × 568, with reduced motion at the smallest size. Checks covered photo decoding, title placement, caption visibility, the bedroom final hold and dash restart. Chrome also decoded Photo 57 in Chapter 4. Motion samples verified that the two supporting prints fade in while the kitchen holds and that reduced motion shows the settled group immediately. Lint, typecheck, both builds and Vitest passed (375 passed, one skipped).
+- **Review.** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=5` or add `&manual` for direct manual browsing. Next, approve the Bulgarian caption, hold lengths and framing, including the view from the blue room. The review photos are served locally. Physical devices, Safari, the cleared score, corresponding audio picture marks and publication approval remain open.
 
 ## Chapter 6 Review
 

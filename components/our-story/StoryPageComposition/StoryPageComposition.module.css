@@ -764,13 +764,16 @@
   }
 }
 
-.leaf[data-story-page='c02'] .exposure:has(img:not([hidden])) {
+.leaf:is([data-story-page='c02'], [data-story-page='c05'])
+  .exposure:has(img:not([hidden])) {
   padding: 0;
   border: 0;
   background: transparent;
 }
 
-.leaf[data-story-page='c02'] .exposure img:not([hidden]) {
+.leaf:is([data-story-page='c02'], [data-story-page='c05'])
+  .exposure
+  img:not([hidden]) {
   inline-size: auto;
   block-size: auto;
   max-inline-size: 100%;
@@ -840,5 +843,46 @@
     transform: translateX(calc(4% * (1 - var(--reveal))))
       translateY(calc(2% * (1 - var(--reveal))))
       rotate(calc(4deg * (1 - var(--reveal))));
+  }
+}
+
+:global([data-story-opening]) .leaf[data-story-page='c05'] {
+  --shot-height: min(45svh, 22rem, calc(var(--opening-leaf-height) - 11.5rem));
+}
+
+.leaf[data-story-page='c05'][data-composition='pair'] .exposure {
+  inline-size: 100%;
+  block-size: var(--print-height, var(--shot-height));
+  aspect-ratio: auto;
+}
+
+.leaf[data-story-page='c05'][data-composition='pair']
+  .exposure:has(img:not([hidden])) {
+  box-shadow: none;
+}
+
+.leaf[data-story-page='c05'][data-composition='pair'] .print {
+  --print-height: var(--shot-height);
+}
+
+@media (max-width: 47.99rem) {
+  .leaf[data-story-page='c05'][data-composition='pair'] .prints {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .leaf[data-story-page='c05'][data-composition='pair'] .print {
+    --print-height: min(27svh, var(--shot-height));
+  }
+}
+
+@media (max-width: 47.99rem) and (max-height: 38rem) {
+  .leaf[data-story-page='c05'] .caption {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .leaf[data-story-page='c05'][data-composition='hero-with-support']
+    .print[data-role='supporting'] {
+    --print-height: 13svh;
   }
 }
