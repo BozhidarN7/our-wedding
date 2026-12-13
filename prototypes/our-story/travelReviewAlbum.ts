@@ -1,6 +1,6 @@
-import { reviewThroughFirsts } from './firstsReviewAlbum';
+import { reviewThroughAdventures } from './adventuresReviewAlbum';
 import type { StoryAlbum } from '@/components/our-story/content';
-import { firstsOutgoingTurn } from '@/components/our-story/firstsChapter';
+import { adventuresOutgoingTurn } from '@/components/our-story/adventuresChapter';
 import {
   travelAssets,
   travelChapter,
@@ -8,25 +8,31 @@ import {
 
 export const travelReviewAlbum = {
   id: 'our-story-chapter-4-review',
-  title: reviewThroughFirsts.title,
-  cover: reviewThroughFirsts.cover,
+  title: reviewThroughAdventures.title,
+  cover: reviewThroughAdventures.cover,
   assets: travelAssets,
   chapters: [travelChapter],
 } as const satisfies StoryAlbum;
 
-const [opening, reunion, firsts] = reviewThroughFirsts.chapters;
-const [rituals, seaAndMusala, rila] = firsts.pages;
+const [opening, reunion, adventures] = reviewThroughAdventures.chapters;
+const [adventuresPage] = adventures.pages;
+const previousAssetIds = new Set(
+  reviewThroughAdventures.assets.map(({ id }) => id),
+);
 
 export const reviewThroughTravel = {
-  ...reviewThroughFirsts,
+  ...reviewThroughAdventures,
   id: 'our-story-chapters-1-4-review',
-  assets: [...reviewThroughFirsts.assets, ...travelAssets],
+  assets: [
+    ...reviewThroughAdventures.assets,
+    ...travelAssets.filter(({ id }) => !previousAssetIds.has(id)),
+  ],
   chapters: [
     opening,
     reunion,
     {
-      ...firsts,
-      pages: [rituals, seaAndMusala, { ...rila, turn: firstsOutgoingTurn }],
+      ...adventures,
+      pages: [{ ...adventuresPage, turn: adventuresOutgoingTurn }],
     },
     travelChapter,
   ],

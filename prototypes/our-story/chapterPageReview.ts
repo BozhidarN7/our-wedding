@@ -4,11 +4,45 @@ import type {
   StoryBeat,
   StoryPrint,
 } from '@/components/our-story/content';
-import { firstsAssets } from '@/components/our-story/firstsChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
 import { marchBirthdayAssets } from '@/components/our-story/reunionChapter';
 
 const extras = [
+  {
+    id: 'a03-fruit-plate',
+    kind: 'photo',
+    approval: 'pending',
+    description: 'Чиния с плодове, оградена от свещи.',
+    placeholderLabel: 'Архивната снимка не е налична',
+  },
+  {
+    id: 'a03-candles',
+    kind: 'photo',
+    approval: 'pending',
+    description: 'Стая, осветена от свещи.',
+    placeholderLabel: 'Архивната снимка не е налична',
+  },
+  {
+    id: 'a03-fruit-basket',
+    kind: 'photo',
+    approval: 'pending',
+    description: 'Плетена кошница с грозде, банани и други плодове.',
+    placeholderLabel: 'Архивната снимка не е налична',
+  },
+  {
+    id: 'a03-new-year',
+    kind: 'photo',
+    approval: 'pending',
+    description: 'Двамата пред огледало със златни балони над тях.',
+    placeholderLabel: 'Архивната снимка не е налична',
+  },
+  {
+    id: 'a03-small-tree',
+    kind: 'photo',
+    approval: 'pending',
+    description: 'Малка коледна елха с подаръци.',
+    placeholderLabel: 'Архивната снимка не е налична',
+  },
   {
     id: 'a01-first-new-year',
     kind: 'photo',
@@ -174,7 +208,6 @@ export function chapterPageReview<Cover extends StoryAlbum['cover']>(
     for (const asset of [
       ...openingAlbumFixture.assets,
       ...marchBirthdayAssets,
-      ...firstsAssets,
       ...extras,
     ]) {
       if (openingIds.has(asset.id) && !assets.has(asset.id))

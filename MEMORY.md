@@ -13,6 +13,13 @@
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 
+## Chapter 3 private review
+
+- **„Приключения“ is ready for editorial review.** The three captioned screens cover the first Sozopol holiday and later summers, mountain adventures, and winter memories and snowmen. Photo 73 joins the seaside group, Photo 74 joins the Rila Lakes sequence, Photo 42 stays with Мальовица, and Photo 75 closes summer in Сандански. Both original Rila Lakes photos are in the cut. The June 2022 birthday portrait (Photo 37) is in reserve.
+- **Picture cut:** 32 photographs in 21 beats over 59.9 s, or 60.5 s through the outgoing turn. The six-page cut is 239.8 s with 94 distinct archive items including the note. The longer cut preserves the Rila pair, sand initials and largest snowman holds. Chapter 4 keeps its previous selection and shares 15 asset IDs with Chapter 3. Manual browsing, paused inspection and timed playback use the same authored beats. The new review derivatives and coverage inventory are in the ignored local media directory.
+- **Verification:** Chrome checked all 21 beats in cinematic and manual modes at 1440 × 900, 390 × 844 and 320 × 568, with reduced motion at the smallest size. All 32 images decoded, the title stayed anchored, all three captions fit in the cinematic viewport, playback reached the final hold, and manual restart returned to the first photo. Lint, typecheck, the prototype and production builds, and Vitest passed (375 passed, one skipped). The prototype build contains no local photo files or media route. Physical devices and Safari remain unverified.
+- **Review:** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=3` or add `&manual` for direct manual browsing. Review the Bulgarian copy, pacing and framing with the couple before revising the downstream audio picture marks. Final crops, a cleared score and publication consent remain open.
+
 ## Chapter 2 private review
 
 - **„Отново заедно“ is ready for editorial review.** The four screens show the April reunion, the first two weeks living together in May, the proms and graduations, and the first Devin trip. The exact requested reunion line sits opposite the snow photo on desktop. Bulgarian captions accompany the other three screens, with separate captions for the two parts of the school sequence. The two Devin anchors and Сиси’s prom portraits receive dedicated holds.
@@ -97,6 +104,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review the four „Първи спомени“ screens in the six-page private cut with the couple, including the Photo 3 handoff. Record any caption or framing changes before updating the remaining picture marks in the cue sheet.
+Review all three „Приключения“ screens with the couple. Confirm the captions, the transition from Sozopol to later summers, the Rila Lakes sequence, the snowman holds and the full album runtime before updating the audio cue sheet.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

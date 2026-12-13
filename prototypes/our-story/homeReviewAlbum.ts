@@ -11,7 +11,7 @@ export const homeReviewAlbum = {
   chapters: [homeChapter],
 } as const satisfies StoryAlbum;
 
-const [opening, reunion, firsts, travel] = reviewThroughTravel.chapters;
+const [opening, reunion, adventures, travel] = reviewThroughTravel.chapters;
 const [paris, journeys, echoes] = travel.pages;
 
 export const reviewThroughHome = {
@@ -21,7 +21,7 @@ export const reviewThroughHome = {
   chapters: [
     opening,
     reunion,
-    firsts,
+    adventures,
     {
       ...travel,
       pages: [paris, journeys, { ...echoes, turn: travelOutgoingTurn }],

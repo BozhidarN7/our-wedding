@@ -14,7 +14,7 @@ export const proposalReviewAlbum = {
   chapters: [proposalChapter],
 } as const satisfies StoryAlbum;
 
-const [opening, reunion, firsts, travel, home] = reviewThroughHome.chapters;
+const [opening, reunion, adventures, travel, home] = reviewThroughHome.chapters;
 const [renovation, together] = home.pages;
 
 export const completeReviewAlbum = {
@@ -24,7 +24,7 @@ export const completeReviewAlbum = {
   chapters: [
     opening,
     reunion,
-    firsts,
+    adventures,
     travel,
     {
       ...home,
