@@ -795,3 +795,50 @@
     --print-height: var(--shot-height);
   }
 }
+
+:global([data-story-opening]) .leaf[data-story-page='c04'] {
+  --shot-height: min(45svh, 24rem, calc(var(--opening-leaf-height) - 13rem));
+  padding-block-start: 4.75rem;
+}
+
+.leaf[data-story-page='c04'][data-spread-side='right'] .prints > .print {
+  grid-area: 1 / 1;
+  place-self: center;
+  inline-size: 94%;
+}
+
+.leaf[data-story-page='c04'] .exposure:has(img:not([hidden])) {
+  justify-self: center;
+}
+
+:global([data-story-opening]) .leaf[data-story-page='c04'] .exposure img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  border: 0.25rem solid var(--color-warm-white);
+  box-shadow: 0 4px 12px -6px #49303b75;
+}
+
+:global([data-story-opening])
+  .leaf[data-story-page='c04'][data-transition='dissolve']
+  .print[data-entrance='new'] {
+  opacity: min(1, 2.4 * var(--reveal));
+}
+
+.leaf[data-story-page='c04'] .print[data-outgoing] {
+  opacity: calc(var(--outgoing) * min(1, 2 * (1 - var(--reveal))));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaf[data-story-page='c04'][data-transition='dissolve']:not([data-settled])
+    .print[data-outgoing] {
+    transform: translateX(calc(-3% * var(--reveal)))
+      rotate(calc(-3deg * var(--reveal)));
+  }
+
+  .leaf[data-story-page='c04'][data-transition='dissolve']:not([data-settled])
+    .print:not([data-outgoing]) {
+    transform: translateX(calc(4% * (1 - var(--reveal))))
+      translateY(calc(2% * (1 - var(--reveal))))
+      rotate(calc(4deg * (1 - var(--reveal))));
+  }
+}

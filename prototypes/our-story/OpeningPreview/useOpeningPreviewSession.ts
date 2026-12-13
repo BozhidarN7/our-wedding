@@ -37,6 +37,12 @@ function createSession({
   return { playback, music, timeline, scenes };
 }
 
+function preloadImage(src: string) {
+  const image = new Image();
+  image.src = src;
+  void image.decode?.().catch(() => {});
+}
+
 export function useOpeningPreviewSession(
   options: OpeningPreviewSessionOptions,
 ) {
@@ -63,6 +69,19 @@ export function useOpeningPreviewSession(
       ? interval.toPageId
       : interval && getAdjacentPages(timeline, interval.pageId)?.next?.id;
 
+  const nextBeat =
+    interval?.kind === 'beat'
+      ? timeline.intervals.find(({ startMs }) => startMs === interval.endMs)
+      : undefined;
+  const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
+  const nextDissolveSrc =
+    nextScene?.transition === 'dissolve' &&
+    resolveLocalImage?.(nextScene.prints[0].asset.id)?.src;
+
+  useEffect(() => {
+    if (nextDissolveSrc) preloadImage(nextDissolveSrc);
+  }, [nextDissolveSrc]);
+
   useEffect(() => () => playback.exit(), [playback]);
 
   useEffect(() => {
@@ -77,10 +96,7 @@ export function useOpeningPreviewSession(
     );
     for (const id of ids) {
       const source = resolveLocalImage(id);
-      if (!source) continue;
-      const image = new Image();
-      image.src = source.src;
-      void image.decode?.().catch(() => {});
+      if (source) preloadImage(source.src);
     }
   }, [album, upcomingPageId, resolveLocalImage]);
 

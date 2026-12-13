@@ -4,7 +4,7 @@ import type {
   StoryChapter,
   StoryPrint,
 } from './content';
-import { travelAssets } from './travelChapter';
+import { travelArchiveAssets } from './travelChapter';
 
 const descriptions = {
   'a03-sea-fridge': 'Отворено хладилниче с диня и провизии за почивката.',
@@ -256,7 +256,7 @@ export const adventuresAssets: readonly StoryAsset[] = [
     description,
     placeholderLabel: 'Архивната снимка не е налична',
   })),
-  ...travelAssets.filter(({ id }) => usedAssets.has(id)),
+  ...travelArchiveAssets.filter(({ id }) => usedAssets.has(id)),
 ];
 
 export const adventuresOutgoingTurn = {

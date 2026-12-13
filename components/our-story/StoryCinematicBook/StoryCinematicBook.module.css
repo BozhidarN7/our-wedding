@@ -163,3 +163,9 @@
     display: grid;
   }
 }
+
+.book:has([data-story-page='c04']) .chapterTitle {
+  inset-inline-end: calc(0.48rem + clamp(1rem, 3vw, 2rem));
+  font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+  text-wrap: balance;
+}

@@ -236,7 +236,8 @@ export function chapterPageReview<Cover extends StoryAlbum['cover']>(
                       beat.caption === undefined ? page.caption : beat.caption,
                     date: beat.date === undefined ? page.date : beat.date,
                     dateTime:
-                      beat.date === undefined ? page.dateTime : undefined,
+                      beat.dateTime ??
+                      (beat.date === undefined ? page.dateTime : undefined),
                     emphasizeDate: page.emphasizeDate,
                   })),
                 ),

@@ -45,8 +45,9 @@ const page = () =>
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
 const assets = (root: ParentNode = book()) =>
-  Array.from(root.querySelectorAll('figure[data-asset]'), (figure) =>
-    figure.getAttribute('data-asset'),
+  Array.from(
+    root.querySelectorAll('figure[data-asset]:not([data-outgoing])'),
+    (figure) => figure.getAttribute('data-asset'),
   );
 const start = 'Преживей историята';
 const browse = 'Отвори албума';
@@ -131,40 +132,24 @@ const archiveByChapter = [
   ],
   [
     'window',
-    'clouds',
     'paris',
+    'clouds',
     'naples',
     'vesuvius',
     'pompeii',
     'rome',
-    'barcelona',
-    'milan',
-    'vihren-ridges',
-    'vihren-summit',
-    'cherni-vrah',
-    'plitvice',
-    'bled',
     'corfu',
+    'barcelona',
     'zadar-together',
     'zadar-sunset',
-    'sandanski',
+    'plitvice',
+    'milan',
     'lugano',
-    'zagreb',
-    'venice',
-    'alpine-heart',
     'como',
-    'sea-reflection',
-    'sea-heart',
-    'august-sunrise',
-    'sea-surf',
-    'lakes-together',
-    'ray-hut',
-    'bezbog',
-    'polezhan',
-    'haramiyata',
-    'snowman-2024',
-    'snowman-2025',
-    'snowman-2026',
+    'zagreb',
+    'alpine-heart',
+    'bled',
+    'venice',
   ].map((id) => `a04-${id}`),
   [
     'bedroom-before',
@@ -180,7 +165,7 @@ const isolatedChapters = [
   [1, openingAlbumFixture, 22_300],
   [2, reunionReviewAlbum, 57_000],
   [3, adventuresReviewAlbum, 59_900],
-  [4, travelReviewAlbum, 37_300],
+  [4, travelReviewAlbum, 35_700],
   [5, homeReviewAlbum, 25_800],
   [6, proposalReviewAlbum, 26_000],
 ] as const;
@@ -675,7 +660,7 @@ it.each([
       [3800, 7800, 'a03-sand-initials'],
       [16_200, 20_100, 'a03-musala-hands'],
       [31_100, 34_300, 'a03-rila-facing'],
-      [34_300, 37_300, 'a03-rila-lakeward'],
+      [34_300, 35_700, 'a03-rila-lakeward'],
       [44_600, 47_900, 'a03-snowman'],
       [52_200, 56_200, 'a04-snowman-2024'],
       [56_200, 59_900, 'a04-snowman-2026'],
@@ -686,13 +671,13 @@ it.each([
     4,
     travelReviewAlbum,
     [
-      [0, 4000, 'a04-window'],
-      [4000, 5400, 'a04-clouds'],
-      [5400, 11_000, 'a04-paris'],
-      [11_800, 12_800, 'a04-naples'],
-      [33_800, 37_300, 'a04-snowman-2026'],
+      [0, 2300, 'a04-window'],
+      [2300, 5600, 'a04-paris'],
+      [5600, 7100, 'a04-clouds'],
+      [7100, 8600, 'a04-naples'],
+      [32800, 35700, 'a04-venice'],
     ],
-    'a04-snowman-2026',
+    'a04-venice',
   ],
   [
     5,
@@ -723,12 +708,11 @@ it.each([
     vi.stubGlobal('Audio', createAudio);
     const advance = renderPreview({ album, firstChapterNumber: number });
     click(start);
+    const chapter: StoryAlbum['chapters'][number] = album.chapters[0];
     const progress =
-      number === 2
-        ? button('Отначало: Отново заедно')
-        : number === 3
-          ? button('Отначало: Приключения')
-          : screen.getByText(`Глава ${number}`).parentElement;
+      chapter.pages[0].desktopSpread === 'chapter'
+        ? button(`Отначало: ${chapter.title}`)
+        : screen.getByText(`Глава ${number}`).parentElement;
     expect(progress?.getAttribute('aria-current')).toBe('step');
     let position = 0;
     for (const [from, to, photoId] of holds) {
@@ -743,10 +727,6 @@ it.each([
       }
       if (photoId === 'a02-prom')
         expect(page().querySelector('time')).toBeNull();
-      if (number === 4 && photoId === 'a04-snowman-2026')
-        expect(
-          within(page()).getByText(/връщаме към септември 2023/i),
-        ).toBeTruthy();
       advance(to - from - 1);
       expect(assets(page()), `at ${to - 1} ms`).toContain(photoId);
       expect(book().dataset.storyTurn).toBeUndefined();
@@ -771,7 +751,6 @@ it.each(isolatedChapters)(
     click(start);
     if (number === 1) advance(1400);
     for (const [index, { id }] of timeline.pages.entries()) {
-      if (number === 4 && index === 1) advance(4700);
       click('Пауза');
       const positions = timeline.photoPositions.filter(
         ({ pageId }) => pageId === id,
@@ -815,7 +794,7 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
-    const end = [80_100, 140_800, 178_700, 205_300, 232_100][index];
+    const end = [80_100, 140_800, 177_100, 203_700, 230_500][index];
     expect(getTotalDuration(timeline)).toBe(end);
     expect(timeline.chapters).toEqual([
       { id: 'c01', startMs: 0, endMs: 23_100 },
@@ -824,12 +803,12 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
         ? [{ id: 'c03', startMs: 80_900, endMs: index === 1 ? end : 141_400 }]
         : []),
       ...(index > 1
-        ? [{ id: 'c04', startMs: 141_400, endMs: index === 2 ? end : 179_500 }]
+        ? [{ id: 'c04', startMs: 141_400, endMs: index === 2 ? end : 177_900 }]
         : []),
       ...(index > 2
-        ? [{ id: 'c05', startMs: 179_500, endMs: index === 3 ? end : 206_100 }]
+        ? [{ id: 'c05', startMs: 177_900, endMs: index === 3 ? end : 204_500 }]
         : []),
-      ...(index > 3 ? [{ id: 'c06', startMs: 206_100, endMs: end }] : []),
+      ...(index > 3 ? [{ id: 'c06', startMs: 204_500, endMs: end }] : []),
     ]);
     expect(
       timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -847,7 +826,7 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
   expect(at(30_100)).toEqual(['a02-forehead']);
   expect(at(112_000)).toEqual(['a03-rila-facing']);
   expect(at(115_200)).toEqual(['a03-rila-lakeward']);
-  expect(at(146_800)).toEqual(['a04-paris']);
+  expect(at(143_700)).toEqual(['a04-paris']);
 });
 
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
@@ -866,7 +845,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     expect(side('right'), interval.id).toBeTruthy();
     const right = assets(side('right')!);
     const left = assets(side('left')!);
-    if (['c02', 'c03'].includes(interval.chapterId) && !left.length) {
+    if (['c02', 'c03', 'c04'].includes(interval.chapterId) && !left.length) {
       expect(
         side('left')?.querySelector('article > p')?.textContent,
       ).toBeTruthy();
@@ -907,76 +886,34 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     );
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
-  advance(232_100 - position);
+  advance(230_500 - position);
   expect(main().dataset.storyStatus).toBe('completed');
   expect(assets(side('right')!)).toEqual(['a06-proposal']);
   expect(assets(side('left')!).length).toBeGreaterThan(0);
 });
 
 it.each([false, true])(
-  'uses one page or one spread per manual turn through odd-length travel (desktop: %s)',
+  'browses and restarts the nine captioned travel screens on one chapter page (desktop: %s)',
   (desktop) => {
     viewport(desktop);
-    const {
-      chapters: [
-        {
-          pages: [paris, journeys, echoes],
-        },
-      ],
-    } = travelReviewAlbum;
-    const advance = renderPreview({
-      album: travelReviewAlbum,
-      firstChapterNumber: 4,
-    });
-    const settled = () =>
-      Array.from(
-        main().querySelectorAll<HTMLElement>('article[data-story-page]'),
-      );
-    const leafIds = () => settled().map(({ dataset }) => dataset.storyPage);
+    const title = travelReviewAlbum.chapters[0].title;
+    renderPreview({ album: travelReviewAlbum, firstChapterNumber: 4 });
     click(browse);
-    expect(leafIds()).toEqual(desktop ? [paris.id, journeys.id] : [paris.id]);
-    expect(assets(settled()[0])).toContain('a04-paris');
-    expect(assets(main())).not.toContain('a04-snowman-2026');
+    const heading = screen.getByRole('heading', { name: title });
+    const captions = new Set<string>();
+    for (const [index, asset] of archiveByChapter[3].entries()) {
+      if (index) click('Следваща снимка или група');
+      expect(assets(main())).toEqual([asset]);
+      expect(screen.getByRole('heading', { name: title })).toBe(heading);
+      const caption = main().querySelector('article > p');
+      expect(caption?.textContent).toBeTruthy();
+      captions.add(caption!.textContent!);
+    }
+    expect(captions.size).toBe(9);
     expect(button('Назад').disabled).toBe(true);
-    const parisGroups = within(settled()[0]).getByRole('navigation', {
-      name: /снимки/,
-    });
-    fireEvent.click(
-      within(parisGroups).getByRole('button', {
-        name: 'Предишна снимка или група',
-      }),
-    );
-    expect(assets(settled()[0])).toEqual(['a04-clouds']);
-    expect(leafIds()).toEqual(desktop ? [paris.id, journeys.id] : [paris.id]);
-    fireEvent.click(
-      within(parisGroups).getByRole('button', {
-        name: 'Следваща снимка или група',
-      }),
-    );
-    expect(assets(settled()[0])).toEqual(['a04-paris']);
-    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
-    if (!desktop) {
-      expect(leafIds()).toEqual([journeys.id]);
-      expect(assets(settled()[0])).toContain('a04-como');
-      click('Напред');
-    }
-    advance(60_000);
-    expect(leafIds()).toEqual(desktop ? [journeys.id, echoes.id] : [echoes.id]);
-    expect(assets(settled().at(-1)!)).toContain('a04-snowman-2026');
-    if (desktop) {
-      expect(assets(settled()[0])).toContain('a04-como');
-      expect(
-        settled().map(
-          (leaf) =>
-            leaf.closest<HTMLElement>('[data-book-side]')?.dataset.bookSide,
-        ),
-      ).toEqual(['left', 'right']);
-    }
     expect(button('Напред').disabled).toBe(true);
-    click('Назад');
-    expect(leafIds()).toEqual(
-      desktop ? [paris.id, journeys.id] : [journeys.id],
-    );
+    click(`Отначало: ${title}`);
+    expect(assets(main())).toEqual(['a04-window']);
   },
 );
 
@@ -984,19 +921,19 @@ it('turns from the actual travel chapter into home and back with pause preserved
   viewport(false);
   const advance = renderPreview({ album: reviewThroughHome });
   click(start);
-  advance(178_699);
-  expect(page().dataset.beat).toBe('c04-p03-echoes.snowmen');
-  expect(within(page()).getByText(/връщаме към септември 2023/i)).toBeTruthy();
+  advance(177_099);
+  expect(page().dataset.beat).toBe('c04.venice');
+  expect(within(page()).getByText(/На мост във Венеция/i)).toBeTruthy();
   advance(800);
-  expect(book().dataset.storyTurn).toBe('c04-p03-echoes.turn');
-  expect(assets(page())).toContain('a04-snowman-2026');
+  expect(book().dataset.storyTurn).toBe('c04.turn');
+  expect(assets(page())).toContain('a04-venice');
   expect(within(page()).queryByText('Вкъщи')).toBeNull();
   advance(1);
   expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
   expect(within(page()).getByText(/^С теб започнахме/)).toBeTruthy();
   click('Пауза');
   click('Назад');
-  expect(page().dataset.beat).toBe('c04-p03-echoes.sunrises');
+  expect(page().dataset.beat).toBe('c04.window');
   expect(main().dataset.storyStatus).toBe('paused');
   click('Напред');
   expect(page().dataset.beat).toBe('c05-p01-renovation.rooms');
@@ -1007,7 +944,7 @@ it('turns from the actual home chapter into the proposal and holds the final dat
   viewport(true);
   const advance = renderPreview({ album: completeReviewAlbum });
   click(start);
-  advance(198_300);
+  advance(196_700);
   expect(assets(page())).toEqual(['a05-bedroom-ready']);
   expect(within(page()).getByText(/^През януари 2024/)).toBeTruthy();
   advance(7000);

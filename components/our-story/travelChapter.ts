@@ -21,9 +21,10 @@ const photoDescriptions = {
   'zadar-sunset': 'Слънцето залязва над водата в Задар.',
   sandanski: 'Двамата седят в дървеното сърце край езерото в Сандански.',
   lugano: 'Сиси се е облегнала на Божидар край езерото Лугано.',
-  zagreb: 'Сиси с лилава шапка на стъпалата в Загреб.',
+  zagreb: 'Сиси с лилава шапка гледа надолу по каменните стъпала в Загреб.',
   venice: 'Сиси със сгънат чадър на мост над канал във Венеция.',
-  'alpine-heart': 'Двамата гледат към Алпите през дървено сърце.',
+  'alpine-heart':
+    'Двамата седят на пейка и гледат към Словенските Алпи през дървено сърце.',
   como: 'Двамата се държат за ръце край езерото Комо.',
   'sea-reflection': 'Оранжевото слънце се отразява във водата над пяната.',
   'sea-heart': 'Две ръце правят сърце около морския хоризонт.',
@@ -42,170 +43,133 @@ const photoDescriptions = {
 
 type Photo = keyof typeof photoDescriptions;
 
-export const travelAssets: readonly StoryAsset[] = Object.entries(
+type TravelScreen = {
+  caption: string;
+  date?: string;
+  dateTime?: string;
+  shots: readonly (readonly [Photo, durationMs: number, revealMs?: number])[];
+};
+
+const screens: readonly TravelScreen[] = [
+  {
+    caption:
+      'В първия ми полет към Париж открих колко по-широк е светът, когато го гледам с теб.',
+    date: 'Януари 2023',
+    dateTime: '2023-01',
+    shots: [
+      ['window', 2300],
+      ['paris', 3300, 620],
+      ['clouds', 1500, 420],
+    ],
+  },
+  {
+    caption:
+      'Побрахме Неаполския залив в сърце от пръсти, а от Везувий до Помпей светът все се разтваряше пред нас.',
+    shots: [
+      ['naples', 1500, 340],
+      ['vesuvius', 1500, 340],
+      ['pompeii', 1700, 340],
+    ],
+  },
+  {
+    caption:
+      'Под арките на Колизеума и нашето малко „ние“ си намери място в Рим.',
+    shots: [['rome', 2600, 420]],
+  },
+  {
+    caption:
+      'На Корфу морето беше от онова синьо, което ти се иска да отнесеш със себе си.',
+    shots: [['corfu', 2900, 440]],
+  },
+  {
+    caption:
+      'Под кулите на Саграда Фамилия и Барселона сякаш поиска да погледнем нагоре.',
+    shots: [['barcelona', 2700, 420]],
+  },
+  {
+    caption:
+      'От последната светлина в Задар до тихото зелено на Плитвице, Хърватия ни остана в очите.',
+    shots: [
+      ['zadar-together', 1400, 340],
+      ['zadar-sunset', 1400, 480],
+      ['plitvice', 1600, 340],
+    ],
+  },
+  {
+    caption:
+      'Под шпиловете на Милано, край Лугано и Комо, все намирахме път един към друг.',
+    shots: [
+      ['milan', 1400, 340],
+      ['lugano', 1400, 340],
+      ['como', 1700, 420],
+    ],
+  },
+  {
+    caption:
+      'От стъпалата на Загреб до Алпите и Блед, все имаше още нещо, което исках да видя с теб.',
+    date: '2026',
+    dateTime: '2026',
+    shots: [
+      ['zagreb', 1200, 320],
+      ['alpine-heart', 1200, 320],
+      ['bled', 1500, 380],
+    ],
+  },
+  {
+    caption:
+      'На мост във Венеция пак ми се прииска пътят ни да има още много завои.',
+    date: '2026',
+    dateTime: '2026',
+    shots: [['venice', 2900, 560]],
+  },
+];
+
+const page = 'c04';
+
+export const travelOutgoingTurn = {
+  id: `${page}.turn`,
+  durationMs: 800,
+  reducedMotion: 'hold-and-cut',
+} as const satisfies NonNullable<StoryPage['turn']>;
+
+const beats = screens.flatMap(({ caption, date, dateTime, shots }) =>
+  shots.map(([photo, durationMs, revealMs]): StoryBeat => ({
+    id: `${page}.${photo}`,
+    durationMs,
+    caption,
+    date,
+    dateTime,
+    leftPrints: 0,
+    composition: {
+      layout: 'single',
+      prints: [{ assetId: `a04-${photo}`, role: 'hero', inspect: true }],
+    },
+    transition: revealMs ? 'dissolve' : 'cut',
+    revealMs,
+    reducedMotion: 'cut',
+  })),
+);
+
+const selectedIds = new Set(
+  screens.flatMap(({ shots }) => shots.map(([photo]) => `a04-${photo}`)),
+);
+
+export const travelArchiveAssets: readonly StoryAsset[] = Object.entries(
   photoDescriptions,
-).map(([id, description]) => ({
-  id: `a04-${id}`,
+).map(([photo, description]) => ({
+  id: `a04-${photo}`,
   kind: 'photo',
   approval: 'pending',
   description,
   placeholderLabel: 'Архивната снимка не е налична',
 }));
 
-const paris = 'c04-p01-paris';
-const journeys = 'c04-p02-journeys';
-const echoes = 'c04-p03-echoes';
-
-function turn(page: string): NonNullable<StoryPage['turn']> {
-  return {
-    id: `${page}.turn`,
-    durationMs: 800,
-    reducedMotion: 'hold-and-cut',
-  };
-}
-
-export const travelOutgoingTurn = turn(echoes);
-
-function photoBeat(
-  page: string,
-  durationMs: number,
-  layout: 'single' | 'montage' | 'scrapbook',
-  role: 'hero' | 'supporting' | 'montage' | 'collective',
-  beat: string,
-  ...photos: Photo[]
-): StoryBeat {
-  return {
-    id: `${page}.${beat}`,
-    durationMs,
-    composition: {
-      layout,
-      prints: photos.map((photo) => ({
-        assetId: `a04-${photo}`,
-        role,
-        inspect: true,
-      })),
-    },
-    transition: 'cut',
-    reducedMotion: 'cut',
-  };
-}
-
-const reel = (photo: Photo) =>
-  photoBeat(journeys, 1000, 'montage', 'montage', photo, photo);
+export const travelAssets = travelArchiveAssets.filter(({ id }) =>
+  selectedIds.has(id),
+);
 
 export const travelChapter = {
   id: 'c04',
-  title: 'По-далеч',
-  pages: [
-    {
-      id: paris,
-      title: 'По-далеч',
-      date: 'Януари 2023',
-      dateTime: '2023-01',
-      beats: [
-        {
-          ...photoBeat(paris, 4000, 'single', 'hero', 'window', 'window'),
-          caption:
-            'Париж беше първото ни пътуване в чужбина, а за мен и първи полет.',
-        },
-        photoBeat(paris, 1400, 'single', 'supporting', 'clouds', 'clouds'),
-        photoBeat(paris, 5600, 'single', 'hero', 'hands', 'paris'),
-      ],
-      turn: turn(paris),
-    },
-    {
-      id: journeys,
-      title: 'По пътищата',
-      date: 'През следващите години',
-      caption: 'След Париж не спряхме да пътуваме.',
-      beats: [
-        reel('naples'),
-        reel('vesuvius'),
-        photoBeat(
-          journeys,
-          3000,
-          'scrapbook',
-          'collective',
-          'cities',
-          'pompeii',
-          'rome',
-          'barcelona',
-          'milan',
-        ),
-        reel('vihren-ridges'),
-        photoBeat(
-          journeys,
-          3000,
-          'scrapbook',
-          'collective',
-          'summits-and-lakes',
-          'vihren-summit',
-          'cherni-vrah',
-          'plitvice',
-          'bled',
-        ),
-        reel('corfu'),
-        reel('zadar-together'),
-        reel('zadar-sunset'),
-        photoBeat(
-          journeys,
-          3000,
-          'scrapbook',
-          'collective',
-          'by-the-water',
-          'sandanski',
-          'lugano',
-          'zagreb',
-          'venice',
-        ),
-        reel('alpine-heart'),
-        reel('como'),
-      ],
-      turn: turn(journeys),
-    },
-    {
-      id: echoes,
-      title: 'Още спомени',
-      date: 'От различни години',
-      beats: [
-        photoBeat(
-          echoes,
-          2100,
-          'scrapbook',
-          'collective',
-          'sunrises',
-          'sea-reflection',
-          'sea-heart',
-          'august-sunrise',
-          'sea-surf',
-        ),
-        photoBeat(
-          echoes,
-          2100,
-          'scrapbook',
-          'collective',
-          'mountains',
-          'lakes-together',
-          'ray-hut',
-          'bezbog',
-          'polezhan',
-        ),
-        {
-          ...photoBeat(
-            echoes,
-            3500,
-            'scrapbook',
-            'collective',
-            'snowmen',
-            'haramiyata',
-            'snowman-2024',
-            'snowman-2025',
-            'snowman-2026',
-          ),
-          caption:
-            'А сега се връщаме към септември 2023, когато започнахме ремонта.',
-        },
-      ],
-    },
-  ],
+  title: 'Париж и нашата нова страст да пътуваме',
+  pages: [{ id: page, desktopSpread: 'chapter', beats }],
 } as const satisfies StoryChapter;

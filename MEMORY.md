@@ -13,10 +13,17 @@
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 
+## Chapter 4 private review
+
+- **„Париж и нашата нова страст да пътуваме“ is ready for editorial review.** Nine captioned screens play the 19 requested prints in order. Paris opens with the first flight and Eiffel Tower portrait. The pace gathers through the later trips, then holds on Venice. Chapter 5's dated opening photo marks the return to September 2023.
+- **Picture cut:** 35.7 s in Chapter 4, or 36.5 s through the outgoing turn. The six-page cut is 239.8 s with 93 distinct archive items including the note. The previous travel cut's seaside, mountain and winter sequences are retired from Chapter 4. Chapter 3 retains its own authored selection. The private Chapter 4 inventory and existing derivatives are in the ignored media directory.
+- **Implementation and verification:** The existing chapter, timeline and dissolve model drive the overlapping prints and the reduced-motion cut. The preview loads the next dissolve image ahead of its reveal. Chrome checked playback and manual browsing at 1440 × 900, 390 × 844 and 320 × 568, including reduced motion. All 19 photographs decoded, nine captions appeared, and the chapter title stayed anchored. Opacity and placement samples confirmed that the lower Paris print disappears when the next one settles. Lint, typecheck, both builds and Vitest passed (375 passed, one skipped).
+- **Review:** Use `/?chapter=4` or `/?chapter=4&manual` on the loopback preview. Caption approval, final framing, physical devices, Safari, the cleared score and publication remain open. The older audio cue sheet needs new picture marks after picture approval.
+
 ## Chapter 3 private review
 
 - **„Приключения“ is ready for editorial review.** The three captioned screens cover the first Sozopol holiday and later summers, mountain adventures, and winter memories and snowmen. Photo 73 joins the seaside group, Photo 74 joins the Rila Lakes sequence, Photo 42 stays with Мальовица, and Photo 75 closes summer in Сандански. Both original Rila Lakes photos are in the cut. The June 2022 birthday portrait (Photo 37) is in reserve.
-- **Picture cut:** 32 photographs in 21 beats over 59.9 s, or 60.5 s through the outgoing turn. The six-page cut is 239.8 s with 94 distinct archive items including the note. The longer cut preserves the Rila pair, sand initials and largest snowman holds. Chapter 4 keeps its previous selection and shares 15 asset IDs with Chapter 3. Manual browsing, paused inspection and timed playback use the same authored beats. The new review derivatives and coverage inventory are in the ignored local media directory.
+- **Picture cut:** 32 photographs in 21 beats over 59.9 s, or 60.5 s through the outgoing turn. The six-page cut is 239.8 s with 94 distinct archive items including the note. The longer cut preserves the Rila pair, sand initials and largest snowman holds. At the Chapter 3 review, the earlier Chapter 4 cut shared 15 asset IDs with it. Manual browsing, paused inspection and timed playback use the same authored beats. The new review derivatives and coverage inventory are in the ignored local media directory.
 - **Verification:** Chrome checked all 21 beats in cinematic and manual modes at 1440 × 900, 390 × 844 and 320 × 568, with reduced motion at the smallest size. All 32 images decoded, the title stayed anchored, all three captions fit in the cinematic viewport, playback reached the final hold, and manual restart returned to the first photo. Lint, typecheck, the prototype and production builds, and Vitest passed (375 passed, one skipped). The prototype build contains no local photo files or media route. Physical devices and Safari remain unverified.
 - **Review:** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=3` or add `&manual` for direct manual browsing. Review the Bulgarian copy, pacing and framing with the couple before revising the downstream audio picture marks. Final crops, a cleared score and publication consent remain open.
 
@@ -104,6 +111,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review all three „Приключения“ screens with the couple. Confirm the captions, the transition from Sozopol to later summers, the Rila Lakes sequence, the snowman holds and the full album runtime before updating the audio cue sheet.
+Review Chapter 4’s Bulgarian captions, Paris-to-Venice rhythm and the handoff into the dated home scene with the couple before revising the audio picture marks.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.
