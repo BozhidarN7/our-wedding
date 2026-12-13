@@ -8,7 +8,6 @@ const photoDescriptions = {
   'kitchen-after':
     'Готовата кухня със сини долни шкафове, бели горни шкафове и тъмен плот.',
   'bedroom-ready': 'Готовата розова спалня с бял гардероб и легло.',
-  graduation: 'Божидар пред университета с вдигната шапка и диплома в ръка.',
 };
 
 export const homeAssets: readonly StoryAsset[] = Object.entries(
@@ -101,20 +100,6 @@ export const homeChapter = {
             layout: 'single',
             prints: [
               { assetId: 'a05-bedroom-ready', role: 'hero', inspect: true },
-            ],
-          },
-          transition: 'cut',
-          reducedMotion: 'cut',
-        },
-        {
-          id: `${together}.graduation`,
-          durationMs: 3500,
-          caption: 'През март 2025 завърших университета.',
-          composition: {
-            layout: 'hero-with-support',
-            prints: [
-              { assetId: 'a05-bedroom-ready', role: 'hero' },
-              { assetId: 'a05-graduation', role: 'supporting', inspect: true },
             ],
           },
           transition: 'cut',

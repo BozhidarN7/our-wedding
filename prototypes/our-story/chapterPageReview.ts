@@ -6,7 +6,7 @@ import type {
 } from '@/components/our-story/content';
 import { firstsAssets } from '@/components/our-story/firstsChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
-import { reunionAssets } from '@/components/our-story/reunionChapter';
+import { marchBirthdayAssets } from '@/components/our-story/reunionChapter';
 
 const extras = [
   {
@@ -173,7 +173,7 @@ export function chapterPageReview<Cover extends StoryAlbum['cover']>(
   if (album.chapters.some(({ id }) => id === 'c01')) {
     for (const asset of [
       ...openingAlbumFixture.assets,
-      ...reunionAssets,
+      ...marchBirthdayAssets,
       ...firstsAssets,
       ...extras,
     ]) {

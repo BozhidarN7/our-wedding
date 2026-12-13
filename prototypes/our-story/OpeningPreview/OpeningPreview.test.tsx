@@ -62,24 +62,33 @@ const resolveLocalImage = (id: string) => ({
 const archiveByChapter = [
   ['a01-note', 'a01-portrait', 'a01-cake'],
   [
-    'birthday-close',
-    'birthday-portrait',
-    'cake',
-    'snow',
-    'forehead',
-    'hearts',
-    'pizza',
-    'prom',
-  ].map((id) => `a02-${id}`),
+    'a02-snow',
+    'a02-forehead',
+    'a02-hearts',
+    'a02-pizza',
+    'a02-prom',
+    'a02-devin-platform',
+    'a05-graduation',
+    ...[
+      'devin-ridge',
+      'devin-boardwalk',
+      'devin-trail',
+      'devin-kiss',
+      'devin-tree',
+      'devin-lookout',
+      'devin-gorge',
+      'devin-valley',
+      'school-mirror',
+      'school-evergreen',
+      'prom-portrait',
+      'prom-mirror',
+      'prom-hands',
+      'prom-fountain',
+      'prom-rail',
+      'diploma',
+    ].map((id) => `a03-${id}`),
+  ],
   [
-    'devin-ridge',
-    'devin-boardwalk',
-    'devin-trail',
-    'devin-kiss',
-    'devin-tree',
-    'devin-lookout',
-    'devin-gorge',
-    'devin-valley',
     'new-year',
     'february-snow',
     'snowball',
@@ -89,14 +98,6 @@ const archiveByChapter = [
     'fruit-plate',
     'snow-at-night',
     'small-tree',
-    'school-mirror',
-    'school-evergreen',
-    'prom-portrait',
-    'prom-mirror',
-    'prom-hands',
-    'prom-fountain',
-    'prom-rail',
-    'diploma',
     'sea-fridge',
     'beach',
     'sand-initials',
@@ -152,17 +153,16 @@ const archiveByChapter = [
     'kitchen-before',
     'kitchen-after',
     'bedroom-ready',
-    'graduation',
   ].map((id) => `a05-${id}`),
   ['a06-proposal'],
 ] as const;
 
 const isolatedChapters = [
   [1, openingAlbumFixture, 22_300],
-  [2, reunionReviewAlbum, 23_600],
-  [3, firstsReviewAlbum, 50_400],
+  [2, reunionReviewAlbum, 57_000],
+  [3, firstsReviewAlbum, 33_200],
   [4, travelReviewAlbum, 37_300],
-  [5, homeReviewAlbum, 29_300],
+  [5, homeReviewAlbum, 25_800],
   [6, proposalReviewAlbum, 26_000],
 ] as const;
 
@@ -632,25 +632,33 @@ it.each([
     2,
     reunionReviewAlbum,
     [
-      [0, 2200, 'a02-birthday-close'],
-      [2200, 6200, 'a02-cake'],
-      [7000, 14_000, 'a02-snow'],
-      [14_800, 20_500, 'a02-forehead'],
-      [20_500, 23_600, 'a02-prom'],
+      [0, 7000, 'a02-snow'],
+      [7000, 9000, 'a02-forehead'],
+      [9000, 14_000, 'a02-pizza'],
+      [14_000, 16_400, 'a02-prom'],
+      [16_400, 21_200, 'a03-prom-fountain'],
+      [21_200, 26_000, 'a03-prom-hands'],
+      [26_000, 30_400, 'a03-prom-portrait'],
+      [30_400, 33_400, 'a03-school-evergreen'],
+      [33_400, 37_400, 'a05-graduation'],
+      [37_400, 42_400, 'a03-devin-boardwalk'],
+      [42_400, 45_700, 'a03-devin-trail'],
+      [45_700, 49_000, 'a03-devin-lookout'],
+      [49_000, 54_000, 'a03-devin-valley'],
+      [54_000, 57_000, 'a02-devin-platform'],
     ],
-    'a02-prom',
+    'a03-devin-valley',
   ],
   [
     3,
     firstsReviewAlbum,
     [
-      [10_900, 14_800, 'a03-snowman'],
-      [20_800, 24_200, 'a03-prom-portrait'],
-      [28_500, 32_000, 'a03-sand-initials'],
-      [32_000, 35_300, 'a03-musala-hands'],
-      [40_600, 44_600, 'a03-rila-facing'],
-      [44_600, 48_600, 'a03-rila-lakeward'],
-      [48_600, 50_400, 'a03-malyovitsa'],
+      [2300, 6200, 'a03-snowman'],
+      [11_300, 14_800, 'a03-sand-initials'],
+      [14_800, 18_100, 'a03-musala-hands'],
+      [23_400, 27_400, 'a03-rila-facing'],
+      [27_400, 31_400, 'a03-rila-lakeward'],
+      [31_400, 33_200, 'a03-malyovitsa'],
     ],
     'a03-malyovitsa',
   ],
@@ -674,7 +682,6 @@ it.each([
       [4500, 10_000, 'a05-kitchen-before'],
       [10_000, 18_000, 'a05-kitchen-after'],
       [18_800, 25_800, 'a05-bedroom-ready'],
-      [25_800, 29_300, 'a05-graduation'],
     ],
     'a05-bedroom-ready',
   ],
@@ -696,20 +703,19 @@ it.each([
     vi.stubGlobal('Audio', createAudio);
     const advance = renderPreview({ album, firstChapterNumber: number });
     click(start);
-    expect(
-      screen
-        .getByText(`Глава ${number}`)
-        .parentElement?.getAttribute('aria-current'),
-    ).toBe('step');
+    const progress =
+      number === 2
+        ? button('Отначало: Отново заедно')
+        : screen.getByText(`Глава ${number}`).parentElement;
+    expect(progress?.getAttribute('aria-current')).toBe('step');
     let position = 0;
     for (const [from, to, photoId] of holds) {
       advance(from - position);
       expect(assets(page()), `at ${from} ms`).toContain(photoId);
       if (photoId === 'a02-snow') {
-        expect(page().querySelector('time')?.dateTime).toBe('2020-04');
         expect(
           within(page()).getByText(
-            'След рождения ми ден почти месец не се видяхме.',
+            'Беше прекрасно да се видим отново след месец разделени заради ковид',
           ),
         ).toBeTruthy();
       }
@@ -787,21 +793,21 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
-    const end = [46_700, 97_900, 135_800, 165_900, 192_700][index];
+    const end = [80_100, 114_100, 152_000, 178_600, 205_400][index];
     expect(getTotalDuration(timeline)).toBe(end);
     expect(timeline.chapters).toEqual([
       { id: 'c01', startMs: 0, endMs: 23_100 },
-      { id: 'c02', startMs: 23_100, endMs: index === 0 ? end : 47_500 },
+      { id: 'c02', startMs: 23_100, endMs: index === 0 ? end : 80_900 },
       ...(index > 0
-        ? [{ id: 'c03', startMs: 47_500, endMs: index === 1 ? end : 98_500 }]
+        ? [{ id: 'c03', startMs: 80_900, endMs: index === 1 ? end : 114_700 }]
         : []),
       ...(index > 1
-        ? [{ id: 'c04', startMs: 98_500, endMs: index === 2 ? end : 136_600 }]
+        ? [{ id: 'c04', startMs: 114_700, endMs: index === 2 ? end : 152_800 }]
         : []),
       ...(index > 2
-        ? [{ id: 'c05', startMs: 136_600, endMs: index === 3 ? end : 166_700 }]
+        ? [{ id: 'c05', startMs: 152_800, endMs: index === 3 ? end : 179_400 }]
         : []),
-      ...(index > 3 ? [{ id: 'c06', startMs: 166_700, endMs: end }] : []),
+      ...(index > 3 ? [{ id: 'c06', startMs: 179_400, endMs: end }] : []),
     ]);
     expect(
       timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -815,11 +821,11 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
       .map(({ assetId }) => assetId);
   expect(at(11_000)).toEqual(['a01-portrait']);
   expect(at(16_000)).toEqual(['a01-cake']);
-  expect(at(23_100)).toEqual(['a02-birthday-close', 'a02-birthday-portrait']);
-  expect(at(30_100)).toEqual(['a02-snow']);
-  expect(at(88_100)).toEqual(['a03-rila-facing']);
-  expect(at(92_100)).toEqual(['a03-rila-lakeward']);
-  expect(at(103_900)).toEqual(['a04-paris']);
+  expect(at(23_100)).toEqual(['a02-snow']);
+  expect(at(30_100)).toEqual(['a02-forehead']);
+  expect(at(104_300)).toEqual(['a03-rila-facing']);
+  expect(at(108_300)).toEqual(['a03-rila-lakeward']);
+  expect(at(120_100)).toEqual(['a04-paris']);
 });
 
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
@@ -838,7 +844,13 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     expect(side('right'), interval.id).toBeTruthy();
     const right = assets(side('right')!);
     const left = assets(side('left')!);
-    expect(left.length, interval.id).toBeGreaterThan(0);
+    if (interval.chapterId === 'c02' && !left.length) {
+      expect(
+        side('left')?.querySelector('article > p')?.textContent,
+      ).toBeTruthy();
+    } else {
+      expect(left.length, interval.id).toBeGreaterThan(0);
+    }
     expect(right.length, interval.id).toBeGreaterThan(0);
     if (interval.kind === 'beat') {
       expect(page().dataset.beat).toBe(interval.id);
@@ -859,7 +871,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     );
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
-  advance(192_700 - position);
+  advance(205_400 - position);
   expect(main().dataset.storyStatus).toBe('completed');
   expect(assets(side('right')!)).toEqual(['a06-proposal']);
   expect(assets(side('left')!).length).toBeGreaterThan(0);
@@ -936,7 +948,7 @@ it('turns from the actual travel chapter into home and back with pause preserved
   viewport(false);
   const advance = renderPreview({ album: reviewThroughHome });
   click(start);
-  advance(135_799);
+  advance(151_999);
   expect(page().dataset.beat).toBe('c04-p03-echoes.snowmen');
   expect(within(page()).getByText(/връщаме към септември 2023/i)).toBeTruthy();
   advance(800);
@@ -959,13 +971,10 @@ it('turns from the actual home chapter into the proposal and holds the final dat
   viewport(true);
   const advance = renderPreview({ album: completeReviewAlbum });
   click(start);
-  advance(155_400);
+  advance(171_600);
   expect(assets(page())).toEqual(['a05-bedroom-ready']);
   expect(within(page()).getByText(/^През януари 2024/)).toBeTruthy();
   advance(7000);
-  expect(assets(page())).toEqual(['a05-bedroom-ready', 'a05-graduation']);
-  expect(within(page()).getByText(/^През март 2025/)).toBeTruthy();
-  advance(3500);
   expect(book().dataset.storyTurn).toBe(homeOutgoingTurn.id);
   expect(assets(page())).toContain('a05-bedroom-ready');
   expect(book().textContent).not.toContain('15 май');
@@ -1007,7 +1016,7 @@ it('plays four opening sequences on one page and restarts the six chapters from 
   viewport(true);
   const album = chapterPageReview(completeReviewAlbum);
   const timeline = compileTimeline(album);
-  expect(getTotalDuration(timeline)).toBe(196_400);
+  expect(getTotalDuration(timeline)).toBe(211_900);
   expect(timeline.audioCues[0]?.positionMs).toBe(7900);
   expect(timeline.pages.map(({ id }) => id)).toEqual([
     'c01',
@@ -1063,6 +1072,32 @@ it('plays four opening sequences on one page and restarts the six chapters from 
   expect(
     progress().getAllByRole('button')[0].getAttribute('aria-current'),
   ).toBe('step');
+});
+
+it('keeps the reunion caption opposite the snow photo and stages the May prints on the same spread', () => {
+  viewport(true);
+  const advance = renderPreview({
+    album: reunionReviewAlbum,
+    firstChapterNumber: 2,
+  });
+  click(start);
+  const heading = screen.getByRole('heading', { name: 'Отново заедно' });
+  expect(assets(side('left')!)).toEqual([]);
+  expect(assets(side('right')!)).toEqual(['a02-snow']);
+  expect(side('left')?.querySelector('article > p')?.textContent).toBe(
+    'Беше прекрасно да се видим отново след месец разделени заради ковид',
+  );
+  advance(7000);
+  expect(assets(side('right')!)).toEqual(['a02-forehead']);
+  advance(2000);
+  expect(assets(side('left')!)).toEqual(['a02-hearts', 'a02-pizza']);
+  expect(
+    side('right')
+      ?.querySelector('[data-asset="a02-forehead"]')
+      ?.getAttribute('data-entrance'),
+  ).toBe('held');
+  expect(screen.getByRole('heading', { name: 'Отново заедно' })).toBe(heading);
+  expect(book().dataset.storyTurn).toBeUndefined();
 });
 
 it('resets the manually selected photo group on a chapter dash press', () => {

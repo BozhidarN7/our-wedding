@@ -1,14 +1,6 @@
 import type { StoryAsset, StoryBeat, StoryChapter, StoryPage } from './content';
 
 const photoDescriptions = {
-  'devin-ridge': 'Сиси и Божидар с жълти тениски над гористите склонове.',
-  'devin-boardwalk': 'Двамата край дървената пътека над ждрелото.',
-  'devin-trail': 'Сиси вдига ръка към боровете, а Божидар стои до нея.',
-  'devin-kiss': 'Двамата са под клоните край скалите.',
-  'devin-tree': 'Сиси се е облегнала на клон зад Божидар.',
-  'devin-lookout': 'Сиси и Божидар до металния парапет над гората.',
-  'devin-gorge': 'Бърза вода между стръмните скали на ждрелото.',
-  'devin-valley': 'Гориста долина между скалите край Девин.',
   'new-year': 'Двамата пред огледало със златни балони над тях.',
   'february-snow': 'Сиси лежи в дълбокия сняг с разперени ръце.',
   snowball: 'Сиси е прегърнала голяма топка сняг.',
@@ -18,14 +10,6 @@ const photoDescriptions = {
   'fruit-plate': 'Чиния с плодове, оградена от свещи.',
   'snow-at-night': 'Сиси и Божидар под падащия сняг вечерта.',
   'small-tree': 'Малка коледна елха с подаръци.',
-  'school-mirror': 'Двамата пред огледалото, готови за последния учебен ден.',
-  'school-evergreen': 'Сиси и Божидар се държат за ръце под голямо дърво.',
-  'prom-portrait': 'Сиси разперва полите на тъмносинята си рокля.',
-  'prom-mirror': 'Сиси и Божидар в бални дрехи пред огледалото.',
-  'prom-hands': 'Двамата се държат за ръце до фонтана.',
-  'prom-fountain': 'Сиси в балната си рокля до фонтана.',
-  'prom-rail': 'Сиси се обръща през рамо до парапета край фонтана.',
-  diploma: 'Сиси и Божидар държат синята папка с надпис „ДИПЛОМА“.',
   'sea-fridge': 'Отворено хладилниче с диня и провизии за почивката.',
   beach: 'Брегът с плажуващи край водата.',
   'sand-initials': 'Б ♡ С, изписани в мокрия пясък до пяната.',
@@ -66,9 +50,7 @@ const shot = (
   role: 'hero' | 'supporting' = 'hero',
 ) => ({ layout, prints: [print(photo, role)] }) as const;
 
-const devin = 'c03-p01-devin';
 const rituals = 'c03-p02-rituals';
-const school = 'c03-p03-school';
 const seaAndMusala = 'c03-p04-sea-musala';
 const rila = 'c03-p05-rila';
 
@@ -101,27 +83,6 @@ export const firstsChapter = {
   title: 'Първите пъти',
   pages: [
     {
-      id: devin,
-      title: 'Първите пъти',
-      date: 'Септември 2020',
-      dateTime: '2020-09',
-      caption: 'Девин беше първото ни тридневно пътуване.',
-      beats: [
-        cut(
-          `${devin}.trails`,
-          2600,
-          group('devin-ridge', 'devin-boardwalk', 'devin-trail'),
-        ),
-        cut(
-          `${devin}.together`,
-          2700,
-          group('devin-kiss', 'devin-tree', 'devin-lookout'),
-        ),
-        cut(`${devin}.gorge`, 2700, group('devin-gorge', 'devin-valley')),
-      ],
-      turn: turn(devin),
-    },
-    {
       id: rituals,
       title: 'Малките ни радости',
       beats: [
@@ -150,32 +111,6 @@ export const firstsChapter = {
         ),
       ],
       turn: turn(rituals),
-    },
-    {
-      id: school,
-      title: 'Последните дни в училище',
-      date: 'Май 2021',
-      dateTime: '2021-05',
-      beats: [
-        cut(
-          `${school}.last-day`,
-          1400,
-          group('school-mirror', 'school-evergreen'),
-        ),
-        cut(
-          `${school}.prom-prints`,
-          1200,
-          group('prom-mirror', 'prom-hands', 'prom-fountain', 'prom-rail'),
-        ),
-        cut(`${school}.prom`, 3400, shot('prom-portrait')),
-        cut(
-          `${school}.graduation`,
-          2000,
-          shot('diploma', 'single', 'supporting'),
-          'Юни 2021',
-        ),
-      ],
-      turn: turn(school),
     },
     {
       id: seaAndMusala,

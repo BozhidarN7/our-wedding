@@ -13,6 +13,13 @@
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 
+## Chapter 2 private review
+
+- **„Отново заедно“ is ready for editorial review.** The four screens show the April reunion, the first two weeks living together in May, the proms and graduations, and the first Devin trip. The exact requested reunion line sits opposite the snow photo on desktop. Bulgarian captions accompany the other three screens, with separate captions for the two parts of the school sequence. The two Devin anchors and Сиси’s prom portraits receive dedicated holds.
+- **Picture cut:** 23 photographs in 57.0 s, or 57.8 s with the outgoing turn. The six-page guest cut runs 211.9 s with 92 distinct archive items including the note. The Devin and school sequences moved from Chapter 3, and the university graduation moved from Chapter 5. The Chapter 1 March birthday remains in its established place. The same authored beats power cinematic playback, manual browsing and paused inspection.
+- **Verification:** Chrome checked all 14 beats in manual and cinematic modes at 1440 × 900, 390 × 844 and 320 × 568, including reduced motion. All 23 photographs decoded, the stand-alone cut reached its final hold, and manual restart returned to the snow photograph. Lint, typecheck, both builds and Vitest passed (375 passed, one skipped). Physical devices and Safari remain unverified.
+- **Review:** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=2` or add `&manual` for direct manual browsing. Next, approve the new Bulgarian captions, picture holds and framing. The cleared score, final crops and publication consent remain open. Previous runtime figures below refer to earlier cuts.
+
 ## Six-page private review
 
 - The default preview and manual reader use one logical page per chapter. The cinematic controller advances the four opening screens independently of page turns, and a dash seeks to a chapter’s first beat on the same clock. Manual dashes clear previously selected photo groups. Chapters 2–6 keep their authored photos, captions and holds, with internal page turns removed.

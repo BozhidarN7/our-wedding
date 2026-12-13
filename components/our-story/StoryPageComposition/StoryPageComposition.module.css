@@ -763,3 +763,35 @@
     font: 500 clamp(1.6rem, 3.3cqi, 2.3rem) / 1.15 var(--font-heading);
   }
 }
+
+.leaf[data-story-page='c02'] .exposure:has(img:not([hidden])) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.leaf[data-story-page='c02'] .exposure img:not([hidden]) {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: var(--print-height, var(--shot-height));
+  border: 0.25rem solid var(--color-warm-white);
+  box-shadow: 0 4px 12px -6px
+    color-mix(in srgb, var(--color-deep-rose), transparent 55%);
+}
+
+@media (min-width: 48rem) {
+  .leaf[data-story-page='c02'][data-spread-side]
+    .prints:has(> :only-child)
+    .print:not([data-role='hero']) {
+    --print-height: var(--shot-height);
+  }
+
+  .leaf[data-story-page='c02'][data-spread-side='right']
+    .prints:has(> :nth-child(1 of :not([data-left-print]))):not(
+      :has(> :nth-child(2 of :not([data-left-print])))
+    )
+    .print:not([data-left-print]) {
+    --print-height: var(--shot-height);
+  }
+}

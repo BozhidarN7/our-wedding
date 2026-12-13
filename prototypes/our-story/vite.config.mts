@@ -21,6 +21,7 @@ const reviewImages = [
   ['a02-hearts', 489, 1000],
   ['a02-pizza', 1000, 489],
   ['a02-prom', 560, 1000],
+  ['a02-devin-platform', 900, 1200],
   ['a03-devin-ridge', 960, 720],
   ['a03-devin-boardwalk', 720, 960],
   ['a03-devin-trail', 960, 720],

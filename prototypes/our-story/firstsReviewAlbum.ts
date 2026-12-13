@@ -15,7 +15,7 @@ export const firstsReviewAlbum = {
 } as const satisfies StoryAlbum;
 
 const [opening, reunion] = consecutiveReviewAlbum.chapters;
-const [birthday, snow, may] = reunion.pages;
+const [reunionPage] = reunion.pages;
 
 export const reviewThroughFirsts = {
   ...consecutiveReviewAlbum,
@@ -25,7 +25,7 @@ export const reviewThroughFirsts = {
     opening,
     {
       ...reunion,
-      pages: [birthday, snow, { ...may, turn: reunionOutgoingTurn }],
+      pages: [{ ...reunionPage, turn: reunionOutgoingTurn }],
     },
     firstsChapter,
   ],
