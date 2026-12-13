@@ -41,13 +41,18 @@ const click = (name: string) => fireEvent.click(button(name));
 const main = () => screen.getByRole('main');
 const book = () => main().querySelector<HTMLElement>('[data-book]')!;
 const side = (name: 'left' | 'right') =>
-  book().querySelector<HTMLElement>(`[data-story-side="${name}"]`);
+  book()?.querySelector<HTMLElement>(`[data-story-side="${name}"]`);
+const stage = () =>
+  main().querySelector<HTMLElement>('[data-story-proposal-stage]');
 const page = () =>
+  stage() ??
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
 const assets = (root: ParentNode = book()) =>
   Array.from(
-    root.querySelectorAll('figure[data-asset]:not([data-outgoing])'),
+    root.querySelectorAll(
+      'figure[data-asset]:not([data-outgoing], [data-memory-layer])',
+    ),
     (figure) => figure.getAttribute('data-asset'),
   );
 const start = 'Преживей историята';
@@ -837,12 +842,24 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     advance(interval.startMs - position);
     position = interval.startMs;
     expect(main().dataset.storyInterval).toBe(interval.id);
+    if (interval.chapterId === 'c06') {
+      const current = stage()!;
+      expect(current).toBeTruthy();
+      for (const print of current.querySelectorAll('[data-memory-layer]'))
+        expect(seen.has(print.getAttribute('data-asset'))).toBe(true);
+      for (const asset of assets(current)) seen.add(asset);
+      expect(current.textContent?.includes('15 май 2027')).toBe(
+        interval.id === 'c06-p01-proposal.anniversary' ||
+          interval.id === 'c06.close',
+      );
+      continue;
+    }
     expect(side('left'), interval.id).toBeTruthy();
     expect(side('right'), interval.id).toBeTruthy();
     const right = assets(side('right')!);
     const left = assets(side('left')!);
     if (
-      ['c02', 'c03', 'c04', 'c05', 'c06'].includes(interval.chapterId) &&
+      ['c02', 'c03', 'c04', 'c05'].includes(interval.chapterId) &&
       !left.length
     ) {
       expect(
@@ -879,10 +896,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       left.every((asset) => seen.has(asset)),
       interval.id,
     ).toBe(true);
-    expect(book().textContent?.includes('15 май 2027')).toBe(
-      interval.id === 'c06-p01-proposal.anniversary' ||
-        interval.id === 'c06.close',
-    );
+    expect(book().textContent?.includes('15 май 2027')).toBe(false);
   }
   expect(seen).toEqual(new Set(archiveByChapter.flat()));
   advance(getTotalDuration(timeline) - position);
@@ -966,11 +980,11 @@ it('turns from home through all 40 unique reprises, then holds the proposal and 
   expect(page().dataset.transition).toBe('dissolve');
   expect(assets(page())).toEqual(['a06-proposal']);
   expect(page().querySelector('time')).toBeNull();
-  advance(3200);
+  advance(4400);
   expect(page().querySelector('time')?.dateTime).toBe('2026-07-26');
   const finalCopy = /15 май 2019.*15 май 2027.*точно осем години/;
-  expect(book().textContent).toMatch(finalCopy);
-  advance(5300);
+  expect(page().textContent).toMatch(finalCopy);
+  advance(4100);
   expect(book().dataset.storyTurn).toBe('c06.close');
   click('Пауза');
   expect(
@@ -1005,15 +1019,15 @@ it('holds four recap stills in reduced motion and can inspect the fast frames', 
   click(start);
   advance(1000);
   expect(assets(page())).toEqual([proposalRecapIds[0]]);
-  advance(7000);
+  advance(8000);
   expect(assets(page())).toEqual([proposalRecapIds[10]]);
   click('Пауза');
   click('Разгледай снимките');
   expect(
     page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-  ).toBe(proposalRecapIds[12]);
+  ).toBe(proposalRecapIds[11]);
   click('Следваща снимка');
-  expect(assets(page())).toEqual([proposalRecapIds[13]]);
+  expect(assets(page())).toEqual([proposalRecapIds[12]]);
 });
 
 it('browses Chapter 6 manually and opens the same countdown from the proposal', () => {

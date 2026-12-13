@@ -56,3 +56,99 @@
     padding-block-start: var(--space-5);
   }
 }
+
+.desk:has([data-story-proposal-stage]) .cinemaControls {
+  --text-heading: #fff3e7;
+  --text-secondary: #e6cfc9;
+  --color-rose-brown: #e6cfc9;
+  --control-surface: #21191b;
+  --color-light-rose: #533c40;
+  --color-light-sage: #39473d;
+  --color-warm-white: var(--control-surface);
+  --color-warm-beige: var(--control-surface);
+  --color-deep-rose: var(--text-heading);
+  --muted-ink: var(--text-secondary);
+  --rule: transparent;
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 clamp(0.35rem, 1.8vw, 1rem);
+  inline-size: 100%;
+  padding: 0.3rem max(0.35rem, env(safe-area-inset-right))
+    max(0.3rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-left));
+  background: linear-gradient(transparent, var(--control-surface) 52%);
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > :is(ol, ul) {
+  order: -1;
+  margin-inline: max(0px, calc((100% - 14rem) / 2));
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > nav {
+  display: flex;
+  inline-size: auto;
+  padding: 0;
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > nav p {
+  display: none;
+}
+
+.desk:has([data-story-proposal-stage])
+  .cinemaControls
+  button:is([aria-disabled='true'], :disabled) {
+  opacity: 0.66;
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls button:focus-visible {
+  outline: 2px solid #fff3e7;
+  outline-offset: -2px;
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > section {
+  order: 2;
+  padding-block: 0;
+  border: 0;
+}
+
+[data-story-status='inspecting']
+  .desk:has([data-story-proposal-stage])
+  .cinemaControls
+  > section {
+  order: -2;
+  inline-size: min(100%, 32rem);
+  margin-inline: max(0px, calc((100% - 32rem) / 2));
+  padding: 0.35rem;
+  background: var(--control-surface);
+}
+
+.desk:has([data-story-proposal-stage]) .musicHint {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (max-width: 35rem) {
+  .desk:has([data-story-proposal-stage]) .cinemaControls button {
+    font-size: 0.75rem;
+  }
+
+  .desk:has([data-story-proposal-stage])
+    .cinemaControls
+    > [aria-keyshortcuts='Escape'] {
+    padding-inline: 0.3rem;
+  }
+}
+
+@media (min-width: 39rem) and (max-height: 34rem) and (orientation: landscape) {
+  .desk:has([data-story-proposal-stage]) .cinemaControls > ol {
+    order: 0;
+    inline-size: min(20vw, 12rem);
+    margin-inline: 0;
+  }
+}

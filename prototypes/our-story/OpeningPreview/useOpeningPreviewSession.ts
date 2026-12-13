@@ -11,6 +11,10 @@ import {
   type PlaybackOptions,
   createStoryPlayback,
 } from '@/components/our-story/playbackController';
+import {
+  proposalChapterId,
+  proposalPhotoId,
+} from '@/components/our-story/proposalChapter';
 import { createStoryMusic } from '@/components/our-story/storyMusic';
 import {
   compileTimeline,
@@ -45,6 +49,13 @@ function createSession({
   }
   return { playback, music, timeline, scenes, preload };
 }
+
+type MusicStatus = ReturnType<ReturnType<typeof createStoryMusic>['getStatus']>;
+const musicMessages: Partial<Record<MusicStatus, string>> = {
+  blocked: 'Браузърът блокира звука. Натиснете отново, за да опитате.',
+  unavailable: 'Звукът не е наличен. Натиснете отново, за да опитате.',
+  interrupted: 'Звукът не е наличен. Натиснете отново, за да опитате.',
+};
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
 const prefersStill = () => window.matchMedia?.(motionQuery).matches ?? false;
@@ -127,6 +138,18 @@ export function useOpeningPreviewSession(
 
   useEffect(() => () => playback.exit(), [playback]);
 
+  const approachingProposal =
+    interval?.chapterId === proposalChapterId ||
+    timeline.pages.some(
+      ({ id, chapterId }) =>
+        id === upcomingPageId && chapterId === proposalChapterId,
+    );
+  useEffect(() => {
+    if (!approachingProposal) return;
+    const hero = resolveLocalImage?.(proposalPhotoId);
+    if (hero) preload(hero.src);
+  }, [approachingProposal, preload, resolveLocalImage]);
+
   useEffect(() => {
     if (!upcomingPageId || !resolveLocalImage) return;
     const page = album.chapters
@@ -164,10 +187,12 @@ export function useOpeningPreviewSession(
     playback,
     music,
     musicStatus,
+    musicMessage: musicMessages[musicStatus],
     timeline,
     scenes,
     scene,
     stillScene,
+    reducedMotion,
     snapshot,
     reset,
     restartChapter,

@@ -287,3 +287,7 @@
     --fold: 0 !important;
   }
 }
+
+.book[data-story-portal] .front figure {
+  opacity: var(--portal-print, 1);
+}

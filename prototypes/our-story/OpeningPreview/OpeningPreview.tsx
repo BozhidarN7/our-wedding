@@ -37,10 +37,12 @@ export function OpeningPreview({
     playback,
     music,
     musicStatus,
+    musicMessage,
     timeline,
     scenes,
     scene,
     stillScene,
+    reducedMotion,
     snapshot,
     reset,
     restartChapter,
@@ -62,12 +64,8 @@ export function OpeningPreview({
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
   const completed = status === 'completed';
-  const turnPaused = status === 'paused' && interval?.kind === 'page-turn';
-  const pageId =
-    interval && interval.kind !== 'opening' ? interval.pageId : undefined;
-  const pageNumber = pageId
-    ? timeline.pages.findIndex(({ id }) => id === pageId) + 1
-    : 0;
+  const pageId = interval && 'pageId' in interval ? interval.pageId : undefined;
+  const pageNumber = timeline.pages.findIndex(({ id }) => id === pageId) + 1;
   const adjacent = pageId && getAdjacentPages(timeline, pageId);
   const chapterNumber =
     firstChapterNumber +
@@ -78,8 +76,9 @@ export function OpeningPreview({
   const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const atClosing =
     interval?.kind === 'page-turn' && interval.toPageId === null;
+  const turnPaused = status === 'paused' && interval?.kind === 'page-turn';
   const canGoBack =
-    !!(adjacent && adjacent.previous) || (completed && atClosing);
+    Boolean(adjacent && adjacent.previous) || (completed && atClosing);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
   const facingScene = getFacingScene(scenes, scene, chapterPages);
   const selectedPhoto = scene?.prints.find(
@@ -159,14 +158,9 @@ export function OpeningPreview({
       Музика: {musicStatus === 'enabled' ? 'вкл.' : 'изкл.'}
     </Button>
   );
-  const musicHint = (musicStatus === 'blocked' ||
-    musicStatus === 'unavailable' ||
-    musicStatus === 'interrupted') && (
+  const musicHint = musicMessage && (
     <p className={styles.musicHint} role="status">
-      {musicStatus === 'blocked'
-        ? 'Браузърът блокира звука.'
-        : 'Звукът не е наличен.'}{' '}
-      Натиснете отново, за да опитате.
+      {musicMessage}
     </p>
   );
 
@@ -190,10 +184,13 @@ export function OpeningPreview({
           snapshot={snapshot}
           scene={stillScene ?? scene}
           facingScene={facingScene}
+          reducedMotion={reducedMotion}
           resolveLocalImage={resolveLocalImage}
         />
         {active ? (
-          <div className={readerStyles.readingControls}>
+          <div
+            className={`${readerStyles.readingControls} ${styles.cinemaControls}`}
+          >
             <StoryPhotoInspection
               playback={playback}
               description={selectedPhoto?.asset.description}

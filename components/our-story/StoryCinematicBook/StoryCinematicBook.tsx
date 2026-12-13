@@ -13,15 +13,21 @@ import type { StoryPlayback } from '@/components/our-story/playbackController';
 import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
+import {
+  proposalChapterId,
+  proposalMemories,
+} from '@/components/our-story/proposalChapter';
+import { StoryProposalStage } from '@/components/our-story/StoryProposalStage';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
 
 type StoryCinematicBookProps = {
-  album: Pick<StoryAlbum, 'title' | 'cover'>;
+  album: Pick<StoryAlbum, 'title' | 'cover' | 'assets'>;
   playback: StoryPlayback;
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
   scene?: StoryCompositionScene;
   facingScene?: StoryCompositionScene;
   resolveLocalImage?: StoryImageResolver;
+  reducedMotion?: boolean;
 };
 
 export function StoryCinematicBook({
@@ -31,12 +37,23 @@ export function StoryCinematicBook({
   scene,
   facingScene,
   resolveLocalImage,
+  reducedMotion = false,
 }: StoryCinematicBookProps) {
   const turning =
     interval?.kind === 'opening' || interval?.kind === 'page-turn';
   const turnId = turning && status !== 'completed' ? interval.id : undefined;
   const closing = interval?.kind === 'page-turn' && interval.toPageId === null;
   const closed = closing && status === 'completed';
+  const proposal =
+    scene?.interval.chapterId === proposalChapterId &&
+    !closed &&
+    (interval?.kind === 'beat' || closing);
+  const portal =
+    proposal &&
+    (!reducedMotion || scene.interval.id === interval?.id) &&
+    !showSettledBeat &&
+    proposalMemories.get(scene.interval.id)?.phase === 'portal';
+  const showBook = !proposal || portal || closing;
   const front = !interval || interval.kind === 'opening';
   const chapterPage = scene?.desktopSpread === 'chapter';
   const split = chapterPage && scene.leftPrints !== undefined;
@@ -55,7 +72,8 @@ export function StoryCinematicBook({
       roll.fromTo(
         book.current,
         { '--fold': 0 },
-        { '--fold': 1, duration: 1, ease: 'power2.inOut' },
+        { '--fold': 1, duration: proposal ? 0.8 : 1, ease: 'power2.inOut' },
+        proposal ? 0.2 : 0,
       );
       return followStoryAnimation(playback, turnId, roll);
     }
@@ -83,97 +101,119 @@ export function StoryCinematicBook({
         0.48,
       );
     return followStoryAnimation(playback, turnId, roll);
-  }, [playback, turnId, closing]);
+  }, [playback, turnId, closing, proposal]);
 
   return (
-    <div
-      ref={book}
-      className={front ? styles.book : `${readerStyles.book} ${styles.book}`}
-      data-book={front ? (turnId ? 'opening' : 'closed') : 'open'}
-      data-story-turn={turnId}
-      data-story-closing={closing || undefined}
-      data-story-finished={closed || undefined}
-      data-chapter-page={chapterPage || undefined}
-    >
-      {chapterPage && (
-        <h2 className={styles.chapterTitle} hidden={closed}>
-          {scene.chapterTitle}
-        </h2>
-      )}
-      {!front && (split || facingScene) && (
+    <>
+      {showBook && (
         <div
-          className={styles.facing}
-          data-story-side="left"
-          aria-hidden={closed || !split || undefined}
+          ref={book}
+          className={
+            front ? styles.book : `${readerStyles.book} ${styles.book}`
+          }
+          data-book={front ? (turnId ? 'opening' : 'closed') : 'open'}
+          data-story-turn={turnId}
+          data-story-closing={closing || undefined}
+          data-story-finished={closed || undefined}
+          data-chapter-page={chapterPage || undefined}
+          aria-hidden={proposal || undefined}
+          data-story-portal={portal || undefined}
         >
-          {split ? (
-            <StoryPageComposition
-              scene={scene}
-              positionMs={scenePosition ?? 0}
-              playback={playback}
-              showSettledBeat={showSettledBeat}
-              selectedPhotoId={inspection?.assetId}
-              inspecting={status === 'inspecting'}
-              spreadSide="left"
-              resolveLocalImage={resolveLocalImage}
-            />
-          ) : (
-            facingScene && (
-              <StoryPageComposition
-                scene={facingScene}
-                positionMs={facingScene.interval.endMs}
-                supporting
-                resolveLocalImage={resolveLocalImage}
-              />
-            )
+          {chapterPage && (
+            <h2 className={styles.chapterTitle} hidden={closed}>
+              {scene.chapterTitle}
+            </h2>
           )}
+          {!front && (split || facingScene) && (
+            <div
+              className={styles.facing}
+              data-story-side="left"
+              aria-hidden={closed || !split || undefined}
+            >
+              {split && !portal ? (
+                <StoryPageComposition
+                  scene={scene}
+                  positionMs={scenePosition ?? 0}
+                  playback={playback}
+                  showSettledBeat={showSettledBeat}
+                  selectedPhotoId={inspection?.assetId}
+                  inspecting={status === 'inspecting'}
+                  spreadSide="left"
+                  resolveLocalImage={resolveLocalImage}
+                />
+              ) : (
+                !portal &&
+                facingScene && (
+                  <StoryPageComposition
+                    scene={facingScene}
+                    positionMs={facingScene.interval.endMs}
+                    supporting
+                    resolveLocalImage={resolveLocalImage}
+                  />
+                )
+              )}
+            </div>
+          )}
+          <div
+            className={styles.leaf}
+            data-story-side={front ? undefined : 'right'}
+          >
+            <div className={styles.underleaf} aria-hidden="true">
+              <div ref={shade} className={styles.shade} />
+            </div>
+            <div className={styles.sheet} ref={sheet}>
+              <div className={styles.front} aria-hidden={closed || undefined}>
+                {closing && chapterPage && (
+                  <span className={styles.foldTitle} aria-hidden="true">
+                    {scene.chapterTitle}
+                  </span>
+                )}
+                {front ? (
+                  <StoryAlbumCover
+                    {...album}
+                    className={styles.cover}
+                    titleId={titleId}
+                  />
+                ) : scene ? (
+                  <StoryPageComposition
+                    scene={portal ? { ...scene, caption: null } : scene}
+                    positionMs={scenePosition ?? 0}
+                    spreadSide={chapterPage ? 'right' : undefined}
+                    playback={playback}
+                    showSettledBeat={showSettledBeat}
+                    selectedPhotoId={inspection?.assetId}
+                    inspecting={status === 'inspecting'}
+                    resolveLocalImage={resolveLocalImage}
+                  />
+                ) : null}
+              </div>
+              {closing ? (
+                <div
+                  className={`${styles.back} ${styles.hardcover}`}
+                  inert={!closed}
+                >
+                  <StoryBackCover />
+                </div>
+              ) : (
+                turnId && <div className={styles.back} aria-hidden="true" />
+              )}
+            </div>
+          </div>
         </div>
       )}
-      <div
-        className={styles.leaf}
-        data-story-side={front ? undefined : 'right'}
-      >
-        <div className={styles.underleaf} aria-hidden="true">
-          <div ref={shade} className={styles.shade} />
-        </div>
-        <div className={styles.sheet} ref={sheet}>
-          <div className={styles.front} aria-hidden={closed || undefined}>
-            {closing && chapterPage && (
-              <span className={styles.foldTitle} aria-hidden="true">
-                {scene.chapterTitle}
-              </span>
-            )}
-            {front ? (
-              <StoryAlbumCover
-                {...album}
-                className={styles.cover}
-                titleId={titleId}
-              />
-            ) : scene ? (
-              <StoryPageComposition
-                scene={scene}
-                positionMs={scenePosition ?? 0}
-                spreadSide={chapterPage ? 'right' : undefined}
-                playback={playback}
-                showSettledBeat={showSettledBeat}
-                selectedPhotoId={inspection?.assetId}
-                inspecting={status === 'inspecting'}
-                resolveLocalImage={resolveLocalImage}
-              />
-            ) : null}
-          </div>
-          {closing ? (
-            <div
-              className={`${styles.back} ${styles.hardcover}`}
-              inert={!closed}
-            >
-              <StoryBackCover />
-            </div>
-          ) : (
-            turnId && <div className={styles.back} aria-hidden="true" />
-          )}
-        </div>
-      </div>
-    </div>
+      {proposal && (
+        <StoryProposalStage
+          album={album}
+          book={book}
+          playback={playback}
+          scene={scene}
+          reducedMotion={reducedMotion}
+          settled={showSettledBeat}
+          selectedPhotoId={inspection?.assetId}
+          closing={!!closing}
+          resolveLocalImage={resolveLocalImage}
+        />
+      )}
+    </>
   );
 }
