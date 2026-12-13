@@ -113,6 +113,47 @@ describe('validating Our Story content', () => {
     },
   );
 
+  it('validates the print aperture, reframe, and caption subranges', () => {
+    const content = albumWithBeat(
+      {
+        caption: null,
+        captionWindow: {
+          fromMs: 100,
+          toMs: 500,
+          fadeInMs: 300,
+          fadeOutMs: 200,
+        },
+        composition: {
+          layout: 'single',
+          prints: [
+            {
+              assetId: 'print',
+              role: 'hero',
+              inspect: true,
+              frame: [50, 50, 100, 101],
+              reframe: {
+                fromMs: 250,
+                toMs: 1001,
+                scale: 1.2,
+                focus: [50, 110],
+              },
+            },
+          ],
+        },
+      },
+      [photo],
+    );
+    expect(
+      validateContent(content).map(({ path }) => path.split('.beats[0].')[1]),
+    ).toEqual([
+      'captionWindow.fadeOutMs',
+      'captionWindow',
+      'composition.prints[0].frame',
+      'composition.prints[0].reframe.toMs',
+      'composition.prints[0].reframe',
+    ]);
+  });
+
   it('validates opening and turn durations and rejects a final turn with no destination', () => {
     const turn = {
       id: 'page.turn',

@@ -104,6 +104,28 @@ export function validateContent(album: StoryAlbum): readonly ContentIssue[] {
         if (beat.revealMs !== undefined) {
           checkTime(beat.revealMs, `${path}.revealMs`, 0, beat.durationMs);
         }
+        if (beat.captionWindow) {
+          const {
+            fromMs,
+            toMs,
+            fadeInMs = 0,
+            fadeOutMs = 0,
+          } = beat.captionWindow;
+          const windowPath = `${path}.captionWindow`;
+          checkTime(fromMs, `${windowPath}.fromMs`, 0, beat.durationMs - 1);
+          checkTime(toMs, `${windowPath}.toMs`, fromMs + 1, beat.durationMs);
+          checkTime(fadeInMs, `${windowPath}.fadeInMs`, 0, toMs - fromMs);
+          checkTime(
+            fadeOutMs,
+            `${windowPath}.fadeOutMs`,
+            0,
+            toMs - fromMs - fadeInMs,
+          );
+          if (
+            !(beat.caption === undefined ? page.caption : beat.caption)?.trim()
+          )
+            issue(windowPath, 'A visibility window needs a caption.');
+        }
 
         const { layout, prints } = beat.composition;
         if (prints && !prints.length) {
@@ -190,11 +212,55 @@ export function validateContent(album: StoryAlbum): readonly ContentIssue[] {
           }
         }
         const printIds = new Set<string>();
+        if ((prints?.filter((print) => print.reframe).length ?? 0) > 1) {
+          issue(
+            `${path}.composition.prints`,
+            'Only one print may reframe per beat.',
+          );
+        }
         beat.composition.prints?.forEach((print, index) => {
-          const printPath = `${path}.composition.prints[${index}].assetId`;
-          checkId(print.assetId, printPath, printIds);
+          const printPath = `${path}.composition.prints[${index}]`;
+          checkId(print.assetId, `${printPath}.assetId`, printIds);
           const kind = print.role === 'artifact' ? 'artifact' : 'photo';
-          checkAsset(print.assetId, kind, printPath);
+          checkAsset(print.assetId, kind, `${printPath}.assetId`);
+          if (print.frame) {
+            const [x, y, width, height] = print.frame;
+            if (
+              !print.frame.every(
+                (value) => Number.isFinite(value) && value >= 0 && value <= 100,
+              ) ||
+              !width ||
+              !height ||
+              x < width / 2 ||
+              x + width / 2 > 100 ||
+              y < height / 2 ||
+              y + height / 2 > 100
+            )
+              issue(
+                `${printPath}.frame`,
+                'The frame must fit within the leaf.',
+              );
+          }
+          if (print.reframe) {
+            const { fromMs, toMs, focus, scale } = print.reframe;
+            const reframePath = `${printPath}.reframe`;
+            checkTime(fromMs, `${reframePath}.fromMs`, 0, beat.durationMs - 1);
+            checkTime(toMs, `${reframePath}.toMs`, fromMs + 1, beat.durationMs);
+            if (
+              !print.frame ||
+              print.motion ||
+              !Number.isFinite(scale) ||
+              scale <= 1 ||
+              scale > 1.1 ||
+              !focus.every(
+                (value) => Number.isFinite(value) && value >= 0 && value <= 100,
+              )
+            )
+              issue(
+                reframePath,
+                'A reframe needs a fixed aperture, a focal point inside the image and a scale between 1 and 1.1.',
+              );
+          }
           if (kind === 'photo') {
             photos.add(print.assetId);
             if (print.inspect) inspectablePhotos.add(print.assetId);

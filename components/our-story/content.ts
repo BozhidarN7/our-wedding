@@ -29,17 +29,30 @@ export type StoryPrint = {
   readonly assetId: string;
   readonly wideOnly?: true;
   readonly omitOnShortScreen?: true;
+  readonly frame?: readonly [
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ];
 } & (
   | {
       readonly role: 'artifact';
       readonly inspect?: never;
       readonly motion?: never;
+      readonly reframe?: never;
     }
   | {
       readonly role: 'hero' | 'supporting' | 'montage' | 'collective';
       // Mark where inspection resumes, not every beat in which a print is visible.
       readonly inspect?: true;
       readonly motion?: 'ken-burns' | 'parallax';
+      readonly reframe?: {
+        readonly fromMs: number;
+        readonly toMs: number;
+        readonly scale: number;
+        readonly focus: readonly [x: number, y: number];
+      };
     }
 );
 
@@ -77,6 +90,13 @@ export type StoryBeat = {
   readonly transition?: 'cut' | 'dissolve' | 'match-cut';
   // Omission inherits page copy. Null explicitly hides it for this beat.
   readonly caption?: string | null;
+  readonly captionSide?: 'left' | 'right';
+  readonly captionWindow?: {
+    readonly fromMs: number;
+    readonly toMs: number;
+    readonly fadeInMs?: number;
+    readonly fadeOutMs?: number;
+  };
   readonly date?: string | null;
   readonly dateTime?: string;
   readonly emphasizeDate?: true;

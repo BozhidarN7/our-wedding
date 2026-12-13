@@ -73,6 +73,8 @@ export function compileStoryCompositions(
             reserveDate: !!page.title && !!page.date && beat.date === null,
             emphasizeDate: beat.emphasizeDate ?? page.emphasizeDate,
             caption: captionFor(beat),
+            captionSide: beat.captionSide,
+            captionWindow: beat.captionWindow,
             revealHeading: !previous,
             revealDate: !!previous && dateFor(beat) !== dateFor(previous),
             revealCaption:
@@ -120,9 +122,34 @@ export function getCompositionPose(
   const progress =
     fades && scene.revealMs ? Math.min(1, elapsedMs / scene.revealMs) : 1;
   const reveal = progress * progress * (3 - 2 * progress);
+  const window = scene.captionWindow;
+  const caption = !window
+    ? 1
+    : elapsedMs < window.fromMs || elapsedMs >= window.toMs
+      ? 0
+      : reducedMotion
+        ? 1
+        : Math.min(
+            1,
+            window.fadeInMs ? (elapsedMs - window.fromMs) / window.fadeInMs : 1,
+            window.fadeOutMs ? (window.toMs - elapsedMs) / window.fadeOutMs : 1,
+          );
+  const reframe = scene.prints.find((print) => print.reframe)?.reframe;
+  const travel =
+    reframe && !reducedMotion
+      ? Math.min(
+          1,
+          Math.max(
+            0,
+            (elapsedMs - reframe.fromMs) / (reframe.toMs - reframe.fromMs),
+          ),
+        )
+      : 0;
   return {
     reveal,
     outgoing: scene.outgoing && reveal < 1 ? 1 : 0,
     motion: reducedMotion ? 1 : elapsedMs / (endMs - startMs),
+    caption,
+    reframe: travel * travel * (3 - 2 * travel),
   };
 }

@@ -72,6 +72,16 @@
   opacity: 0;
 }
 
+.underleaf[data-story-underleaf] {
+  overflow: clip;
+}
+
+.underleafContent,
+.underleaf[data-story-underleaf] .shade {
+  position: absolute;
+  inset: 0;
+}
+
 .sheet {
   position: relative;
   display: grid;
@@ -106,12 +116,29 @@
 }
 
 @media (min-width: 48rem) {
-  .book[data-book='open'] {
+  .book[data-book='open']:not([data-first-chapter]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .facing {
+  .book:not([data-first-chapter]) .facing {
     display: block;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .book[data-book='open'][data-first-chapter] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .book[data-first-chapter] .facing {
+    display: grid;
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .underleafContent {
+    /* The compact landscape leaf can't register with Chapter 2's spread. */
+    display: none;
   }
 }
 
@@ -131,6 +158,10 @@
   .book[data-book='open'] {
     --opening-leaf-height: max(14rem, calc(100svh - 4rem));
   }
+
+  .book[data-book='open'][data-first-chapter] {
+    --opening-leaf-height: max(12rem, calc(100svh - 6.5rem));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,6 +172,10 @@
 
   .book[data-story-turn] .shade {
     opacity: 0 !important;
+  }
+
+  .underleafContent {
+    display: none;
   }
 }
 
@@ -159,7 +194,7 @@
 }
 
 @media (min-width: 48rem) {
-  .book[data-chapter-page] .facing {
+  .book[data-chapter-page]:not([data-first-chapter]) .facing {
     display: grid;
   }
 }

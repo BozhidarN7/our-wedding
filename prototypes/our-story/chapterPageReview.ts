@@ -59,29 +59,46 @@ const extras = [
   },
 ] as const satisfies readonly StoryAsset[];
 
-const photo = (assetId: string): StoryPrint => ({
+const photo = (assetId: string, frame: NonNullable<StoryPrint['frame']>) => ({
   assetId,
-  role: 'collective',
-  inspect: true,
+  role: 'hero' as const,
+  inspect: true as const,
+  frame,
 });
 
-const held = (assetId: string): StoryPrint => ({ assetId, role: 'collective' });
+const held = (
+  assetId: string,
+  frame: NonNullable<StoryPrint['frame']>,
+): StoryPrint => ({
+  assetId,
+  role: 'supporting',
+  wideOnly: true,
+  frame,
+});
+
+const basketFrame = [50, 46, 88, 82] as const;
+const basket = held('a03-fruit-basket', basketFrame);
+const surpriseAperture = [50, 48, 94, 94] as const;
+const marchCake = held('a02-cake', [51, 48, 72, 84]);
+const tree = held('a03-small-tree', [36, 24, 64, 38]);
+const giftsFrame = [51, 72, 94, 56] as const;
+const gifts = held('a01-christmas-gifts', giftsFrame);
+const captionIn = (toMs: number) => ({ fromMs: 0, toMs, fadeInMs: 200 });
 
 function shot(
   id: string,
   durationMs: number,
-  caption: string,
+  caption: string | null,
   prints: readonly StoryPrint[],
   leftPrints: number,
-  layout:
-    'artifact' | 'single' | 'scrapbook' | 'hero-with-support' = 'scrapbook',
+  layout: 'artifact' | 'scrapbook' = 'scrapbook',
 ): StoryBeat {
   return {
     id: `c01.${id}`,
     durationMs,
     caption,
     leftPrints,
-    revealMs: 650,
+    transition: 'cut',
     reducedMotion: 'cut',
     composition: { layout, prints },
   };
@@ -97,18 +114,19 @@ const firstMemories: readonly StoryBeat[] = [
     'note',
     6500,
     note,
-    [{ assetId: 'a01-note', role: 'artifact' }],
+    [{ assetId: 'a01-note', role: 'artifact', frame: [50, 48, 88, 78] }],
     0,
     'artifact',
   ),
   {
     ...shot(
       'birthdays.sisi',
-      4900,
+      1600,
       birthdays,
-      [photo('a01-portrait'), photo('a01-cake')],
-      1,
+      [photo('a01-portrait', [52, 48, 90, 90])],
+      0,
     ),
+    captionWindow: captionIn(1600),
     audioCues: [
       {
         id: 'q01-score-in',
@@ -119,75 +137,112 @@ const firstMemories: readonly StoryBeat[] = [
     ],
   },
   shot(
+    'birthdays.sisi-cake',
+    2700,
+    birthdays,
+    [
+      held('a01-portrait', [48, 52, 86, 62]),
+      photo('a01-cake', [52, 48, 92, 94]),
+    ],
+    1,
+  ),
+  shot(
     'birthdays.bozhidar',
-    2600,
-    birthdays,
-    [
-      photo('a02-cake'),
-      photo('a02-birthday-close'),
-      photo('a02-birthday-portrait'),
-    ],
+    1600,
+    null,
+    [photo('a02-cake', [51, 48, 92, 90]), held('a01-cake', [55, 52, 84, 58])],
     1,
   ),
   shot(
-    'birthdays.fruit',
-    2200,
-    birthdays,
-    [
-      held('a02-cake'),
-      held('a02-birthday-close'),
-      held('a02-birthday-portrait'),
-      photo('a03-fruit-basket'),
-    ],
+    'birthdays.bozhidar-close',
+    1400,
+    null,
+    [marchCake, photo('a02-birthday-close', [50, 47, 96, 92])],
     1,
   ),
   shot(
-    'surprises.basket',
-    2400,
-    surprises,
-    [photo('a03-fruit-basket')],
-    0,
-    'single',
-  ),
-  shot(
-    'surprises.candles',
-    2100,
-    surprises,
-    [held('a03-fruit-basket'), photo('a03-candles')],
+    'birthdays.bozhidar-portrait',
+    1600,
+    null,
+    [marchCake, photo('a02-birthday-portrait', [50, 48, 94, 94])],
     1,
   ),
+  {
+    ...shot(
+      'surprises.basket',
+      2200,
+      surprises,
+      [
+        photo('a03-fruit-basket', basketFrame),
+        held('a02-birthday-portrait', [55, 51, 86, 58]),
+      ],
+      1,
+    ),
+    captionWindow: { fromMs: 600, toMs: 2200, fadeInMs: 200 },
+  },
+  {
+    ...shot(
+      'surprises.candles',
+      3000,
+      surprises,
+      [
+        basket,
+        {
+          ...photo('a03-candles', surpriseAperture),
+          reframe: { fromMs: 500, toMs: 2500, scale: 1.045, focus: [51, 33] },
+        },
+      ],
+      1,
+    ),
+    captionWindow: { fromMs: 0, toMs: 2300, fadeOutMs: 200 },
+  },
   shot(
     'surprises.plate',
     3600,
-    surprises,
-    [
-      held('a03-fruit-basket'),
-      held('a03-candles'),
-      { ...photo('a03-fruit-plate'), role: 'hero' },
-    ],
-    2,
-    'hero-with-support',
+    null,
+    [basket, photo('a03-fruit-plate', surpriseAperture)],
+    1,
   ),
-  shot(
-    'holidays.christmas',
-    2300,
-    holidays,
-    [
-      photo('a03-small-tree'),
-      photo('a01-christmas-gifts'),
-      photo('a01-first-new-year'),
-    ],
-    2,
-  ),
+  {
+    ...shot(
+      'holidays.christmas',
+      1600,
+      holidays,
+      [photo('a03-small-tree', [42, 48, 82, 88])],
+      1,
+    ),
+    captionSide: 'right',
+    captionWindow: captionIn(1600),
+  },
+  {
+    ...shot(
+      'holidays.gifts',
+      1500,
+      holidays,
+      [tree, photo(gifts.assetId, giftsFrame)],
+      2,
+    ),
+    captionSide: 'right',
+  },
+  {
+    ...shot(
+      'holidays.first-new-year',
+      1300,
+      holidays,
+      [tree, gifts, photo('a01-first-new-year', [49, 47, 90, 87])],
+      2,
+    ),
+    captionSide: 'right',
+  },
   shot(
     'holidays.new-year',
-    4400,
-    holidays,
+    2400,
+    null,
     [
-      held('a03-small-tree'),
-      held('a01-christmas-gifts'),
-      held('a01-first-new-year'),
-      photo('a03-new-year'),
+      tree,
+      gifts,
+      held('a01-first-new-year', [19, 60, 29, 50]),
+      photo('a03-new-year', [65, 48, 62, 94]),
     ],
     2,
   ),

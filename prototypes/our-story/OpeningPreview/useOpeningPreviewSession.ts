@@ -1,5 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
+  isChapterOneReview,
+  subscribeToChapterOneMedia,
+} from './chapterOneMedia';
+import {
   type StoryCompositionScene,
   compileStoryCompositions,
 } from '@/components/our-story/composition';
@@ -114,8 +118,24 @@ export function useOpeningPreviewSession(
       ? timeline.intervals.find(({ startMs }) => startMs === interval.endMs)
       : undefined;
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
+  const chapterOneReview = isChapterOneReview(interval);
   useEffect(() => {
-    if (!nextScene || !resolveLocalImage || nextScene.transition !== 'dissolve')
+    if (resolveLocalImage)
+      return subscribeToChapterOneMedia(
+        playback,
+        timeline,
+        scenes,
+        resolveLocalImage,
+      );
+  }, [playback, timeline, scenes, resolveLocalImage]);
+
+  useEffect(() => {
+    if (
+      chapterOneReview ||
+      !nextScene ||
+      !resolveLocalImage ||
+      nextScene.transition !== 'dissolve'
+    )
       return;
     const index = timeline.intervals.indexOf(nextScene.interval);
     const lookahead = nextScene.prints[0]?.role === 'montage' ? 5 : 1;
@@ -134,7 +154,15 @@ export function useOpeningPreviewSession(
       const source = resolveLocalImage(print.asset.id);
       if (source) preload(source.src);
     }
-  }, [nextScene, preload, reducedMotion, resolveLocalImage, scenes, timeline]);
+  }, [
+    chapterOneReview,
+    nextScene,
+    preload,
+    reducedMotion,
+    resolveLocalImage,
+    scenes,
+    timeline,
+  ]);
 
   useEffect(() => () => playback.exit(), [playback]);
 
@@ -151,7 +179,7 @@ export function useOpeningPreviewSession(
   }, [approachingProposal, preload, resolveLocalImage]);
 
   useEffect(() => {
-    if (!upcomingPageId || !resolveLocalImage) return;
+    if (chapterOneReview || !upcomingPageId || !resolveLocalImage) return;
     const page = album.chapters
       .flatMap(({ pages }) => pages)
       .find(({ id }) => id === upcomingPageId);
@@ -169,7 +197,14 @@ export function useOpeningPreviewSession(
       const source = resolveLocalImage(id);
       if (source) preload(source.src);
     }
-  }, [album, preload, reducedMotion, upcomingPageId, resolveLocalImage]);
+  }, [
+    album,
+    chapterOneReview,
+    preload,
+    reducedMotion,
+    upcomingPageId,
+    resolveLocalImage,
+  ]);
 
   function reset() {
     playback.exit();

@@ -1,0 +1,235 @@
+import { act, cleanup, renderHook } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { chapterPageReview } from '../chapterPageReview';
+import { completeReviewAlbum } from '../proposalReviewAlbum';
+import { useOpeningPreviewSession } from './useOpeningPreviewSession';
+import type { StoryBeat, StoryPrint } from '@/components/our-story/content';
+
+const pictures = [
+  ['note', 'a01-note'],
+  ['birthdays.sisi', 'a01-portrait'],
+  ['birthdays.sisi-cake', 'a01-cake', 'a01-portrait'],
+  ['birthdays.bozhidar', 'a02-cake', 'a01-cake'],
+  ['birthdays.bozhidar-close', 'a02-birthday-close', 'a02-cake'],
+  ['birthdays.bozhidar-portrait', 'a02-birthday-portrait', 'a02-cake'],
+  ['surprises.basket', 'a03-fruit-basket', 'a02-birthday-portrait'],
+  ['surprises.candles', 'a03-candles', 'a03-fruit-basket'],
+  ['surprises.plate', 'a03-fruit-plate', 'a03-fruit-basket'],
+  ['holidays.christmas', 'a03-small-tree'],
+  ['holidays.gifts', 'a01-christmas-gifts', 'a03-small-tree'],
+  [
+    'holidays.first-new-year',
+    'a01-first-new-year',
+    'a03-small-tree',
+    'a01-christmas-gifts',
+  ],
+  [
+    'holidays.new-year',
+    'a03-new-year',
+    'a03-small-tree',
+    'a01-christmas-gifts',
+    'a01-first-new-year',
+  ],
+];
+
+const baseline = chapterPageReview(completeReviewAlbum);
+const beats = pictures.map(([id, active, ...held]): StoryBeat => {
+  const prints: StoryPrint[] = held.map((assetId) => ({
+    assetId,
+    role: 'supporting',
+  }));
+  prints.push(
+    id === 'note'
+      ? { assetId: active, role: 'artifact' }
+      : { assetId: active, role: 'hero', inspect: true },
+  );
+  return {
+    id: `c01.${id}`,
+    composition: { layout: id === 'note' ? 'artifact' : 'scrapbook', prints },
+    leftPrints: held.length,
+    transition: 'cut',
+    durationMs: 1000,
+    reducedMotion: 'cut',
+  };
+});
+const album = {
+  ...baseline,
+  chapters: baseline.chapters.map((chapter) =>
+    chapter.id === 'c01'
+      ? { ...chapter, pages: [{ ...chapter.pages[0], beats }] }
+      : chapter,
+  ),
+};
+
+function setup(reviewAlbum = album) {
+  let now = 0;
+  const frames = new Set<() => void>();
+  const clock = {
+    now: () => now,
+    requestFrame(callback: () => void) {
+      frames.add(callback);
+      return () => frames.delete(callback);
+    },
+  };
+  const images: WarmImage[] = [];
+  class WarmImage {
+    src = '';
+    fetchPriority = 'auto';
+    onerror: (() => void) | null = null;
+    decode = vi.fn(
+      () =>
+        new Promise<void>((_, reject) => {
+          this.rejectDecode = reject;
+        }),
+    );
+    rejectDecode!: (error: Error) => void;
+    constructor() {
+      images.push(this);
+    }
+  }
+  vi.stubGlobal('Image', WarmImage);
+  const resolveLocalImage = (id: string) => ({ src: id, width: 1, height: 1 });
+  const hook = renderHook(() =>
+    useOpeningPreviewSession({ album: reviewAlbum, clock, resolveLocalImage }),
+  );
+  const { playback, timeline } = hook.result.current;
+  const start = () => act(() => playback.start());
+  const position = (id: string) =>
+    timeline.intervals.find((interval) => interval.id === id)!.startMs;
+  return {
+    ...hook,
+    images,
+    playback,
+    start,
+    requested: () => images.map(({ src }) => src),
+    retained: () =>
+      images.filter(({ onerror }) => onerror).map(({ src }) => src),
+    seek: (id: string) => act(() => playback.seek(position(id))),
+    advanceTo(id: string) {
+      now = position(id);
+      act(() => {
+        for (const frame of [...frames]) {
+          frames.delete(frame);
+          frame();
+        }
+      });
+    },
+  };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+test('entry warms only the note, June portrait and their next two new images without waiting for decode', () => {
+  const media = setup();
+  expect(media.requested()).toEqual([]);
+  media.start();
+  expect(media.requested()).toEqual([
+    'a01-note',
+    'a01-portrait',
+    'a01-cake',
+    'a02-cake',
+  ]);
+  expect(media.images.map(({ fetchPriority }) => fetchPriority)).toEqual([
+    'high',
+    'high',
+    'auto',
+    'auto',
+  ]);
+  expect(
+    media.images.every(({ decode }) => decode.mock.calls.length === 1),
+  ).toBe(true);
+  media.advanceTo('c01.note');
+  expect(media.result.current.snapshot.interval?.id).toBe('c01.note');
+  expect(media.requested()).toEqual(media.retained());
+  media.advanceTo('c01.birthdays.sisi-cake');
+  expect(media.retained()).toEqual([
+    'a01-portrait',
+    'a01-cake',
+    'a02-cake',
+    'a02-birthday-close',
+  ]);
+});
+
+test('warms the signature together before the basket and only the April opener for the turn', () => {
+  const media = setup();
+  media.start();
+  for (const [id] of pictures.slice(0, 6)) media.advanceTo(`c01.${id}`);
+  expect(media.retained()).toEqual([
+    'a02-cake',
+    'a02-birthday-portrait',
+    'a03-fruit-basket',
+    'a03-candles',
+    'a03-fruit-plate',
+  ]);
+  for (const [id] of pictures.slice(6)) media.advanceTo(`c01.${id}`);
+  const turn = media.result.current.timeline.intervals.find(
+    ({ kind, chapterId }) => kind === 'page-turn' && chapterId === 'c01',
+  )!;
+  media.advanceTo(turn.id);
+  expect(media.retained()).toEqual([
+    'a03-small-tree',
+    'a01-christmas-gifts',
+    'a01-first-new-year',
+    'a03-new-year',
+    'a02-snow',
+  ]);
+  expect(media.requested()).toEqual([
+    ...pictures.map(([, asset]) => asset),
+    'a02-snow',
+  ]);
+  const april = media.result.current.timeline.intervals.find(
+    ({ kind, chapterId }) => kind === 'beat' && chapterId === 'c02',
+  )!;
+  media.advanceTo(april.id);
+  expect(
+    media.images.find(({ src }) => src === 'a02-snow')?.onerror,
+  ).toBeNull();
+});
+
+test('seeks trim the window and exit releases it, even with pending decodes', async () => {
+  const media = setup();
+  media.start();
+  media.seek('c01.surprises.candles');
+  expect(media.retained()).toEqual([
+    'a03-candles',
+    'a03-fruit-basket',
+    'a03-fruit-plate',
+  ]);
+  const original = media.images.find(({ src }) => src === 'a03-candles')!;
+  media.seek('c01.note');
+  expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
+  media.seek('c01.surprises.basket');
+  await act(async () => original.rejectDecode(new Error('Retired decode')));
+  expect(media.retained()).toEqual([
+    'a03-fruit-basket',
+    'a02-birthday-portrait',
+    'a03-candles',
+    'a03-fruit-plate',
+  ]);
+  act(() => media.result.current.reset());
+  expect(media.retained()).toEqual([]);
+  expect(media.result.current.snapshot.interval).toBeNull();
+  act(() => media.result.current.playback.start());
+  expect(media.retained()).toHaveLength(4);
+  media.unmount();
+  expect(media.retained()).toEqual([]);
+});
+
+test('keeps Chapter 6 proposal and initial recap warming on direct entry', () => {
+  const media = setup({ ...album, chapters: album.chapters.slice(-1) });
+  media.start();
+  expect(media.requested()).toEqual([
+    'a06-proposal',
+    ...album.chapters
+      .at(-1)!
+      .pages[0].beats.slice(0, 6)
+      .flatMap(
+        ({ composition }) =>
+          composition.prints?.map(({ assetId }) => assetId) ?? [],
+      )
+      .filter((id, index, ids) => ids.indexOf(id) === index),
+  ]);
+});

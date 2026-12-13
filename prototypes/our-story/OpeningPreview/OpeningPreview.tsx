@@ -80,7 +80,6 @@ export function OpeningPreview({
   const canGoBack =
     Boolean(adjacent && adjacent.previous) || (completed && atClosing);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
-  const facingScene = getFacingScene(scenes, scene, chapterPages);
   const selectedPhoto = scene?.prints.find(
     (print) => print.assetId === inspection?.assetId,
   );
@@ -183,7 +182,8 @@ export function OpeningPreview({
           playback={playback}
           snapshot={snapshot}
           scene={stillScene ?? scene}
-          facingScene={facingScene}
+          facingScene={getFacingScene(scenes, scene, chapterPages)}
+          scenes={scenes}
           reducedMotion={reducedMotion}
           resolveLocalImage={resolveLocalImage}
         />

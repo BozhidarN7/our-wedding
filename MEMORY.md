@@ -5,7 +5,7 @@
 **„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The finale reprises 40 earlier photographs, holds on the proposal and explains why the wedding is on **15 May**, exactly eight years after they became a couple. The album closes onto the invitation’s live countdown. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
-- [Chapter 1 review storyboard](docs/our-story-chapter-1-storyboard.md) records the direct note-to-birthday edit, desktop note detail and revised timing.
+- [Chapter 1 cinematic plan](docs/our-story-chapter-1-cinematic-plan.md) defines the four-screen cut, exact timing and room-to-table signature.
 - [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen.
 - [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the recap, proposal, delayed date connection and countdown on the back cover.
 - [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
@@ -13,6 +13,13 @@
 - [Original story and asset plan](.kilo/plans/1796551715540-our-story-treatment.md) is historical context and a source of earlier dates and draft copy, not the current shot list or timing target.
 - [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) remain the app-wide product and visual references.
 - [Cinematic Creative Director](.kilo/agent/cinematic-creative-director.md) is a selectable, planning-only Kilo agent for directing a specified chapter. Kilo CLI discovery was verified. A live chapter run remains untested; the first use should name the chapter and check photo coverage against its current inventory.
+- The [Codex Cinematic Creative Director](.codex/agents/cinematic-creative-director.toml) is installed for this repository. Its TOML parses and preserves the complete planning brief. At first use, delegate a named chapter to `cinematic-creative-director` and check its storyboard against the current photo inventory. Discovery in a live Codex session and a full chapter run remain untested.
+
+## Chapter 1 private review
+
+- The Chapter 1 cinematic plan is implemented in the local preview. Thirteen contained archival appearances, including the green note, share one chapter page. The existing clock controls the caption windows and the stationary room print's 1.045× reframe before the still table cut. Short landscape uses a smaller move; reduced motion cuts between stills. The final mirror leads into April snow, which is shown under the turning leaf where it can register with the next page. Short landscape reveals snow at landing instead.
+- The cut retains 32.400 s standalone, Chapter 2 at 33.200 s, the full album at 239.260 s and the optional picture cue at 7.900 s. The preview has no score. One inspection position per photograph and untimed note reading remain available. Explicit entry warms the local images in a bounded window; missing or pending prints keep labeled fallbacks. Nothing was published.
+- Chromium checked desktop, 390 × 844 portrait, 320 × 568 portrait including reduced motion, 844 × 390 landscape and the 740 × 360 note fallback. Uninterrupted portrait playback decoded all 13 images and completed silently. Lint, typecheck, tests (388 passed, one skipped), Next and Vite builds passed. Safari, physical devices, real screen readers, throttled delivery and the couple's picture approval remain open.
 
 ## Chapter 4 private review
 
@@ -112,6 +119,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Review Chapter 6’s recap selection, Bulgarian captions and final close with the couple. Once the six-chapter picture edit is approved, revise the audio cue marks against the complete cut.
+Screen the silent Chapter 1 cut with the couple at `/?chapter=1` and review the snow handoff at `/` in the loopback preview. Confirm whether the table is clear before the cut and the final mirror reads first as the couple. Once the full picture edit is approved, revise the audio cue marks against the complete cut; clear media and protected delivery separately.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

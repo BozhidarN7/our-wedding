@@ -26,6 +26,7 @@ type StoryCinematicBookProps = {
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
   scene?: StoryCompositionScene;
   facingScene?: StoryCompositionScene;
+  scenes?: ReadonlyMap<string, StoryCompositionScene>;
   resolveLocalImage?: StoryImageResolver;
   reducedMotion?: boolean;
 };
@@ -36,6 +37,7 @@ export function StoryCinematicBook({
   snapshot: { interval, status, inspection, showSettledBeat },
   scene,
   facingScene,
+  scenes,
   resolveLocalImage,
   reducedMotion = false,
 }: StoryCinematicBookProps) {
@@ -56,7 +58,20 @@ export function StoryCinematicBook({
   const showBook = !proposal || portal || closing;
   const front = !interval || interval.kind === 'opening';
   const chapterPage = scene?.desktopSpread === 'chapter';
+  const firstChapter = chapterPage && scene.interval.chapterId === 'c01';
   const split = chapterPage && scene.leftPrints !== undefined;
+  const underleafScene =
+    scenes && turnId && interval?.kind === 'page-turn' && firstChapter
+      ? [...scenes.values()].find(
+          ({ interval: beat, prints }) =>
+            beat.startMs === interval.endMs &&
+            beat.pageId === interval.toPageId &&
+            beat.chapterId === 'c02' &&
+            prints[0]?.assetId === 'a02-snow',
+        )
+      : undefined;
+  const holdTurn = reducedMotion && !!underleafScene;
+  const turnUnderleaf = turnId && !holdTurn ? underleafScene : undefined;
   const scenePosition =
     scene && (turnId ? scene.interval.endMs : scene.interval.startMs);
   const book = useRef<HTMLDivElement>(null);
@@ -65,7 +80,7 @@ export function StoryCinematicBook({
   const titleId = useId();
 
   useLayoutEffect(() => {
-    if (!turnId || !sheet.current || !shade.current) return;
+    if (!turnId || holdTurn || !sheet.current || !shade.current) return;
     const roll = gsap.timeline({ paused: true });
     if (closing && book.current) {
       // Drive the hinge and the book's recentering from the same fold.
@@ -101,7 +116,7 @@ export function StoryCinematicBook({
         0.48,
       );
     return followStoryAnimation(playback, turnId, roll);
-  }, [playback, turnId, closing, proposal]);
+  }, [playback, turnId, closing, proposal, holdTurn]);
 
   return (
     <>
@@ -116,6 +131,7 @@ export function StoryCinematicBook({
           data-story-closing={closing || undefined}
           data-story-finished={closed || undefined}
           data-chapter-page={chapterPage || undefined}
+          data-first-chapter={firstChapter || undefined}
           aria-hidden={proposal || undefined}
           data-story-portal={portal || undefined}
         >
@@ -158,7 +174,22 @@ export function StoryCinematicBook({
             className={styles.leaf}
             data-story-side={front ? undefined : 'right'}
           >
-            <div className={styles.underleaf} aria-hidden="true">
+            <div
+              className={styles.underleaf}
+              data-story-underleaf={turnUnderleaf ? '' : undefined}
+              aria-hidden="true"
+              inert={!!turnUnderleaf}
+            >
+              {turnUnderleaf && (
+                <div className={styles.underleafContent}>
+                  <StoryPageComposition
+                    scene={{ ...turnUnderleaf, caption: null }}
+                    positionMs={turnUnderleaf.interval.endMs}
+                    spreadSide="right"
+                    resolveLocalImage={resolveLocalImage}
+                  />
+                </div>
+              )}
               <div ref={shade} className={styles.shade} />
             </div>
             <div className={styles.sheet} ref={sheet}>

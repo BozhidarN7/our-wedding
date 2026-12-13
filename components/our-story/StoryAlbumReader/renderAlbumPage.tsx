@@ -262,7 +262,9 @@ export function renderAlbumPage({
         </div>
       )}
       {caption &&
-        (left ? split !== undefined : !right || split === undefined) &&
+        (left
+          ? split !== undefined && beat?.captionSide !== 'right'
+          : !right || split === undefined || beat?.captionSide === 'right') &&
         view !== 'supporting' &&
         view !== 'first-photo' && <p className={styles.caption}>{caption}</p>}
       {groupControls}

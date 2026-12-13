@@ -29,6 +29,7 @@ import type { StoryAlbum } from '@/components/our-story/content';
 import { homeOutgoingTurn } from '@/components/our-story/homeChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
 import { proposalRecapIds } from '@/components/our-story/proposalChapter';
+import * as playbackController from '@/components/our-story/playbackController';
 import type { PlaybackClock } from '@/components/our-story/playbackController';
 import {
   compileTimeline,
@@ -67,6 +68,29 @@ const resolveLocalImage = (id: string) => ({
   width: 480,
   height: 640,
 });
+
+const firstMemoriesShots = [
+  [1400, 'c01.note', 'a01-note'],
+  [7900, 'c01.birthdays.sisi', 'a01-portrait'],
+  [9500, 'c01.birthdays.sisi-cake', 'a01-cake'],
+  [12_200, 'c01.birthdays.bozhidar', 'a02-cake'],
+  [13_800, 'c01.birthdays.bozhidar-close', 'a02-birthday-close'],
+  [15_200, 'c01.birthdays.bozhidar-portrait', 'a02-birthday-portrait'],
+  [16_800, 'c01.surprises.basket', 'a03-fruit-basket'],
+  [19_000, 'c01.surprises.candles', 'a03-candles'],
+  [22_000, 'c01.surprises.plate', 'a03-fruit-plate'],
+  [25_600, 'c01.holidays.christmas', 'a03-small-tree'],
+  [27_200, 'c01.holidays.gifts', 'a01-christmas-gifts'],
+  [28_700, 'c01.holidays.first-new-year', 'a01-first-new-year'],
+  [30_000, 'c01.holidays.new-year', 'a03-new-year'],
+] as const;
+
+const firstMemoriesCaptions = {
+  note: 'Анонимната бележка, от която започна всичко',
+  birthdays: 'Първите рождени дни, които празнувахме заедно.',
+  surprises: 'Изненадвахме се с любими плодове и вечери на свещи.',
+  holidays: 'Коледни подаръци и новогодишни нощи заедно.',
+};
 
 // Baseline inventory captured from the previous cut, independent of current authored exports.
 const archiveByChapter = [
@@ -1049,67 +1073,302 @@ it('browses Chapter 6 manually and opens the same countdown from the proposal', 
   expect(assets(main())).toEqual(['a06-proposal']);
 });
 
-it('plays four opening sequences on one page and restarts the six chapters from their dashes', async () => {
-  viewport(true);
-  const album = chapterPageReview(completeReviewAlbum);
-  const timeline = compileTimeline(album);
-  expect(getTotalDuration(timeline)).toBe(239_260);
-  expect(timeline.audioCues[0]?.positionMs).toBe(7900);
-  expect(timeline.pages.map(({ id }) => id)).toEqual([
-    'c01',
-    'c02',
-    'c03',
-    'c04',
-    'c05',
-    'c06',
-  ]);
-
-  const advance = renderPreview({ album });
-  const progress = () =>
-    within(screen.getByRole('list', { name: 'Глави на албума' }));
-  const title = () => screen.getByRole('heading', { name: 'Първи спомени' });
-  click(start);
-  advance(1400);
-  const openingHeading = title();
-  const captions = new Set<string>();
-  let position = 1400;
-  for (const interval of timeline.intervals) {
-    if (interval.kind !== 'beat' || interval.chapterId !== 'c01') continue;
-    advance(interval.startMs - position);
-    position = interval.startMs;
-    expect(title()).toBe(openingHeading);
-    const caption = side('left')?.querySelector('article > p')?.textContent;
-    if (caption) captions.add(caption);
-  }
-
-  expect(captions.size).toBe(4);
-  expect(assets(side('left')!)).toEqual([
-    'a03-small-tree',
-    'a01-christmas-gifts',
-  ]);
-  const reunion = timeline.pages[1];
-  advance(reunion.startMs - position);
+it('preserves all 13 first-memory shots, 12 inspection positions, and the later chapter starts', () => {
+  const standalone = compileTimeline(chapterPageReview(openingAlbumFixture));
+  expect(getTotalDuration(standalone)).toBe(32_400);
   expect(
-    progress().getAllByRole('button')[1].getAttribute('aria-current'),
-  ).toBe('step');
+    standalone.intervals.map(({ id, startMs, endMs }) => [id, startMs, endMs]),
+  ).toEqual([
+    ['c01-cover.open', 0, 1400],
+    ...firstMemoriesShots.map(([start, id], index) => [
+      id,
+      start,
+      firstMemoriesShots[index + 1]?.[0] ?? 32_400,
+    ]),
+  ]);
+  const inspectionPositions = firstMemoriesShots.slice(1);
+  expect(
+    standalone.photoPositions.map(({ positionMs, beatId, assetId }) => [
+      positionMs,
+      beatId,
+      assetId,
+    ]),
+  ).toEqual(inspectionPositions);
+
+  const timeline = compileTimeline(chapterPageReview(completeReviewAlbum));
+  expect(getTotalDuration(timeline)).toBe(239_260);
+  expect(
+    timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
+  ).toEqual([['q01-score-in', 7900]]);
+  expect(timeline.pages.map(({ id, startMs }) => [id, startMs])).toEqual([
+    ['c01', 1400],
+    ['c02', 33_200],
+    ['c03', 91_000],
+    ['c04', 151_500],
+    ['c05', 188_000],
+    ['c06', 204_100],
+  ]);
+  expect(
+    timeline.intervals.find(({ startMs }) => startMs === 32_400),
+  ).toMatchObject({
+    kind: 'page-turn',
+    endMs: 33_200,
+    pageId: 'c01',
+    toPageId: 'c02',
+  });
+});
+
+it.each([
+  ['desktop', true, false],
+  ['phone', false, false],
+  ['reduced motion', false, true],
+] as const)(
+  'plays every Chapter 1 shot exactly on its cut and holds the final mirror (%s)',
+  (_, desktop, reducedMotion) => {
+    viewport(desktop, reducedMotion);
+    const advance = renderPreview({
+      album: chapterPageReview(openingAlbumFixture),
+    });
+    click(start);
+    advance(1399);
+    expect(book().dataset.book).toBe('opening');
+    expect(assets()).toEqual([]);
+    advance(1);
+    const heading = screen.getByRole('heading', { name: 'Първи спомени' });
+    expect(screen.getByRole('blockquote').textContent).toBe('Здравей\nС.');
+
+    let position = 1400;
+    const seen = new Set<string>();
+    for (const [index, [startMs, id, asset]] of firstMemoriesShots.entries()) {
+      const endMs = firstMemoriesShots[index + 1]?.[0] ?? 32_400;
+      seen.add(asset);
+      for (const at of [startMs, endMs - 1]) {
+        advance(at - position);
+        position = at;
+        expect(page().dataset.beat, `at ${at} ms`).toBe(id);
+        expect(assets().filter((item) => item && !seen.has(item))).toEqual([]);
+        expect(
+          page().querySelector(
+            `figure[data-asset="${asset}"]:not([data-wide-only], [data-outgoing])`,
+          ),
+          `primary print at ${at} ms`,
+        ).toBeTruthy();
+        expect(page().style.getPropertyValue('--frame-reveal')).toBe('1');
+        expect(screen.getByRole('heading', { name: 'Първи спомени' })).toBe(
+          heading,
+        );
+        expect(book().dataset.storyTurn).toBeUndefined();
+      }
+    }
+    if (desktop) {
+      expect(assets(side('left')!)).toEqual([
+        'a03-small-tree',
+        'a01-christmas-gifts',
+      ]);
+      expect(assets(side('right')!)).toContain('a03-new-year');
+    }
+    advance(1);
+    expect(main().dataset.storyStatus).toBe('completed');
+    advance(60_000);
+    expect(page().dataset.beat).toBe('c01.holidays.new-year');
+    expect(assets()).toContain('a03-new-year');
+    expect(book().dataset.storyTurn).toBeUndefined();
+    click('Отначало');
+    expect(book().dataset.book).toBe('opening');
+    expect(assets()).toEqual([]);
+  },
+);
+
+it('times the four captions independently from the picture cuts', () => {
+  viewport(false, false);
+  const advance = renderPreview({
+    album: chapterPageReview(openingAlbumFixture),
+  });
+  const { note, birthdays, surprises, holidays } = firstMemoriesCaptions;
+  click(start);
+  let position = 0;
+  let basket: Element | null = null;
+  for (const [at, caption, opacity] of [
+    [1400, note, 1],
+    [7899, note, 1],
+    [7900, birthdays, 0],
+    [8100, birthdays, 1],
+    [9500, birthdays, 1],
+    [12_199, birthdays, 1],
+    [12_200, null, 0],
+    [17_399, surprises, 0],
+    [17_500, surprises, 0.5],
+    [17_600, surprises, 1],
+    [21_100, surprises, 1],
+    [21_200, surprises, 0.5],
+    [21_300, surprises, 0],
+    [22_000, null, 0],
+    [25_600, holidays, 0],
+    [25_800, holidays, 1],
+    [29_999, holidays, 1],
+    [30_000, null, 0],
+  ] as const) {
+    advance(at - position);
+    position = at;
+    const visible = Object.values(firstMemoriesCaptions).flatMap((text) => {
+      const values = within(book())
+        .queryAllByText(text)
+        .map((element) =>
+          Number(
+            element
+              .closest('article')
+              ?.style.getPropertyValue('--frame-caption'),
+          ),
+        );
+      const value = Math.max(0, ...values);
+      return value > 0 ? [[text, value]] : [];
+    });
+    expect(visible, `at ${at} ms`).toEqual(opacity ? [[caption, opacity]] : []);
+    if (at === 17_399) {
+      basket = page().querySelector('[data-asset="a03-fruit-basket"]');
+      expect(basket).toBeTruthy();
+    }
+    if (at === 17_600) {
+      expect(page().querySelector('[data-asset="a03-fruit-basket"]')).toBe(
+        basket,
+      );
+    }
+  }
+});
+
+it('matches forward playback when seeking, freezes the candle move, and cuts to a still plate', () => {
+  viewport(false, false);
+  const createPlayback = vi.spyOn(playbackController, 'createStoryPlayback');
+  const advance = renderPreview({
+    album: chapterPageReview(openingAlbumFixture),
+    resolveLocalImage,
+  });
+  const playback = createPlayback.mock.results[0]!.value as ReturnType<
+    typeof playbackController.createStoryPlayback
+  >;
+  const pose = () => ({
+    beat: page().dataset.beat,
+    assets: assets(page()),
+    caption: page().style.getPropertyValue('--frame-caption'),
+    reframe: page().style.getPropertyValue('--frame-reframe'),
+  });
+  click(start);
+  advance(17_500);
+  const basket = pose();
+  advance(1500);
+  const roomStart = pose();
+  expect(roomStart).toMatchObject({
+    beat: 'c01.surprises.candles',
+    reframe: '0',
+  });
+  expect(
+    page().querySelector('[data-asset="a03-candles"] [data-reframe]'),
+  ).toBeTruthy();
+  advance(1500);
+  const roomMid = pose();
+  expect(Number(roomMid.reframe)).toBeCloseTo(0.5);
+  click('Пауза');
+  advance(60_000);
+  expect(pose()).toEqual(roomMid);
+  click('Продължи');
+  advance(1000);
+  const roomStop = pose();
+  expect(roomStop.reframe).toBe('1');
+  advance(499);
+  expect(pose()).toEqual(roomStop);
+  advance(1);
+  const plate = pose();
+  expect(plate).toMatchObject({ beat: 'c01.surprises.plate', reframe: '0' });
+  expect(page().querySelector('[data-reframe]')).toBeNull();
+  advance(1800);
+  expect(pose()).toEqual(plate);
+  advance(6200);
+  const mirror = pose();
+  expect(mirror.beat).toBe('c01.holidays.new-year');
   click('Пауза');
 
-  const agent = createAgent();
-  await act(async () => {
-    expect(
-      (
-        await agent.act({
-          steps: [{ ref: 'Отначало: Първи спомени', action: 'press' }],
-        })
-      ).ok,
-    ).toBe(true);
-  });
-  expect(main().dataset.storyInterval).toBe('c01.note');
-  expect(main().dataset.storyStatus).toBe('paused');
-  expect(
-    progress().getAllByRole('button')[0].getAttribute('aria-current'),
-  ).toBe('step');
+  for (const [at, expected] of [
+    [17_500, basket],
+    [19_000, roomStart],
+    [20_500, roomMid],
+    [21_500, roomStop],
+    [22_000, plate],
+    [30_000, mirror],
+  ] as const) {
+    act(() => playback.seek(at));
+    expect(pose(), `direct seek to ${at} ms`).toEqual(expected);
+    expect(main().dataset.storyStatus).toBe('paused');
+  }
 });
+
+it.each([false, true])(
+  'holds the final mirror through the April turn, then restarts from the chapter dash (reduced motion: %s)',
+  async (reducedMotion) => {
+    viewport(true, reducedMotion);
+    const album = chapterPageReview(completeReviewAlbum);
+    const advance = renderPreview({ album, resolveLocalImage });
+    const progress = () =>
+      within(screen.getByRole('list', { name: 'Глави на албума' }));
+    const reunionTitle = { name: 'Отново заедно' };
+    click(start);
+    advance(32_399);
+    expect(assets()).not.toContain('a02-snow');
+    expect(book().dataset.storyTurn).toBeUndefined();
+    advance(401);
+    const turn = book().dataset.storyTurn;
+    expect(turn).toBeTruthy();
+    expect(assets()).toContain('a03-new-year');
+    const snow = book().querySelector('[data-asset="a02-snow"]');
+    if (!reducedMotion) expect(snow).toBeTruthy();
+    if (snow) {
+      const underleaf = snow.closest('[data-story-underleaf]');
+      expect(underleaf?.getAttribute('aria-hidden')).toBe('true');
+      expect(underleaf?.hasAttribute('inert')).toBe(true);
+      const image = snow.querySelector('img')!;
+      expect(screen.queryByRole('img', { name: image.alt })).toBeNull();
+    }
+    expect(screen.queryByRole('heading', reunionTitle)).toBeNull();
+    expect(
+      progress()
+        .getByRole('button', { name: 'Отначало: Първи спомени' })
+        .getAttribute('aria-current'),
+    ).toBe('step');
+    click('Пауза');
+    advance(60_000);
+    expect(book().dataset.storyTurn).toBe(turn);
+    expect(screen.getByRole('status').textContent).toBe(
+      'Обръщането е на пауза',
+    );
+    click('Продължи');
+    advance(399);
+    expect(book().dataset.storyTurn).toBe(turn);
+    advance(1);
+    expect(book().dataset.storyTurn).toBeUndefined();
+    expect(screen.getByRole('heading', reunionTitle)).toBeTruthy();
+    expect(assets()).toEqual(['a02-snow']);
+    expect(book().querySelector('[data-story-underleaf]')).toBeNull();
+    expect(
+      progress().getAllByRole('button')[1].getAttribute('aria-current'),
+    ).toBe('step');
+    click('Пауза');
+
+    const agent = createAgent();
+    await act(async () => {
+      expect(
+        (
+          await agent.act({
+            steps: [{ ref: 'Отначало: Първи спомени', action: 'press' }],
+          })
+        ).ok,
+      ).toBe(true);
+    });
+    expect(main().dataset.storyInterval).toBe('c01.note');
+    expect(main().dataset.storyStatus).toBe('paused');
+    expect(
+      progress().getAllByRole('button')[0].getAttribute('aria-current'),
+    ).toBe('step');
+  },
+);
 
 it('keeps the reunion caption opposite the snow photo and stages the May prints on the same spread', () => {
   viewport(true);
@@ -1137,16 +1396,60 @@ it('keeps the reunion caption opposite the snow photo and stages the May prints 
   expect(book().dataset.storyTurn).toBeUndefined();
 });
 
-it('resets the manually selected photo group on a chapter dash press', () => {
+it('browses all 13 Chapter 1 shots without a duplicate basket stop and restarts at the note', () => {
   viewport(false);
   renderPreview({ album: chapterPageReview(completeReviewAlbum) });
   click(browse);
-  click('Следваща снимка или група');
-  expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
-    'c01.birthdays.sisi',
-  );
+  expect(
+    Array.from(
+      screen.getByRole('blockquote').children,
+      (line) => line.textContent,
+    ),
+  ).toEqual(['Здравей', 'С.']);
+  const captions = new Set<string>();
+  for (const [index, [, id, asset]] of firstMemoriesShots.entries()) {
+    if (index) click('Следваща снимка или група');
+    expect(screen.getByRole('article').dataset.beat).toBe(id);
+    expect(assets(main())).toContain(asset);
+    for (const caption of Object.values(firstMemoriesCaptions)) {
+      if (screen.queryByText(caption)) captions.add(caption);
+    }
+  }
+  expect(captions).toEqual(new Set(Object.values(firstMemoriesCaptions)));
   click('Отначало: Първи спомени');
   expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
     'c01.note',
   );
+});
+
+it('recovers the final mirror and resumes from the previous individually inspectable shot', () => {
+  viewport(false);
+  const advance = renderPreview({
+    album: chapterPageReview(openingAlbumFixture),
+  });
+  click(start);
+  advance(32_400);
+  click('Разгледай снимките');
+  const close = button('Затвори прегледа');
+  const inspection = within(
+    screen.getByRole('region', { name: 'Преглед на снимките' }),
+  );
+  const inspected = () =>
+    page().querySelector('[data-inspected]')?.getAttribute('data-asset');
+  expect(document.activeElement).toBe(close);
+  expect(inspection.getByRole('status').textContent).toContain(
+    'Снимка 12 от 12',
+  );
+  expect(inspected()).toBe('a03-new-year');
+  expect(button('Следваща снимка').getAttribute('aria-disabled')).toBe('true');
+  fireEvent.keyDown(close, { key: 'ArrowLeft' });
+  expect(inspected()).toBe('a01-first-new-year');
+  fireEvent.keyDown(close, { key: 'Escape' });
+  expect(document.activeElement).toBe(button('Разгледай снимките'));
+  expect(inspected()).toBeUndefined();
+  click('Продължи');
+  advance(1299);
+  expect(page().dataset.beat).toBe('c01.holidays.first-new-year');
+  advance(1);
+  expect(page().dataset.beat).toBe('c01.holidays.new-year');
 });

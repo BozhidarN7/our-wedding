@@ -23,14 +23,22 @@ type StoryPageCompositionProps = {
 };
 
 function poseProperties(scene: StoryCompositionScene, positionMs: number) {
-  const { reveal, outgoing, motion } = getCompositionPose(scene, positionMs);
+  const { reveal, outgoing, motion, reframe, caption } = getCompositionPose(
+    scene,
+    positionMs,
+  );
   const reduced = getCompositionPose(scene, positionMs, true);
   return {
     '--frame-reveal': reveal,
     '--frame-outgoing': outgoing,
     '--frame-motion': motion,
+    '--frame-reframe': reframe,
+    '--frame-caption': caption,
+    '--frame-caption-visibility': caption > 0 ? 'visible' : 'hidden',
     '--still-reveal': reduced.reveal,
     '--still-outgoing': reduced.outgoing,
+    '--still-caption': reduced.caption,
+    '--still-caption-visibility': reduced.caption > 0 ? 'visible' : 'hidden',
   };
 }
 
@@ -71,6 +79,7 @@ export function StoryPageComposition({
 
   const split = spreadSide && scene.leftPrints !== undefined;
   const left = spreadSide === 'left';
+  const framed = scene.prints.some((print) => print.frame);
   const prints = left
     ? scene.prints.slice(0, scene.leftPrints)
     : supporting
@@ -122,6 +131,7 @@ export function StoryPageComposition({
     const printLabel =
       asset.printLabel ??
       (!image && !transcript ? asset.description : undefined);
+    const [x, y, width, height] = print.frame ?? [];
 
     return (
       <figure
@@ -136,6 +146,23 @@ export function StoryPageComposition({
         data-outgoing={outgoing || undefined}
         data-left-print={onLeft || undefined}
         aria-hidden={outgoing || undefined}
+        style={
+          print.frame
+            ? ({
+                '--authored-x': `${x}%`,
+                '--authored-y': `${y}%`,
+                '--authored-width': `${width}cqw`,
+                '--authored-height': `${height}cqh`,
+                '--image-ratio': image ? image.width / image.height : 1.4,
+                '--reframe-origin': print.reframe?.focus
+                  .map((value) => `${value}%`)
+                  .join(' '),
+                '--reframe-delta': print.reframe
+                  ? print.reframe.scale - 1
+                  : undefined,
+              } as CSSProperties)
+            : undefined
+        }
       >
         <div className={styles.exposure}>
           {image && (
@@ -146,8 +173,16 @@ export function StoryPageComposition({
               width={image.width}
               height={image.height}
               alt={asset.description}
-              decoding="async"
+              decoding={print.frame ? 'sync' : 'async'}
               data-motion={print.motion}
+              data-reframe={!!print.reframe || undefined}
+              onLoad={
+                print.frame
+                  ? (event) => {
+                      event.currentTarget.dataset.decoded = '';
+                    }
+                  : undefined
+              }
               onError={(event) => {
                 event.currentTarget.hidden = true;
               }}
@@ -209,6 +244,7 @@ export function StoryPageComposition({
         data-spread-side={spreadSide}
         data-split={split || undefined}
         data-transition={scene.transition}
+        data-framed={framed || undefined}
         data-beat={scene.interval.id}
         data-emphasize-date={scene.emphasizeDate}
         data-settled={showSettledBeat || undefined}
@@ -247,6 +283,8 @@ export function StoryPageComposition({
           <p
             className={styles.caption}
             data-reveal={scene.revealCaption || undefined}
+            data-caption-side={scene.captionSide}
+            data-caption-window={!!scene.captionWindow || undefined}
           >
             {scene.caption}
           </p>
