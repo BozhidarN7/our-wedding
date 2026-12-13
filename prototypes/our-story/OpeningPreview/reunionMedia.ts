@@ -23,9 +23,6 @@ export function subscribeToReunionMedia(
     approach?.kind === 'page-turn'
       ? timeline.intervals[incomingIndex - 2]
       : undefined;
-  const outgoingIndex = timeline.intervals.indexOf(last.interval) + 1;
-  const approachingSozopol =
-    timeline.intervals[outgoingIndex + 1]?.chapterId === 'c03';
   const media = createStoryMediaWindow(resolve);
   let previous: ReturnType<StoryPlayback['getSnapshot']>['interval'];
   function update(discontinuity: boolean) {
@@ -58,8 +55,6 @@ export function subscribeToReunionMedia(
     for (const incoming of shots.slice(index + 1, index + 1 + lookahead)) {
       ids.add(incoming.primary[0]);
     }
-    if (approachingSozopol && index >= shots.length - 3)
-      ids.add('a03-sea-fridge');
     media.update(ids, priority);
   }
 

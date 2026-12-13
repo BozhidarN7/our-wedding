@@ -3,11 +3,14 @@ import {
   isChapterOneReview,
   subscribeToChapterOneMedia,
 } from './chapterOneMedia';
+import { subscribeToAdventuresMedia } from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
+import { getOpeningPicture } from './openingPicture';
 import {
-  type StoryCompositionScene,
-  compileStoryCompositions,
-} from '@/components/our-story/composition';
+  projectAdventuresFilm,
+  travelWindowBeatId,
+} from '@/components/our-story/adventuresFilm';
+import { compileStoryCompositions } from '@/components/our-story/composition';
 import type {
   StoryAlbum,
   StoryImageResolver,
@@ -37,7 +40,9 @@ function createSession({
   clock,
   resolveScore,
 }: OpeningPreviewSessionOptions) {
-  const timeline = compileTimeline(album);
+  const { timeline, startMs: adventuresStartMs } = projectAdventuresFilm(
+    compileTimeline(album),
+  );
   const scenes = compileStoryCompositions(album, timeline);
   const playback = createStoryPlayback(timeline, {
     clock,
@@ -55,7 +60,7 @@ function createSession({
     image.src = src;
     void image.decode?.().catch(() => preloaded.delete(src));
   }
-  return { playback, music, timeline, scenes, preload };
+  return { playback, music, timeline, scenes, preload, adventuresStartMs };
 }
 
 type MusicStatus = ReturnType<ReturnType<typeof createStoryMusic>['getStatus']>;
@@ -77,9 +82,10 @@ function subscribeToMotion(onChange: () => void) {
 export function useOpeningPreviewSession(
   options: OpeningPreviewSessionOptions,
 ) {
-  const [{ playback, music, timeline, scenes, preload }, setSession] = useState(
-    () => createSession(options),
-  );
+  const [
+    { playback, music, timeline, scenes, preload, adventuresStartMs },
+    setSession,
+  ] = useState(() => createSession(options));
   const snapshot = useSyncExternalStore(
     playback.subscribe,
     playback.getSnapshot,
@@ -123,6 +129,8 @@ export function useOpeningPreviewSession(
       : undefined;
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
   const chapterOneReview = isChapterOneReview(interval);
+  const adventuresOrBridge =
+    interval?.chapterId === 'c03' || interval?.id === travelWindowBeatId;
   useEffect(() => {
     if (!resolveLocalImage) return;
     const opening = subscribeToChapterOneMedia(
@@ -135,15 +143,23 @@ export function useOpeningPreviewSession(
       timeline,
       resolveLocalImage,
     );
+    const adventures = subscribeToAdventuresMedia(
+      playback,
+      timeline,
+      adventuresStartMs,
+      resolveLocalImage,
+    );
     return () => {
       opening?.();
+      adventures?.();
       reunion?.();
     };
-  }, [playback, timeline, scenes, resolveLocalImage]);
+  }, [playback, timeline, scenes, resolveLocalImage, adventuresStartMs]);
 
   useEffect(() => {
     if (
       chapterOneReview ||
+      adventuresOrBridge ||
       !nextScene ||
       !resolveLocalImage ||
       nextScene.transition !== 'dissolve'
@@ -169,6 +185,7 @@ export function useOpeningPreviewSession(
   }, [
     chapterOneReview,
     nextScene,
+    adventuresOrBridge,
     preload,
     reducedMotion,
     resolveLocalImage,
@@ -194,8 +211,10 @@ export function useOpeningPreviewSession(
     if (
       chapterOneReview ||
       interval?.chapterId === 'c02' ||
+      adventuresOrBridge ||
       !upcomingPageId ||
       upcomingPageId === 'c02' ||
+      upcomingPageId === 'c03' ||
       !resolveLocalImage
     )
       return;
@@ -220,11 +239,24 @@ export function useOpeningPreviewSession(
     album,
     chapterOneReview,
     interval?.chapterId,
+    adventuresOrBridge,
     preload,
     reducedMotion,
     upcomingPageId,
     resolveLocalImage,
   ]);
+
+  const picture = getOpeningPicture({
+    album,
+    playback,
+    snapshot,
+    scene,
+    stillScene,
+    scenes,
+    reducedMotion,
+    adventuresStartMs,
+    resolveLocalImage,
+  });
 
   function reset() {
     playback.exit();
@@ -244,31 +276,9 @@ export function useOpeningPreviewSession(
     musicStatus,
     musicMessage: musicMessages[musicStatus],
     timeline,
-    scenes,
-    scene,
-    stillScene,
-    reducedMotion,
     snapshot,
     reset,
     restartChapter,
+    ...picture,
   };
-}
-
-export function getFacingScene(
-  scenes: ReadonlyMap<string, StoryCompositionScene>,
-  scene: StoryCompositionScene | undefined,
-  chapterPages: boolean,
-) {
-  if (!scene || scene.desktopSpread === 'note-detail') return scene;
-  const { chapterId, pageId, startMs } = scene.interval;
-  return (
-    [...scenes.values()].findLast(
-      ({ interval, prints }) =>
-        prints.length > 0 &&
-        interval.endMs <= startMs &&
-        (chapterPages
-          ? interval.chapterId === chapterId
-          : interval.pageId !== pageId || scene.desktopSpread === 'photo-pair'),
-    ) ?? scene
-  );
 }

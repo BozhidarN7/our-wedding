@@ -43,7 +43,9 @@ export function StoryCinematicBook({
 }: StoryCinematicBookProps) {
   const chapterPage = scene?.desktopSpread === 'chapter';
   const boundaryHold =
-    chapterPage && interval?.kind === 'page-turn' && interval.toPageId !== null;
+    interval?.kind === 'page-turn' &&
+    interval.toPageId !== null &&
+    (chapterPage || interval.toPageId === 'c03');
   const turning =
     !boundaryHold &&
     (interval?.kind === 'opening' || interval?.kind === 'page-turn');

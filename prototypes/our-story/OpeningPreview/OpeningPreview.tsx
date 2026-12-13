@@ -3,7 +3,6 @@ import { Button } from '@ui-sdk/react/button';
 import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
 import {
   type OpeningPreviewSessionOptions,
-  getFacingScene,
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
@@ -14,6 +13,7 @@ import {
   StoryAlbumReader,
 } from '@/components/our-story/StoryAlbumReader';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
+import { StoryAdventuresStage } from '@/components/our-story/StoryAdventuresStage';
 import { StoryCinematicBook } from '@/components/our-story/StoryCinematicBook';
 import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
@@ -39,13 +39,14 @@ export function OpeningPreview({
     musicStatus,
     musicMessage,
     timeline,
-    scenes,
-    scene,
-    stillScene,
-    reducedMotion,
+    book,
+    chapterPages,
     snapshot,
     reset,
     restartChapter,
+    opticalStage,
+    pausedMessage,
+    photoDescription,
   } = useOpeningPreviewSession({
     album,
     clock,
@@ -60,7 +61,7 @@ export function OpeningPreview({
   const previewLabel = `${chapterLabel} · Локален преглед`;
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState(false);
-  const { interval, status, inspection } = snapshot;
+  const { interval, status } = snapshot;
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
   const completed = status === 'completed';
@@ -73,17 +74,11 @@ export function OpeningPreview({
       0,
       timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
     );
-  const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const atClosing =
     interval?.kind === 'page-turn' && interval.toPageId === null;
-  const turnPaused =
-    !chapterPages && status === 'paused' && interval?.kind === 'page-turn';
   const canGoBack =
     Boolean(adjacent && adjacent.previous) || (completed && atClosing);
   const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
-  const selectedPhoto = scene?.prints.find(
-    (print) => print.assetId === inspection?.assetId,
-  );
   const startButton = useRef<HTMLButtonElement>(null);
   const browseButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -178,23 +173,20 @@ export function OpeningPreview({
       </header>
       <div className={`${readerStyles.desk} ${styles.desk}`}>
         {pageId && <h1 className={readerStyles.srOnly}>{album.title}</h1>}
-        <StoryCinematicBook
-          album={album}
-          playback={playback}
-          snapshot={snapshot}
-          scene={stillScene ?? scene}
-          facingScene={getFacingScene(scenes, scene, chapterPages)}
-          reducedMotion={reducedMotion}
-          resolveLocalImage={resolveLocalImage}
-        />
+        {opticalStage ? (
+          <StoryAdventuresStage {...opticalStage} />
+        ) : (
+          <StoryCinematicBook {...book} />
+        )}
         {active ? (
           <div
             className={`${readerStyles.readingControls} ${styles.cinemaControls}`}
           >
             <StoryPhotoInspection
               playback={playback}
-              description={selectedPhoto?.asset.description}
+              description={photoDescription}
               revealControlsOnOpen
+              reserveTriggerSpace={!!opticalStage}
             />
             <div className={styles.transport}>
               <Button
@@ -249,7 +241,8 @@ export function OpeningPreview({
             </nav>
             <p
               className={
-                pageNumber && (atClosing || (!turnPaused && !completed))
+                opticalStage ||
+                (pageNumber && (atClosing || (!pausedMessage && !completed)))
                   ? readerStyles.srOnly
                   : styles.message
               }
@@ -259,11 +252,10 @@ export function OpeningPreview({
                 ? album === cinematicOpeningFixture
                   ? 'Край на първа глава'
                   : `Край на ${chapterCount === 1 ? 'главата' : 'главите'}`
-                : turnPaused
-                  ? 'Обръщането е на пауза'
-                  : pageNumber
+                : (pausedMessage ??
+                  (pageNumber
                     ? `Страница ${pageNumber} от ${timeline.pages.length}`
-                    : 'Отваряме албума'}
+                    : 'Отваряме албума'))}
             </p>
             <Button
               className={readerStyles.exit}

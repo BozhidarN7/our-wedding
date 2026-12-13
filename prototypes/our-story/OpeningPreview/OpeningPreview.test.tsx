@@ -26,6 +26,7 @@ import {
 } from '../reunionReviewAlbum';
 import { reviewThroughTravel, travelReviewAlbum } from '../travelReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
+import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
 import type { StoryAlbum } from '@/components/our-story/content';
 import { homeOutgoingTurn } from '@/components/our-story/homeChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
@@ -48,12 +49,15 @@ const stage = () =>
   main().querySelector<HTMLElement>('[data-story-proposal-stage]');
 const reunion = () =>
   main().querySelector<HTMLElement>('[data-story-reunion-stage]');
+const adventures = () =>
+  main().querySelector<HTMLElement>('[data-story-adventures-stage]');
 const page = () =>
   stage() ??
+  adventures() ??
   reunion() ??
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
-const assets = (root: ParentNode = reunion() ?? book()) =>
+const assets = (root: ParentNode = reunion() ?? adventures() ?? book()) =>
   Array.from(
     root.querySelectorAll(
       'figure[data-asset]:not([data-outgoing], [data-memory-layer])',
@@ -706,10 +710,11 @@ it.each([
       [3800, 7800, 'a03-sand-initials'],
       [16_200, 20_100, 'a03-musala-hands'],
       [31_100, 34_300, 'a03-rila-facing'],
-      [34_300, 35_700, 'a03-rila-lakeward'],
+      [34_300, 37_300, 'a03-rila-lakeward'],
       [44_600, 47_900, 'a03-snowman'],
       [52_200, 56_200, 'a04-snowman-2024'],
-      [56_200, 59_900, 'a04-snowman-2026'],
+      [56_200, 58_050, 'a04-snowman-2025'],
+      [58_050, 59_900, 'a04-snowman-2026'],
     ],
     'a04-snowman-2026',
   ],
@@ -872,7 +877,9 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
   viewport(true, false);
   const advance = renderPreview({ album: completeReviewAlbum });
-  const timeline = compileTimeline(completeReviewAlbum);
+  const { timeline } = projectAdventuresFilm(
+    compileTimeline(completeReviewAlbum),
+  );
   const seen = new Set<string | null>();
   click(start);
   let position = 0;
@@ -903,6 +910,26 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       } else {
         expect(current).toEqual(['a02-devin-platform']);
       }
+      continue;
+    }
+    if (interval.chapterId === 'c03' || interval.id === 'c04.window') {
+      expect(adventures()).toBeTruthy();
+      expect(book()).toBeNull();
+      if (interval.kind === 'beat') {
+        expect(page().dataset.beat).toBe(interval.id);
+        for (const photo of timeline.photoPositions.filter(
+          ({ beatId }) => beatId === interval.id,
+        )) {
+          advance(photo.positionMs - position);
+          position = photo.positionMs;
+          expect(
+            page()
+              .querySelector('[data-role=primary]')
+              ?.getAttribute('data-asset'),
+          ).toBe(photo.assetId);
+          seen.add(photo.assetId);
+        }
+      } else expect(assets()).toEqual(['a04-snowman-2026']);
       continue;
     }
     expect(side('left'), interval.id).toBeTruthy();
@@ -1525,4 +1552,89 @@ it('recovers the final mirror and resumes from the previous individually inspect
   expect(page().dataset.beat).toBe('c01.holidays.first-new-year');
   advance(1);
   expect(page().dataset.beat).toBe('c01.holidays.new-year');
+});
+
+it('seeks to every Adventures sub-shot, preserves an ordinary pause, and closes inspection on the chosen shot', () => {
+  viewport(false, false);
+  const create = vi.spyOn(playbackController, 'createStoryPlayback');
+  const advance = renderPreview({
+    album: adventuresReviewAlbum,
+    resolveLocalImage,
+  });
+  const playback = create.mock.results[0].value;
+  click(start);
+  const chapter = adventures();
+  const starts = [
+    0, 2000, 3800, 7800, 10100, 11100, 12200, 13200, 16200, 20100, 22400, 23400,
+    24450, 25500, 26900, 28500, 29800, 31100, 34300, 37300, 38500, 39700, 40650,
+    41600, 42600, 44600, 47900, 49500, 50850, 52200, 56200, 58050,
+  ];
+  const primary = () => chapter?.querySelector('[data-role="primary"]');
+  const begins = compileTimeline(adventuresReviewAlbum).photoPositions.map(
+    ({ assetId }) => assetId,
+  );
+  starts.forEach((start, index) => {
+    act(() => playback.seek(start));
+    expect(primary()?.getAttribute('data-asset')).toBe(begins[index]);
+    expect(adventures()).toBe(chapter);
+    if (start > 0) {
+      act(() => playback.seek(start - 1));
+      expect(primary()?.getAttribute('data-asset')).toBe(begins[index - 1]);
+    }
+  });
+  act(() => playback.seek(7920));
+  const field = primary()?.parentElement;
+  expect(field?.style.getPropertyValue('--dissolve')).toBe('0.5');
+  click('Пауза');
+  advance(500);
+  expect(field?.style.getPropertyValue('--dissolve')).toBe('0.5');
+  click('Продължи');
+  advance(120);
+  expect(field?.querySelector('[data-outgoing]')).toBeNull();
+  act(() => playback.seek(17_500));
+  const pose = field?.style.getPropertyValue('--hands-scale');
+  expect(Number(pose)).toBeCloseTo(1.03);
+  click('Пауза');
+  advance(1000);
+  expect(field?.style.getPropertyValue('--hands-scale')).toBe(pose);
+  click('Разгледай снимките');
+  for (let i = 0; i < 6; i++) click('Следваща снимка');
+  expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
+  click('Затвори прегледа');
+  expect(playback.getFrame()?.positionMs).toBe(26_900);
+  expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
+  click('Продължи');
+  advance(1600);
+  expect(primary()?.getAttribute('data-asset')).toBe('a04-bezbog');
+});
+
+it('holds the last winter picture through 151.500 s and cuts via the plane window to Paris', () => {
+  viewport(false);
+  const create = vi.spyOn(playbackController, 'createStoryPlayback');
+  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  const playback = create.mock.results[0].value;
+  click(start);
+  click('Пауза');
+  for (const [at, photo, shot] of [
+    [150_899, 'a04-snowman-2026', 'W08'],
+    [150_900, 'a04-snowman-2026', 'W08'],
+    [151_499, 'a04-snowman-2026', 'W08'],
+    [151_500, 'a04-window', 'plane'],
+    [153_799, 'a04-window', 'plane'],
+    [153_800, 'a04-paris', undefined],
+  ] as const) {
+    act(() => playback.seek(at));
+    expect(adventures()?.dataset.shot).toBe(shot);
+    expect(book()?.dataset.storyTurn).toBeUndefined();
+    expect(assets()).toContain(photo);
+    if (shot) {
+      expect(assets()).toEqual([photo]);
+      expect(screen.getByText('Прожекцията е на пауза')).toBeTruthy();
+    } else {
+      expect(page().querySelector('[data-outgoing]')).toBeNull();
+    }
+  }
+  click('Отначало: Приключения');
+  expect(adventures()?.dataset.shot).toBe('S01');
+  expect(main().dataset.storyStatus).toBe('paused');
 });

@@ -6,6 +6,10 @@
   font-family: var(--font-body);
 }
 
+.inspection[data-story-inspection-reserved] {
+  visibility: hidden;
+}
+
 .trigger {
   justify-self: start;
 }

@@ -259,8 +259,45 @@ test('retains the boardwalk, warms four woodland cuts, and narrows the window on
     'a03-devin-valley',
     'a03-devin-gorge',
     'a02-devin-platform',
-    'a03-sea-fridge',
   ]);
   media.seek('c01.note');
   expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
+});
+
+test('warms the Adventures aperture, both Rila plates and the travel edit in a rolling window', () => {
+  const media = setup();
+  expect(media.requested()).toEqual([]);
+  media.start();
+  expect(media.requested()).not.toContain('a03-sea-fridge');
+  media.seek('c02.devin.gorge');
+  expect(media.retained()).toEqual(
+    expect.arrayContaining(['a03-sea-fridge', 'a03-beach']),
+  );
+  media.seek('c03.sea.packing');
+  expect(media.retained()).toEqual([
+    'a03-sea-fridge',
+    'a03-beach',
+    'a03-sand-initials',
+    'a03-sea-sunrise',
+  ]);
+  media.seek('c03.mountains.vihren');
+  expect(media.retained()).toHaveLength(6);
+  expect(media.retained()).toEqual(
+    expect.arrayContaining(['a03-rila-facing', 'a03-rila-lakeward']),
+  );
+  expect(media.requested()).not.toContain('a04-window');
+  media.seek('c03.winter.biggest-snowman');
+  expect(media.retained()).toHaveLength(6);
+  expect(media.retained()).toEqual(
+    expect.arrayContaining(['a04-window', 'a04-paris']),
+  );
+  expect(media.requested().indexOf('a04-window')).toBeLessThan(
+    media.requested().indexOf('a04-paris'),
+  );
+  media.seek('c04.window');
+  expect(media.retained()).toEqual(['a04-window', 'a04-paris']);
+  media.seek('c01.note');
+  expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
+  media.unmount();
+  expect(media.retained()).toEqual([]);
 });
