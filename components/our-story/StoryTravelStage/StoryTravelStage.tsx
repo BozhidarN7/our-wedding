@@ -6,8 +6,6 @@ import {
   useSyncExternalStore,
 } from 'react';
 import styles from './StoryTravelStage.module.css';
-import reader from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
-import leaf from '@/components/our-story/StoryPageTurn/StoryPageTurn.module.css';
 import {
   readable,
   travelCues,
@@ -28,7 +26,6 @@ export type StoryTravelStageProps = {
   inspecting: boolean;
   selected?: string;
   reducedMotion: boolean;
-  landing?: StoryCompositionScene;
   turn?: string;
   resolveLocalImage?: StoryImageResolver;
 };
@@ -41,7 +38,6 @@ export function StoryTravelStage({
   selected,
   reducedMotion,
   turn,
-  landing,
   resolveLocalImage,
 }: StoryTravelStageProps) {
   const root = useRef<HTMLElement>(null);
@@ -49,7 +45,6 @@ export function StoryTravelStage({
   const index = travelShots.findIndex((shot) => shot.id === id);
   const shot = travelShots[index];
   const winter = chapterId === 'c03';
-  const home = chapterId === 'c05';
   const still = inspecting || reducedMotion;
   const elapsed = () => (playback.getFrame()?.positionMs ?? startMs) - startMs;
   const membership = () =>
@@ -69,29 +64,17 @@ export function StoryTravelStage({
       ? layer === 'W07'
         ? 'a04-snowman-2025'
         : 'a04-snowman-2026'
-      : home
-        ? 'a05-kitchen-before'
-        : shot.assetId);
+      : shot.assetId);
   const gateway =
-    !inspecting &&
-    (id === 'c04.window' ||
-      id === 'c04.venice' ||
-      id === 'c05.kitchen-before' ||
-      (winter && layer === 'single'));
-  const bound = gateway && (home || id === 'c04.venice');
+    !inspecting && (id === 'c04.window' || (winter && layer === 'single'));
   const source = resolveLocalImage?.(primary);
-  const under =
-    turn === 'c03.turn'
-      ? 'a04-window'
-      : turn === 'c04.turn'
-        ? 'a05-kitchen-before'
-        : undefined;
+  const under = turn === 'c03.turn' ? 'a04-window' : undefined;
   const cue =
     shot &&
     travelCues.find(
       ([from, to]) => from - 120 < shot.endMs && to + 120 > shot.startMs,
     );
-  const full = inspecting || home;
+  const full = inspecting;
   const date =
     full || id === 'c04.window' || cue === travelCues[7]
       ? scene.date
@@ -100,9 +83,6 @@ export function StoryTravelStage({
   useLayoutEffect(() => {
     const node = root.current;
     if (!node) return;
-    const shell = bound
-      ? node.closest<HTMLElement>('[data-story-opening]')
-      : null;
     const time = node.querySelector('time');
     const line = node.querySelector('p');
     function show(el: HTMLElement | null, opacity: number) {
@@ -113,13 +93,8 @@ export function StoryTravelStage({
     const apply = () => {
       const local = (playback.getFrame()?.positionMs ?? startMs) - startMs;
       const at = local + (shot?.startMs ?? 0);
-      const { paper, angle, close, rooms } = travelPose(id, local, still);
+      const { paper, angle, close } = travelPose(id, local, still);
       const style = node.style;
-      if (shell) {
-        const desk = Math.min(1, Math.max(0, (paper - 0.12) / 0.74));
-        shell.style.setProperty('--album-return', String(desk));
-        shell.toggleAttribute('data-album-light', desk >= 0.55);
-      }
       style.setProperty('--paper', String(inspecting ? 0 : paper));
       node.toggleAttribute('data-settled', !inspecting && paper === 1);
       style.setProperty('--turn', angle + 'deg');
@@ -128,7 +103,7 @@ export function StoryTravelStage({
         String(Math.sin((angle * Math.PI) / 180) * 0.22),
       );
       style.setProperty('--close', String(close));
-      style.setProperty('--rooms', String(rooms));
+
       if (shot?.overlap)
         style.setProperty(
           '--edge',
@@ -144,32 +119,11 @@ export function StoryTravelStage({
     apply();
     const unsubscribe = playback.subscribeFrame(apply);
     return () => {
-      shell?.style.removeProperty('--album-return');
-      shell?.removeAttribute('data-album-light');
       unsubscribe();
     };
-  }, [bound, cue, full, id, index, inspecting, playback, shot, startMs, still]);
+  }, [cue, full, id, index, inspecting, playback, shot, startMs, still]);
 
-  function paper(picture: StoryCompositionScene, side: 'left' | 'right') {
-    const face = side === 'left' ? styles.facing : styles.page;
-    return (
-      <div
-        className={leaf.paper + ' ' + face}
-        data-book-side={side}
-        aria-hidden="true"
-      >
-        <div className={styles.inscription}>
-          <div className={reader.leafHeading}>
-            <strong data-title={picture.chapterTitle} />
-            <div className={reader.date} data-date={picture.date} />
-          </div>
-          <div className={styles.letter} data-caption={picture.caption} />
-        </div>
-      </div>
-    );
-  }
-
-  function print(assetId: string, role: 'primary' | 'edge' | 'under' | 'room') {
+  function print(assetId: string, role: 'primary' | 'edge' | 'under') {
     const asset = assets.find((asset) => asset.id === assetId);
     if (!asset || asset.kind === 'audio')
       throw new Error('Missing film print ' + assetId);
@@ -230,8 +184,6 @@ export function StoryTravelStage({
       }
       data-matte={winter ? 'white' : 'charcoal'}
       data-inspecting={inspecting || undefined}
-      data-home={home || undefined}
-      data-binding={bound || undefined}
       data-turn={turn}
     >
       <h2>{scene.chapterTitle}</h2>
@@ -246,17 +198,6 @@ export function StoryTravelStage({
             } as CSSProperties
           }
         >
-          {bound && (
-            <div className={styles.binding} aria-hidden="true">
-              <div className={reader.book} data-album-binding="">
-                <div className={styles.stacks}>
-                  <div className={leaf.stack + ' ' + leaf.leftStack} />
-                  <div className={leaf.stack + ' ' + leaf.rightStack} />
-                </div>
-              </div>
-              {paper(scene, 'left')}
-            </div>
-          )}
           {/* Promote the decoded underleaf in place when its chapter lands. */}
           {[...(under && !still ? [under] : []), primary].map((assetId) => {
             const incoming = assetId === under;
@@ -267,26 +208,17 @@ export function StoryTravelStage({
                 aria-hidden={incoming || undefined}
               >
                 <div className={styles.front}>
-                  {bound &&
-                    paper(incoming && landing ? landing : scene, 'right')}
                   {layer === 'edge' &&
                     print(travelShots[index - 1].assetId, 'edge')}
                   {print(assetId, incoming ? 'under' : 'primary')}
                 </div>
                 {!incoming && (
-                  <div className={styles.back} aria-hidden="true">
-                    {bound && landing && paper(landing, 'left')}
-                  </div>
+                  <div className={styles.back} aria-hidden="true"></div>
                 )}
               </div>
             );
           })}
         </div>
-        {home &&
-          !inspecting &&
-          scene.prints
-            .filter((p) => p.role === 'supporting')
-            .map((p) => print(p.assetId, 'room'))}
       </div>
       {caption && <p>{caption}</p>}
     </article>

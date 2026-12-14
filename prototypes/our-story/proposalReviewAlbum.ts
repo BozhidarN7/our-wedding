@@ -1,7 +1,10 @@
 import { chapterPageReview } from './chapterPageReview';
 import { reviewThroughHome } from './homeReviewAlbum';
 import type { StoryAlbum } from '@/components/our-story/content';
-import { homeOutgoingTurn } from '@/components/our-story/homeChapter';
+import {
+  homeAssets,
+  homeOutgoingTurn,
+} from '@/components/our-story/homeChapter';
 import {
   proposalAssets,
   proposalChapter,
@@ -50,4 +53,16 @@ export const completeReviewAlbum = {
     },
     proposalChapter,
   ],
+} as const satisfies StoryAlbum;
+
+export const homeToProposalReview = {
+  ...proposalReviewAlbum,
+  id: 'our-story-chapters-5-6-review',
+  assets: [
+    ...homeAssets,
+    ...proposalReviewAlbum.assets.filter(
+      (asset) => !homeAssets.some(({ id }) => id === asset.id),
+    ),
+  ],
+  chapters: [completeReviewAlbum.chapters[4], proposalChapter],
 } as const satisfies StoryAlbum;

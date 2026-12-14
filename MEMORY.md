@@ -7,7 +7,7 @@
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 cinematic plan](docs/our-story-chapter-1-cinematic-plan.md) defines the four-screen cut, exact timing and room-to-table signature.
 - [Chapter 2 cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) defines the 23-shot cut, May glasses match and Devin lookout-to-valley cut.
-- [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen; the [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) directs the proposed silent full-viewport cut and its two album handoffs.
+- [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen; the [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) directs the implemented silent full-viewport cut and its two album handoffs.
 - [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the recap, proposal, delayed date connection and countdown on the back cover.
 - [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
 - [Revised cut](#revised-cut) records the earlier Chapters 1–4 implementation and review entry points. Authored source holds the shot order; private coverage inventories stay local.
@@ -72,11 +72,11 @@
 
 ## Chapter 5 private review
 
-- **Cinematic redesign planned:** The Chapter 5 cinematic plan covers all five visually inspected local review photographs, holds the unfinished kitchen fixed across the finished-kitchen cut, and returns the finished bedroom print to the physical album before turning to Chapter 6’s birthday portrait. It proposes no runtime change: 15.300 s standalone, 16.100 s with the outgoing turn, 239.260 s complete film. Coverage and marks were checked against source; no implementation or screen verification was performed. The two boundary seams, copy treatment and framing/consent remain open. Next, review the direction and privately proof the kitchen cut if implementation is authorized.
-- **„Нашият дом“ plays as one 15.3 s screen.** The unfinished kitchen opens in September 2023, and two unfinished room prints join it. The kitchen comparison follows, and the chapter holds on the labeled pink bedroom pair. The poetic caption addresses Сиси across the screen. The finished room photos document the renovation.
-- **Implementation and timing.** The authored model drives both readers and the existing motion clock. A progressive reveal keeps the opening kitchen visible. Clean cuts protect the pairs taken at different angles, and reduced motion settles immediately. Photos 52–56 are individually inspectable. Photo 57 plays in Chapter 4. The outgoing turn brings Chapter 5 to 16.1 s, and the six-page cut is 230.1 s with 93 distinct archive items including the note.
-- **Verification.** Chrome played and browsed all five prints at 1440 × 900, 390 × 844 and 320 × 568, with reduced motion at the smallest size. Checks covered photo decoding, title placement, caption visibility, the bedroom final hold and dash restart. Chrome also decoded Photo 57 in Chapter 4. Motion samples verified that the two supporting prints fade in while the kitchen holds and that reduced motion shows the settled group immediately. Lint, typecheck, both builds and Vitest passed (375 passed, one skipped).
-- **Review.** Run `npm run prototype:story` and open `http://127.0.0.1:4173/?chapter=5` or add `&manual` for direct manual browsing. Next, approve the Bulgarian caption, hold lengths and framing, including the view from the blue room. The review photos are served locally. Physical devices, Safari, the cleared score, corresponding audio picture marks and publication approval remain open.
+- The [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) is implemented locally. The unfinished kitchen holds across the 6.400 s cut. The address holds at full strength from 8.540 to 13.260 s. The bedroom returns to paper at 13.900–14.950 s. Standalone runs 15.300 s, through the turn 16.100 s, full film 239.260 s.
+- At the couple’s request the Chapter 4 and 5 endings return to the reader’s warm desk, bound cover, page stacks and printed text. The bedroom spread restores both labeled photographs, the bedroom heading and the letter. The moving sheet carries Chapter 6’s printed introduction on its reverse and uncovers the first portrait. The same image stays mounted into the next cinematic push. The manual reader, audio and film clock are unchanged. Inspection restores the frozen Chapter 5 frame.
+- The cinematic preview at `/?chapter=5` now plays Chapters 5–6 (51.260 s including the close). Use `/?chapter=5&solo` to hold on the finished spread, `/?chapter=5&manual` for the untimed reader or `/` for the complete film. The printed captions appear on the album at rest, separate from the timed letter on charcoal.
+- Lint, typecheck, 417 tests (one skipped), Next and standalone Vite builds passed. Vite warned about the preview bundle exceeding 500 kB. Chrome checked the two handoffs at 785 × 997, plus small phone and short landscape layouts for the bedroom spread and portrait. A regression test covers pausing mid-turn and resuming through the portrait push. Earlier checks also covered reduced motion and a missing bedroom photo.
+- Screen the return and page turn privately. Exterior details, the partial figure, consent and publication remain open. Real mobile Safari and Android, assistive technology and device memory still need verification.
 
 ## Chapter 6 private review
 
@@ -122,6 +122,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Screen the silent Chapter 3 cut with the couple at `/?chapter=3`. Review the Rila reverse and the film captions, then check the Devin-to-fridge and winter-to-Paris cuts in the combined loopback preview. Fit a cleared score after picture approval.
+Screen the silent Chapter 5 kitchen edit, bedroom hold and both page turns with the couple on a phone. Confirm framing and privacy before picture lock.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

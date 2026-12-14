@@ -1,4 +1,11 @@
 import { createStoryMediaWindow } from './chapterOneMedia';
+import {
+  after,
+  before,
+  blue,
+  door,
+  ready,
+} from '@/components/our-story/homeFilm';
 import { travelShots } from '@/components/our-story/travelFilm';
 import {
   adventuresFilmShots,
@@ -14,12 +21,13 @@ export function subscribeToAdventuresMedia(
   timeline: StoryTimeline,
   startMs: number | undefined,
   resolve: StoryImageResolver,
+  media = createStoryMediaWindow(resolve),
 ) {
   const first = timeline.intervals.findIndex(
     ({ id }) => id === adventuresFilmShots[0].beatId,
   );
   const bridge = timeline.intervals.find(({ id }) => id === travelShots[0].id);
-  if (first < 0 && !bridge) return;
+
   const home = timeline.intervals.some(({ id }) => id === 'c05.kitchen-before');
   const approach =
     first < 0
@@ -28,7 +36,15 @@ export function subscribeToAdventuresMedia(
           .slice(Math.max(0, first - 3), first)
           .filter(({ chapterId }) => chapterId === 'c02');
   const [windowId, parisId] = ['a04-window', 'a04-paris'];
-  const media = createStoryMediaWindow(resolve);
+  if (first < 0 && !bridge && !home) return;
+  const proposal = timeline.chapters.some(({ id }) => id === 'c06');
+  const homeWindow = new Map([
+    ['c05.kitchen-before', [before, door, blue]],
+    ['c05.unfinished-rooms', [before, door, blue, after]],
+    ['c05.kitchen-comparison', [after, before, door, ready]],
+    ['c05.bedroom-comparison', [ready, door]],
+    ['c05.turn', [ready]],
+  ]);
   let previous: string | undefined;
   function update(discontinuity: boolean) {
     const frame = playback.getFrame();
@@ -50,6 +66,13 @@ export function subscribeToAdventuresMedia(
     const key = overlap ? 'edge-' + interval?.id : (shot?.id ?? interval?.id);
     if (!discontinuity && key === previous) return;
     previous = key;
+    const prints = interval && homeWindow.get(interval.id);
+    if (prints) {
+      const ids = new Set(prints.map((print) => print.assetId));
+      if (proposal && prints[0] === ready) ids.add('a01-portrait');
+      media.update(ids, new Set([prints[0].assetId]));
+      return;
+    }
     if (current || interval?.id === 'c04.turn') {
       const i = current ? travel : travelShots.length - 1;
       const priority = new Set([travelShots[i].assetId]);
@@ -94,4 +117,41 @@ export function subscribeToAdventuresMedia(
     unsubscribe();
     media.clear();
   };
+}
+
+export function prepareFilmEntry(
+  firstBeat: string,
+  media: ReturnType<typeof createStoryMediaWindow> | undefined,
+  resolve?: StoryImageResolver,
+) {
+  if (!media || !resolve) return;
+  const ids =
+    firstBeat === 'c05.kitchen-before'
+      ? [before.assetId]
+      : firstBeat === travelShots[0].id
+        ? travelShots.slice(0, 2).map((s) => s.assetId)
+        : [];
+  if (!ids.length) return;
+  return (signal: AbortSignal) => {
+    const source = resolve(ids[0]);
+    if (!source) return Promise.resolve();
+    media.update(new Set(ids), new Set([ids[0]]));
+    return waitForEntry(signal, media.ready(source.src));
+  };
+}
+function waitForEntry(
+  signal: AbortSignal,
+  ready: Promise<unknown> | undefined,
+) {
+  if (!ready) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    function finish() {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    const timeout = setTimeout(finish, 1200);
+    signal.addEventListener('abort', finish, { once: true });
+    void ready.then(finish, finish);
+  });
 }

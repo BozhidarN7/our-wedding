@@ -1,15 +1,16 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
+  createStoryMediaWindow,
   isChapterOneReview,
   subscribeToChapterOneMedia,
 } from './chapterOneMedia';
-import { subscribeToAdventuresMedia } from './adventuresMedia';
+import {
+  prepareFilmEntry,
+  subscribeToAdventuresMedia,
+} from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
-import {
-  projectTravelFilm,
-  travelShots,
-} from '@/components/our-story/travelFilm';
+import { projectTravelFilm } from '@/components/our-story/travelFilm';
 import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
 import { compileStoryCompositions } from '@/components/our-story/composition';
 import type {
@@ -47,47 +48,38 @@ function createSession({
     compileTimeline(film),
   );
   const scenes = compileStoryCompositions(film, timeline);
-  function prepareTravel(signal: AbortSignal) {
-    const first = resolveLocalImage?.(travelShots[0].assetId);
-    if (!first) return Promise.resolve();
-    const ready = preload(first.src, true);
-    const next = resolveLocalImage?.(travelShots[1].assetId);
-    if (next) preload(next.src);
-    if (!ready) return Promise.resolve();
-    return new Promise<void>((resolve) => {
-      function finish() {
-        clearTimeout(timeout);
-        signal.removeEventListener('abort', finish);
-        resolve();
-      }
-      const timeout = setTimeout(finish, 1200);
-      signal.addEventListener('abort', finish, { once: true });
-      void ready.then(finish, finish);
-    });
-  }
+  const media = resolveLocalImage && createStoryMediaWindow(resolveLocalImage);
   const playback = createStoryPlayback(timeline, {
     clock,
-    prepare:
-      resolveLocalImage && timeline.intervals[0].id === travelShots[0].id
-        ? prepareTravel
-        : undefined,
+    prepare: prepareFilmEntry(
+      timeline.intervals[0].id,
+      media,
+      resolveLocalImage,
+    ),
     preserveInspectionPosition: (chapterId) =>
-      chapterId === 'c02' || chapterId === 'c04',
+      chapterId === 'c02' || chapterId === 'c04' || chapterId === 'c05',
   });
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),
   });
   const preloaded = new Set<string>();
-  function preload(src: string, priority = false) {
+  function preload(src: string) {
     if (preloaded.has(src)) return;
     preloaded.add(src);
     const image = new Image();
-    if (priority) image.fetchPriority = 'high';
     image.onerror = () => preloaded.delete(src);
     image.src = src;
     return image.decode?.().catch(() => preloaded.delete(src));
   }
-  return { playback, music, timeline, scenes, preload, adventuresStartMs };
+  return {
+    playback,
+    music,
+    timeline,
+    scenes,
+    preload,
+    media,
+    adventuresStartMs,
+  };
 }
 
 type MusicStatus = ReturnType<ReturnType<typeof createStoryMusic>['getStatus']>;
@@ -110,7 +102,7 @@ export function useOpeningPreviewSession(
   options: OpeningPreviewSessionOptions,
 ) {
   const [
-    { playback, music, timeline, scenes, preload, adventuresStartMs },
+    { playback, music, timeline, scenes, preload, media, adventuresStartMs },
     setSession,
   ] = useState(() => createSession(options));
   const snapshot = useSyncExternalStore(
@@ -157,7 +149,9 @@ export function useOpeningPreviewSession(
   const nextScene = nextBeat ? scenes.get(nextBeat.id) : undefined;
   const chapterOneReview = isChapterOneReview(interval);
   const opticalMedia =
-    interval?.chapterId === 'c03' || interval?.chapterId === 'c04';
+    interval?.chapterId === 'c03' ||
+    interval?.chapterId === 'c04' ||
+    interval?.chapterId === 'c05';
   useEffect(() => {
     if (!resolveLocalImage) return;
     const opening = subscribeToChapterOneMedia(
@@ -175,13 +169,14 @@ export function useOpeningPreviewSession(
       timeline,
       adventuresStartMs,
       resolveLocalImage,
+      media,
     );
     return () => {
       opening?.();
       adventures?.();
       reunion?.();
     };
-  }, [playback, timeline, scenes, resolveLocalImage, adventuresStartMs]);
+  }, [playback, timeline, scenes, resolveLocalImage, adventuresStartMs, media]);
 
   useEffect(() => {
     if (
@@ -224,10 +219,11 @@ export function useOpeningPreviewSession(
 
   const approachingProposal =
     interval?.chapterId === proposalChapterId ||
-    timeline.pages.some(
-      ({ id, chapterId }) =>
-        id === upcomingPageId && chapterId === proposalChapterId,
-    );
+    (interval?.chapterId !== 'c05' &&
+      timeline.pages.some(
+        ({ id, chapterId }) =>
+          id === upcomingPageId && chapterId === proposalChapterId,
+      ));
   useEffect(() => {
     if (!approachingProposal) return;
     const hero = resolveLocalImage?.(proposalPhotoId);
@@ -275,6 +271,7 @@ export function useOpeningPreviewSession(
   ]);
 
   const picture = getOpeningPicture({
+    prepared: media?.ready,
     album,
     playback,
     snapshot,

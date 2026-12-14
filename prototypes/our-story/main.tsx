@@ -21,6 +21,7 @@ import {
 import { OpeningPreview } from './OpeningPreview';
 import {
   completeReviewAlbum,
+  homeToProposalReview,
   proposalReviewAlbum,
 } from './proposalReviewAlbum';
 import {
@@ -43,7 +44,12 @@ const reviewByChapter = new Map<string, ReviewAlbum>([
       ? travelReviewAlbum
       : travelToHomeReview,
   ],
-  ['5', homeReviewAlbum],
+  [
+    '5',
+    params.has('manual') || params.has('solo')
+      ? homeReviewAlbum
+      : homeToProposalReview,
+  ],
   ['6', proposalReviewAlbum],
 ]);
 const chapterAlbum = reviewByChapter.get(chapter ?? '');
@@ -58,11 +64,13 @@ const combinedAlbum =
 const reviewAlbum = chapterPageReview(chapterAlbum ?? combinedAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel =
-  chapterAlbum === travelToHomeReview
-    ? 'Глави 4–5'
-    : chapterAlbum
-      ? `Глава ${firstChapterNumber}`
-      : `Глави 1–${combinedAlbum.chapters.length}`;
+  chapterAlbum === homeToProposalReview
+    ? 'Глави 5–6'
+    : chapterAlbum === travelToHomeReview
+      ? 'Глави 4–5'
+      : chapterAlbum
+        ? `Глава ${firstChapterNumber}`
+        : `Глави 1–${combinedAlbum.chapters.length}`;
 declare const __LOCAL_STORY_IMAGES__: Record<
   string,
   StoryImageSource | undefined

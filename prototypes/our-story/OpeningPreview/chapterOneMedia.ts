@@ -105,6 +105,7 @@ export function subscribeToChapterOneMedia(
 
 export function createStoryMediaWindow(resolve: StoryImageResolver) {
   const retained = new Map<string, HTMLImageElement>();
+  const readiness = new WeakMap<HTMLImageElement, Promise<boolean>>();
   function update(ids: ReadonlySet<string>, priority: ReadonlySet<string>) {
     const sources = new Map<string, boolean>();
     for (const id of ids) {
@@ -130,11 +131,25 @@ export function createStoryMediaWindow(resolve: StoryImageResolver) {
       image.onerror = forget;
       if (highPriority) image.fetchPriority = 'high';
       image.src = src;
-      void image.decode?.().catch(forget);
+      if (image.decode)
+        readiness.set(
+          image,
+          image.decode().then(
+            () => true,
+            () => {
+              forget();
+              return false;
+            },
+          ),
+        );
     }
   }
   return {
     update,
+    ready(src: string) {
+      const image = retained.get(src);
+      return image && readiness.get(image);
+    },
     clear: () => update(new Set(), new Set()),
   };
 }

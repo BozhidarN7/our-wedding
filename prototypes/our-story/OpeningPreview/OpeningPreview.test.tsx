@@ -22,6 +22,7 @@ import {
 } from '../homeReviewAlbum';
 import {
   completeReviewAlbum,
+  homeToProposalReview,
   proposalReviewAlbum,
 } from '../proposalReviewAlbum';
 import {
@@ -58,7 +59,9 @@ const adventures = () =>
   main().querySelector<HTMLElement>('[data-story-adventures-stage]');
 const travel = () =>
   main().querySelector<HTMLElement>('[data-story-travel-stage]');
+const home = () => main().querySelector<HTMLElement>('[data-story-home-stage]');
 const page = () =>
+  home() ??
   travel() ??
   stage() ??
   adventures() ??
@@ -66,7 +69,7 @@ const page = () =>
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
 const assets = (
-  root: ParentNode = travel() ?? reunion() ?? adventures() ?? book(),
+  root: ParentNode = home() ?? travel() ?? reunion() ?? adventures() ?? book(),
 ) =>
   Array.from(
     root.querySelectorAll(
@@ -745,7 +748,7 @@ it.each([
     homeReviewAlbum,
     [
       [0, 3000, 'a05-kitchen-before'],
-      [3000, 6400, 'a05-blue-room'],
+      [4300, 6400, 'a05-blue-room'],
       [6400, 11_000, 'a05-kitchen-after'],
       [11_000, 15_300, 'a05-bedroom-ready'],
     ],
@@ -827,7 +830,7 @@ it.each(isolatedChapters)(
       click('Продължи');
       if (positions.length)
         expect(page().dataset.beat).toBe(
-          number === 2 || number === 4
+          number === 2 || number === 4 || number === 5
             ? positions[0].beatId
             : positions.at(-1)?.beatId,
         );
@@ -901,7 +904,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
     position = interval.startMs;
     expect(main().dataset.storyInterval).toBe(interval.id);
     if (interval.chapterId === 'c06') {
-      const current = stage()!;
+      const current = (home() ?? stage())!;
       expect(current).toBeTruthy();
       for (const print of current.querySelectorAll('[data-memory-layer]'))
         expect(seen.has(print.getAttribute('data-asset'))).toBe(true);
@@ -922,6 +925,21 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       } else {
         expect(current).toEqual(['a02-devin-platform']);
       }
+      continue;
+    }
+    if (home()) {
+      expect(page().dataset.beat).toBe(
+        interval.kind === 'beat'
+          ? interval.id
+          : interval.chapterId === 'c04'
+            ? 'c04.venice'
+            : 'c05.bedroom-comparison',
+      );
+      if (interval.id === 'c05.unfinished-rooms') {
+        advance(1300);
+        position += 1300;
+      }
+      for (const asset of assets()) seen.add(asset);
       continue;
     }
     if (travel()) {
@@ -1045,7 +1063,7 @@ it('turns from the actual travel chapter into home and back with pause preserved
   expect(page().querySelector('p')?.style.visibility).toBe('hidden');
   advance(800);
   expect(main().dataset.storyInterval).toBe('c04.turn');
-  expect(travel()?.dataset.turn).toBe('c04.turn');
+  expect(home()?.dataset.turn).toBe('c04.turn');
   expect(assets(page())).toContain('a04-venice');
   expect(within(page()).queryByText('Нашият дом')).toBeNull();
   advance(1);
@@ -1069,7 +1087,7 @@ it('turns from home through all 40 unique reprises, then holds the proposal and 
   expect(assets(page())).toEqual(['a05-bedroom-before', 'a05-bedroom-ready']);
   advance(4300);
   expect(main().dataset.storyInterval).toBe(homeOutgoingTurn.id);
-  expect(book().dataset.storyTurn).toBeUndefined();
+  expect(home()?.dataset.turn).toBe('c05.turn');
   advance(800);
   const chapterStart = 194_000;
   let position = chapterStart;
@@ -1688,7 +1706,7 @@ it('restores a paused Como crop and a turning Venice leaf after browsing another
     click('Разгледай снимките');
     expect(page().querySelector('[data-inspected]')).toBeTruthy();
     expect(page().style.getPropertyValue('--paper')).toBe('0');
-    expect(page().style.getPropertyValue('--close')).toBe('0');
+    expect(parseFloat(page().style.getPropertyValue(property))).toBe(0);
     click('Предишна снимка');
     click('Затвори прегледа');
     expect(playback.getFrame().positionMs).toBe(at);
@@ -1710,10 +1728,13 @@ it('keeps the kitchen print resident on the room reveal and omits the underleaf 
   expect(assets()).toEqual(['a05-kitchen-before']);
   act(() => playback.seek(191000));
   expect(page().querySelector('[data-asset=a05-kitchen-before]')).toBe(kitchen);
+  expect(assets()).toHaveLength(2);
+  act(() => playback.seek(192300));
   expect(assets()).toHaveLength(3);
 });
 
 it.each([
+  [203300, 204100, 'a01-portrait'],
   [150900, 151500, 'a04-window'],
   [187200, 188000, 'a05-kitchen-before'],
 ] as const)(
@@ -1782,12 +1803,14 @@ it('returns from Venice to the bound album and flips into home in the Chapter 4 
   expect(main().hasAttribute('data-album-light')).toBe(false);
   advance(1351);
   expect(main().hasAttribute('data-album-light')).toBe(true);
-  expect(page().querySelector('[data-album-binding]')).toBeTruthy();
   expect(
     page()
       .querySelector('[data-book-side=left] [data-title]')
       ?.getAttribute('data-title'),
   ).toContain('Париж');
+  expect(page().style.getPropertyValue('--paper')).toBe('1');
+  expect(page().querySelector('[data-album-binding]')).toBeTruthy();
+  expect(page().querySelector('h1')?.textContent).toContain('Париж');
   advance(750);
   expect(main().dataset.storyInterval).toBe('c04.turn');
   expect(page().querySelector('[data-asset=a04-venice]')).toBe(venice);
@@ -1799,11 +1822,132 @@ it('returns from Venice to the bound album and flips into home in the Chapter 4 
   advance(400);
   expect(main().dataset.storyInterval).toBe('c05.kitchen-before');
   expect(page().querySelector('[data-role=primary]')).toBe(kitchen);
-  expect(
-    page()
-      .querySelector('[data-book-side=left] [data-date]')
-      ?.getAttribute('data-date'),
-  ).toBe('Септември 2023');
+  expect(page().querySelector('time')?.textContent).toBe('Септември 2023');
   advance(1270);
   expect(main().hasAttribute('data-album-light')).toBe(false);
+});
+
+it('holds one kitchen across the cut, delays the address and returns the same bedroom to paper', () => {
+  viewport(false, false);
+  const advance = renderPreview({ album: homeReviewAlbum });
+  click(start);
+  const print = (id: string) =>
+    page().querySelector('[data-asset="' + id + '"]');
+  const address = () => page().querySelector('p')!.style.opacity;
+  const kitchen = print('a05-kitchen-before');
+  expect(address()).toBe('0');
+  advance(6399);
+  expect(assets()).toEqual([
+    'a05-kitchen-before',
+    'a05-bedroom-before',
+    'a05-blue-room',
+  ]);
+  expect(page().style.getPropertyValue('--witness')).toBe('1');
+  advance(1);
+  expect(assets()).toEqual(['a05-kitchen-before', 'a05-kitchen-after']);
+  expect(print('a05-kitchen-before')).toBe(kitchen);
+  expect(page().style.getPropertyValue('--witness')).toBe('1');
+  expect(page().querySelector('time')?.dateTime).toBe('2023-12');
+  advance(1960);
+  expect(page().querySelector('time')?.style.visibility).toBe('hidden');
+  expect(address()).toBe('0');
+  advance(180);
+  expect(address()).toBe('1');
+  advance(2460);
+  const bed = print('a05-bedroom-ready');
+  expect(bed).toBeTruthy();
+  expect(address()).toBe('1');
+  expect(page().querySelector('time')).toBeNull();
+  advance(2600);
+  expect(address()).toBe('0');
+  expect(assets()).toEqual(['a05-bedroom-ready']);
+  advance(825);
+  expect(page().style.getPropertyValue('--paper')).toBe('0.5');
+  advance(875);
+  expect(print('a05-bedroom-ready')).toBe(bed);
+  expect(page().style.getPropertyValue('--paper')).toBe('1');
+  expect(main().dataset.storyStatus).toBe('completed');
+  click('Отначало');
+  expect(assets()).toEqual(['a05-kitchen-before']);
+});
+
+it('recovers the exact frozen home return and hinge after inspection and backward seeks', () => {
+  viewport(true, false);
+  const create = vi.spyOn(playbackController, 'createStoryPlayback');
+  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  const playback = create.mock.results[0].value;
+  click(start);
+  click('Пауза');
+  for (const at of [203700, 202425, 191330, 188845]) {
+    act(() => playback.seek(at));
+    const pose = page().style.cssText;
+    click('Разгледай снимките');
+    click('Следваща снимка');
+    expect(assets()).toHaveLength(1);
+    click('Затвори прегледа');
+    expect(playback.getFrame().positionMs).toBe(at);
+    expect(page().style.cssText).toBe(pose);
+  }
+});
+
+it('keeps the missing bedroom labelled on the same aperture until the birthday portrait lands', () => {
+  viewport(true, false);
+  const advance = renderPreview({
+    album: chapterPageReview(completeReviewAlbum),
+  });
+  click(start);
+  advance(199000);
+  const placeholder = screen.getByRole('img', {
+    name: /Готовата розова спалня.*Архивната снимка не е налична/,
+  });
+  advance(4700);
+  expect(page().querySelector('[data-role=primary] span')).toBe(placeholder);
+  expect(
+    page().querySelector('[data-role=under]')?.closest('[aria-hidden=true]'),
+  ).toBeTruthy();
+  advance(400);
+  expect(assets()).toEqual(['a01-portrait']);
+  expect(page().querySelector('p')).toBeNull();
+  expect(page().querySelector('h1')?.textContent).toBe('Предложението');
+});
+
+it('returns the bedroom pair to the reader and turns directly into Chapter 6 in the Chapter 5 preview', () => {
+  viewport(true, false);
+  const advance = renderPreview({
+    album: chapterPageReview(homeToProposalReview),
+    firstChapterNumber: 5,
+  });
+  click(start);
+  advance(13900);
+  const bed = page().querySelector('[data-role=primary]');
+  expect(main().hasAttribute('data-album-light')).toBe(false);
+  advance(1050);
+  expect(main().hasAttribute('data-album-light')).toBe(true);
+  expect(page().querySelector('[data-album-binding]')).toBeTruthy();
+  const facing = page().querySelector('[data-book-side=left]')!;
+  expect(facing.querySelector('[data-date]')?.getAttribute('data-date')).toBe(
+    'Розовата спалня',
+  );
+  expect(facing.textContent).toContain('Преди ремонта');
+  expect(bed?.textContent).toContain('След ремонта');
+  advance(750);
+  expect(main().dataset.storyInterval).toBe('c05.turn');
+  expect(page().querySelector('[data-role=primary]')).toBe(bed);
+  const incoming = page().querySelector('[data-role=under]');
+  expect(incoming?.getAttribute('data-asset')).toBe('a01-portrait');
+  expect(page().querySelector('[data-title="Предложението"]')).toBeTruthy();
+  click('Пауза');
+  const angle = page().style.getPropertyValue('--turn');
+  advance(1000);
+  expect(page().style.getPropertyValue('--turn')).toBe(angle);
+  click('Продължи');
+  advance(400);
+  expect(page().querySelector('[data-role=primary]')).toBe(incoming);
+  expect(main().hasAttribute('data-album-light')).toBe(true);
+  expect(button('Отначало: Предложението').getAttribute('aria-current')).toBe(
+    'step',
+  );
+  advance(2140);
+  expect(main().hasAttribute('data-album-light')).toBe(false);
+  expect(page().querySelector('[data-role=primary]')).toBe(incoming);
 });

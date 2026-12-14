@@ -6,6 +6,7 @@ import {
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
+import { StoryHomeStage } from '@/components/our-story/StoryHomeStage';
 import { StoryTravelStage } from '@/components/our-story/StoryTravelStage';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
 import {
@@ -45,6 +46,7 @@ export function OpeningPreview({
     restartChapter,
     opticalStage,
     travelStage,
+    homeStage,
     pausedMessage,
     photoDescription,
   } = useOpeningPreviewSession({ album, ...options });
@@ -57,23 +59,21 @@ export function OpeningPreview({
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState(false);
   const { interval, status } = snapshot;
+  const immersive = !!(opticalStage || travelStage || homeStage);
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
   const completed = status === 'completed';
   const pageId = interval && 'pageId' in interval ? interval.pageId : undefined;
   const pageNumber = timeline.pages.findIndex(({ id }) => id === pageId) + 1;
-  const adjacent = pageId && getAdjacentPages(timeline, pageId);
-  const chapterNumber =
-    firstChapterNumber +
-    Math.max(
-      0,
-      timeline.chapters.findIndex(({ id }) => id === interval?.chapterId),
-    );
+  const adjacent = pageId ? getAdjacentPages(timeline, pageId) : null;
+  const chapterIndex = timeline.chapters.findIndex(
+    ({ id }) => id === interval?.chapterId,
+  );
+  const chapterNumber = firstChapterNumber + Math.max(0, chapterIndex);
   const atClosing =
     interval?.kind === 'page-turn' && interval.toPageId === null;
-  const canGoBack =
-    Boolean(adjacent && adjacent.previous) || (completed && atClosing);
-  const canGoForward = active && (!pageId || !!(adjacent && adjacent.next));
+  const canGoBack = !!adjacent?.previous || (completed && atClosing);
+  const canGoForward = active && (!pageId || !!adjacent?.next);
   const startButton = useRef<HTMLButtonElement>(null);
   const browseButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -154,6 +154,8 @@ export function OpeningPreview({
     </p>
   );
 
+  const hideStatus =
+    immersive || (pageNumber && (atClosing || (!pausedMessage && !completed)));
   return (
     <main
       className={readerStyles.shell}
@@ -167,8 +169,12 @@ export function OpeningPreview({
         <p>{previewLabel}</p>
       </header>
       <div className={`${readerStyles.desk} ${styles.desk}`}>
-        {pageId && <h1 className={readerStyles.srOnly}>{album.title}</h1>}
-        {travelStage ? (
+        {pageId && !homeStage && (
+          <h1 className={readerStyles.srOnly}>{album.title}</h1>
+        )}
+        {homeStage ? (
+          <StoryHomeStage {...homeStage} />
+        ) : travelStage ? (
           <StoryTravelStage {...travelStage} />
         ) : opticalStage ? (
           <StoryAdventuresStage {...opticalStage} />
@@ -183,7 +189,7 @@ export function OpeningPreview({
               playback={playback}
               description={photoDescription}
               revealControlsOnOpen
-              reserveTriggerSpace={!!opticalStage || !!travelStage}
+              reserveTriggerSpace={immersive}
             />
             <div className={styles.transport}>
               <Button
@@ -237,13 +243,7 @@ export function OpeningPreview({
               </Button>
             </nav>
             <p
-              className={
-                opticalStage ||
-                travelStage ||
-                (pageNumber && (atClosing || (!pausedMessage && !completed)))
-                  ? readerStyles.srOnly
-                  : styles.message
-              }
+              className={hideStatus ? readerStyles.srOnly : styles.message}
               role="status"
             >
               {completed

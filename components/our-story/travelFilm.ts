@@ -97,6 +97,14 @@ function progress(at: number, from: number, to: number, still = false) {
   return t * t * (3 - 2 * t);
 }
 
+export function leafAngle(turn: number, still: boolean) {
+  return still
+    ? 0
+    : 14 * progress(turn, 0, 140) +
+        146 * progress(turn, 140, 600) +
+        20 * progress(turn, 600, 800);
+}
+
 // Each gateway uses its own picture start as zero, including the origin's turn.
 export function travelPose(id: string, at: number, still: boolean) {
   const winter = id === 'c03.winter.more-snowmen';
@@ -106,23 +114,17 @@ export function travelPose(id: string, at: number, still: boolean) {
     ? 0
     : winter
       ? 180 * progress(turn, 0, 600)
-      : 14 * progress(turn, 0, 140) +
-        146 * progress(turn, 140, 600) +
-        20 * progress(turn, 600, 800);
+      : leafAngle(turn, still);
   const paper = winter
     ? progress(at, 2700, 3450, still)
     : venice
       ? progress(at, 3150, 4500, still)
       : id === 'c04.window'
         ? 1 - progress(at, 420, 1620, still)
-        : id === 'c05.kitchen-before'
-          ? 1 - progress(at, 420, 1270, still)
-          : 0;
+        : 0;
   return {
     paper,
     angle,
     close: id === 'c04.como' && !still ? 1 - progress(at, 380, 1200) : 0,
-    rooms:
-      id === 'c05.unfinished-rooms' ? (still ? 1 : progress(at, 0, 560)) : 0,
   };
 }

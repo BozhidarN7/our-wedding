@@ -71,10 +71,6 @@
   --w: 100cqw;
   --h: 100cqh;
 }
-.stage[data-home]:not([data-inspecting]) {
-  --x: 65cqw;
-  --w: 60cqw;
-}
 .book,
 .sheet,
 .front,
@@ -229,23 +225,10 @@
   transform-origin: 0 5%;
   transform: scale(calc(1 + 0.35 * var(--close)));
 }
-.stage [data-role='room'] {
-  --w: 30cqw;
-  --h: 46cqh;
-  --x: 17cqw;
-  --y: 25cqh;
-  opacity: var(--rooms);
-}
-.stage [data-asset='a05-blue-room'][data-role='room'] {
-  --y: 75cqh;
-}
 .stage[data-beat='c04.window'] .front figure {
   margin-left: calc(-4cqw * var(--open) * (1 - var(--open)));
 }
-.stage:not([data-inspecting]):is(
-    [data-beat='c04.window'],
-    [data-beat='c05.kitchen-before']
-  )
+.stage:not([data-inspecting]):is([data-beat='c04.window'])
   .book:not(:has([data-role='primary'] img[data-ready])) {
   --open: 1;
 }
@@ -280,27 +263,10 @@
     justify-self: center;
   }
   .stage:has(time) .field,
-  .stage[data-home] .field,
   .stage[data-turn] .field,
   .stage[data-beat='c04.venice'] .field,
   .stage[data-shot='W08'] .field {
     margin-top: 1.4rem;
-  }
-  .stage[data-home]:not([data-inspecting]) {
-    --x: 50cqw;
-    --y: 35cqh;
-    --w: 100cqw;
-    --h: 67cqh;
-  }
-  .stage [data-role='room'] {
-    --w: 48cqw;
-    --h: 28cqh;
-    --x: 25cqw;
-    --y: 84cqh;
-  }
-  .stage [data-asset='a05-blue-room'][data-role='room'] {
-    --x: 75cqw;
-    --y: 84cqh;
   }
   .book::before,
   .front::before,
@@ -335,7 +301,6 @@
   }
   .stage[data-frame='T']:not(
       [data-inspecting],
-      [data-home],
       [data-beat='c04.naples'],
       [data-beat='c04.milan'],
       [data-beat='c04.zagreb']
@@ -382,14 +347,6 @@
     background: none;
     color: var(--ink);
   }
-  .stage[data-settled][data-home] time {
-    top: calc(3rem + 7dvh + clamp(1.4rem, 3vw, 3rem));
-  }
-  .stage[data-home]:not([data-settled]) time {
-    top: 0.6rem;
-    left: auto;
-    right: 5%;
-  }
   .stage h2 {
     height: clamp(1.7rem, 3.35vw, 3rem);
   }
@@ -401,175 +358,5 @@
   .stage h2,
   .stage[data-settled] h2 {
     height: clamp(1.4rem, 6dvh, 1.85rem);
-  }
-}
-
-/* The camera projects the reader's bound pages into the film's picture area. */
-.stage[data-binding] {
-  --spread: min(90cqw, 58rem, 165cqh);
-  --height: min(90cqh, 36rem, calc(var(--spread) * 0.66));
-  --left: calc((100cqw - var(--spread)) / 2);
-  --top: calc((100cqh - var(--height)) / 2);
-  --hinge: 50cqw;
-  --px: calc(50cqw + var(--spread) * 0.25);
-  --py: 50cqh;
-  --pw: calc(var(--spread) * 0.39);
-  --ph: calc(var(--height) * 0.8);
-  --ink: #502e39;
-  --muted-ink: #775059;
-  --color-warm-white: #fffdfb;
-  --paper-edge: #d6c6b3;
-  --leaf-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
-  --left-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
-  --stack-depth: 0.65rem;
-  --appear: clamp(0, calc((var(--paper) - 0.18) * 2.1), 1);
-}
-.stage[data-binding] .field {
-  overflow: visible;
-}
-.stage[data-binding] > :is(h2, time, p) {
-  opacity: clamp(0, calc(1 - var(--paper) * 3), 1) !important;
-}
-.stage[data-binding] .book::before,
-.stage[data-binding] .front::before,
-.stage[data-binding] .back::before,
-.stage[data-binding] .under::before {
-  content: none;
-}
-.binding {
-  position: absolute;
-  inset: var(--top) var(--left);
-  opacity: var(--appear);
-}
-.binding [data-album-binding] {
-  position: absolute;
-  inset: -0.32rem -0.52rem -1.16rem;
-  inline-size: auto;
-  padding: 0;
-  --album-cloth:
-    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
-    #754554;
-  --cloth: #54313e;
-}
-.stacks {
-  position: absolute;
-  inset: 0.26rem 0.46rem 1.1rem;
-}
-.binding .facing {
-  position: absolute;
-  inset: 0 50% 0 0;
-}
-.stage[data-binding] .under::after,
-.front .page {
-  position: absolute;
-  inset: var(--top) var(--left) var(--top) var(--hinge);
-}
-.front .page {
-  opacity: clamp(0, calc(var(--paper) * 2), 1);
-}
-.back .facing {
-  position: absolute;
-  inset: var(--top) var(--hinge) var(--top) var(--left);
-}
-.inscription {
-  display: grid;
-  align-content: center;
-  gap: clamp(0.65rem, 3cqh, 2rem);
-  padding: 8%;
-  color: var(--ink);
-  opacity: clamp(0, calc((var(--paper) - 0.78) * 5), 1);
-}
-.inscription strong {
-  font: 500 clamp(1.45rem, min(4cqw, 6.8cqh), 2.85rem) / 1.04
-    var(--font-heading);
-  text-wrap: balance;
-}
-.inscription strong::after {
-  content: attr(data-title);
-}
-.inscription [data-date]::after {
-  content: attr(data-date);
-}
-.letter {
-  font: 500 clamp(1.125rem, min(2.4cqw, 4.2cqh), 1.6rem) / 1.23
-    var(--font-heading);
-  text-wrap: balance;
-}
-.letter::after {
-  content: attr(data-caption);
-}
-.page .inscription {
-  display: none;
-}
-.stage[data-binding] .under::after {
-  background: linear-gradient(to right, #331a1d, #57383155);
-}
-.stage[data-binding] .sheet .front {
-  filter: brightness(calc(1 - var(--shade, 0) * 0.64));
-}
-@media (max-width: 47.99rem) and (min-height: 481px), (max-width: 36rem) {
-  .stage[data-binding] {
-    --spread: min(88cqw, 32rem);
-    --height: min(91cqh, calc(var(--spread) * 1.44));
-    --hinge: var(--left);
-    --px: 50cqw;
-    --py: calc(50cqh + var(--height) * 0.068);
-    --pw: calc(var(--spread) * 0.77);
-    --ph: calc(var(--height) * 0.56);
-  }
-  .binding .facing,
-  .back .facing {
-    display: none;
-  }
-  .page .inscription {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    text-align: center;
-    padding: 4% 5%;
-  }
-  .inscription strong {
-    font-size: clamp(1rem, 4.7cqw, 1.65rem);
-  }
-  .inscription [data-date] {
-    font-size: 0.68rem;
-  }
-  .inscription > div:first-child {
-    justify-items: center;
-    gap: 0.12rem;
-  }
-  .letter {
-    font-size: clamp(0.95rem, 3.8cqw, 1.25rem);
-    line-height: 1.04;
-  }
-}
-@media (max-height: 650px) and (max-width: 36rem) {
-  .stage[data-binding] {
-    --ph: calc(var(--height) * 0.46);
-  }
-  .page .inscription {
-    padding: 2% 4%;
-  }
-  .inscription strong {
-    font-size: 1rem;
-  }
-  .letter {
-    font-size: 0.9rem;
-  }
-}
-@media (max-height: 480px) and (min-width: 36.01rem) {
-  .stage[data-binding] {
-    --spread: min(83cqw, 235cqh);
-  }
-  .inscription {
-    padding: 5%;
-    gap: 0.5rem;
-  }
-  .inscription strong {
-    font-size: 1.25rem;
-  }
-  .letter {
-    font-size: 1rem;
   }
 }

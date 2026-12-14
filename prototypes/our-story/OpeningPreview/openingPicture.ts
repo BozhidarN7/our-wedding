@@ -1,3 +1,4 @@
+import { proposalMemories } from '@/components/our-story/proposalChapter';
 import type { StoryTravelStageProps } from '@/components/our-story/StoryTravelStage';
 import type { StoryAdventuresStageProps } from '@/components/our-story/StoryAdventuresStage';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
@@ -9,6 +10,7 @@ import type { StoryPlayback } from '@/components/our-story/playbackController';
 
 type OpeningPictureOptions = {
   album: StoryAlbum;
+  prepared?: (src: string) => Promise<boolean> | undefined;
   playback: StoryPlayback;
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
   scene?: StoryCompositionScene;
@@ -21,6 +23,7 @@ type OpeningPictureOptions = {
 
 export function getOpeningPicture({
   album,
+  prepared,
   playback,
   snapshot,
   scene,
@@ -33,12 +36,16 @@ export function getOpeningPicture({
   const { interval, status, inspection } = snapshot;
   const adventures =
     adventuresStartMs !== undefined && interval?.chapterId === 'c03';
+  const home =
+    scene &&
+    (scene.interval.chapterId === 'c05' ||
+      scene.interval.id === 'c04.venice' ||
+      proposalMemories.get(scene.interval.id)?.phase === 'portal');
   const travel =
     scene &&
+    !home &&
     (scene.interval.chapterId === 'c04' ||
-      scene.interval.id === 'c03.winter.more-snowmen' ||
-      scene.interval.id === 'c05.kitchen-before' ||
-      scene.interval.id === 'c05.unfinished-rooms');
+      scene.interval.id === 'c03.winter.more-snowmen');
   const common = {
     assets: album.assets,
     playback,
@@ -54,20 +61,34 @@ export function getOpeningPicture({
           startMs: adventuresStartMs,
         } satisfies StoryAdventuresStageProps)
       : undefined;
+  const flatPaper =
+    typeof CSS !== 'undefined' &&
+    !!CSS.supports &&
+    !CSS.supports('transform-style', 'preserve-3d');
+  const homeStage =
+    scene && home
+      ? {
+          ...common,
+          prepared,
+          landing:
+            interval?.kind === 'page-turn'
+              ? [...scenes.values()].find(
+                  (item) => item.interval.startMs === interval.endMs,
+                )
+              : undefined,
+          reducedMotion: reducedMotion || flatPaper,
+          scene,
+          selected: common.inspecting ? inspection?.assetId : undefined,
+          turn: interval?.kind === 'page-turn' ? interval.id : undefined,
+        }
+      : undefined;
   const travelStage =
     scene && travel
       ? ({
           ...common,
           scene,
-          landing:
-            interval?.id === 'c04.turn'
-              ? scenes.get('c05.kitchen-before')
-              : undefined,
           selected: common.inspecting ? inspection?.assetId : undefined,
-          turn:
-            interval?.id === 'c03.turn' || interval?.id === 'c04.turn'
-              ? interval.id
-              : undefined,
+          turn: interval?.id === 'c03.turn' ? interval.id : undefined,
         } satisfies StoryTravelStageProps)
       : undefined;
   const bookScene = stillScene ?? scene;
@@ -81,6 +102,7 @@ export function getOpeningPicture({
     chapterPages,
     opticalStage,
     travelStage,
+    homeStage,
     book: {
       album,
       playback,
@@ -93,7 +115,7 @@ export function getOpeningPicture({
     pausedMessage:
       status !== 'paused'
         ? undefined
-        : opticalStage || travelStage || heldEdit
+        : opticalStage || travelStage || homeStage || heldEdit
           ? 'Прожекцията е на пауза'
           : !chapterPages && interval?.kind === 'page-turn'
             ? 'Обръщането е на пауза'

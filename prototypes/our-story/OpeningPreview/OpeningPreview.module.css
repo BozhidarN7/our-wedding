@@ -444,16 +444,22 @@
   }
 }
 @media (max-width: 39rem) {
-  .desk:has([data-story-travel-stage]) .cinemaControls {
+  .desk:has(:is([data-story-travel-stage], [data-story-home-stage]))
+    .cinemaControls {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   }
-  .desk:has([data-story-travel-stage]) .cinemaControls > nav button {
+  .desk:has(:is([data-story-travel-stage], [data-story-home-stage]))
+    .cinemaControls
+    > nav
+    button {
     white-space: nowrap;
   }
 }
 
 @media (max-width: 39rem), (max-height: 480px) {
-  .desk:has([data-story-travel-stage][data-inspecting])
+  .desk:has(
+      :is([data-story-travel-stage], [data-story-home-stage])[data-inspecting]
+    )
     .cinemaControls
     > section {
     grid-template-columns: auto 1fr;
@@ -479,7 +485,9 @@
   }
 }
 @media (min-width: 40rem) and (max-height: 480px) {
-  .desk:has([data-story-travel-stage][data-inspecting])
+  .desk:has(
+      :is([data-story-travel-stage], [data-story-home-stage])[data-inspecting]
+    )
     .cinemaControls
     > section {
     grid-template-columns: auto auto 1fr;
@@ -489,8 +497,51 @@
   }
 }
 
-:global([data-story-opening]):has([data-binding]) {
+:global([data-story-opening]):has([data-story-home-stage]) .desk {
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+
+.desk:has([data-story-home-stage]) .cinemaControls > ol:has([data-jump]) {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(44px, 1fr);
+  padding-inline: 0;
+}
+@media (max-width: 39rem) {
+  .desk:has([data-story-home-stage])
+    .cinemaControls:has(> section [aria-expanded='false'])
+    > ol:has([data-jump]) {
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 45rem) and (max-height: 480px) and (orientation: landscape) {
+  .desk:has([data-story-home-stage]) .cinemaControls {
+    gap: 0;
+    & button {
+      font-size: 0.75rem;
+      padding-inline: 0.35rem;
+    }
+  }
+}
+
+:global([data-story-opening]):has([data-story-home-stage]) {
+  --album-desk: color-mix(in srgb, #f6f0ed, #d6bfaa 23%);
   background:
     linear-gradient(rgb(37 33 34 / calc(1 - var(--album-return, 0))) 0 100%),
-    radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%), var(--desk);
+    radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%),
+    var(--album-desk);
+}
+:global([data-story-opening]):has([data-story-home-stage]) > header {
+  display: flex;
+  position: absolute;
+  inset: 0 var(--page-gutter) auto;
+  width: auto;
+  pointer-events: none;
+  opacity: clamp(0, calc((var(--album-return, 0) - 0.65) * 3), 1);
+  color: #765b60;
+}
+@media (max-height: 550px) {
+  :global([data-story-opening]):has([data-story-home-stage]) > header {
+    display: none;
+  }
 }
