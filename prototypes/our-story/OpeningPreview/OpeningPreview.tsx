@@ -16,6 +16,7 @@ import {
 } from '@/components/our-story/StoryAlbumReader';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
 import { StoryAdventuresStage } from '@/components/our-story/StoryAdventuresStage';
+import { StoryAtmosphere } from '@/components/our-story/StoryAtmosphere';
 import { StoryCinematicBook } from '@/components/our-story/StoryCinematicBook';
 import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
@@ -35,6 +36,7 @@ export function OpeningPreview({
 }: OpeningPreviewProps) {
   const {
     playback,
+    atmosphere,
     music,
     musicStatus,
     musicMessage,
@@ -51,11 +53,10 @@ export function OpeningPreview({
     photoDescription,
   } = useOpeningPreviewSession({ album, ...options });
   const chapterCount = album.chapters.length;
-  const chapterLabel =
+  const previewLabel =
     chapterCount === 1
-      ? `Глава ${firstChapterNumber}`
-      : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1}`;
-  const previewLabel = `${chapterLabel} · Локален преглед`;
+      ? `Глава ${firstChapterNumber} · Локален преглед`
+      : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`;
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState(false);
   const { interval, status } = snapshot;
@@ -69,7 +70,6 @@ export function OpeningPreview({
   const chapterIndex = timeline.chapters.findIndex(
     ({ id }) => id === interval?.chapterId,
   );
-  const chapterNumber = firstChapterNumber + Math.max(0, chapterIndex);
   const atClosing =
     interval?.kind === 'page-turn' && interval.toPageId === null;
   const canGoBack = !!adjacent?.previous || (completed && atClosing);
@@ -164,6 +164,7 @@ export function OpeningPreview({
       data-story-interval={interval?.id}
       onKeyDown={handleKeyDown}
     >
+      {atmosphere && <StoryAtmosphere {...atmosphere} />}
       <header className={readerStyles.masthead}>
         <p>{album.cover.names}</p>
         <p>{previewLabel}</p>
@@ -192,7 +193,7 @@ export function OpeningPreview({
               reserveTriggerSpace={immersive}
             />
             <AlbumChapterProgress
-              current={chapterNumber}
+              current={firstChapterNumber + Math.max(0, chapterIndex)}
               chapters={chapterPages ? album.chapters : undefined}
               firstChapterNumber={firstChapterNumber}
               onSelect={restartChapter}

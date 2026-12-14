@@ -10,6 +10,7 @@ import type {
 } from '@/components/our-story/content';
 import { followStoryAnimation } from '@/components/our-story/followStoryAnimation';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
+import { StoryAtmosphere } from '@/components/our-story/StoryAtmosphere';
 import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
@@ -30,6 +31,7 @@ type StoryCinematicBookProps = {
   facingScene?: StoryCompositionScene;
   resolveLocalImage?: StoryImageResolver;
   reducedMotion?: boolean;
+  chapterPictureStartMs?: number;
 };
 
 export function StoryCinematicBook({
@@ -40,6 +42,7 @@ export function StoryCinematicBook({
   facingScene,
   resolveLocalImage,
   reducedMotion = false,
+  chapterPictureStartMs,
 }: StoryCinematicBookProps) {
   const chapterPage = scene?.desktopSpread === 'chapter';
   const boundaryHold =
@@ -237,6 +240,16 @@ export function StoryCinematicBook({
           settled={showSettledBeat}
           selectedPhotoId={inspection?.assetId}
           closing={!!closing}
+          atmosphere={
+            chapterPictureStartMs !== undefined && (
+              <StoryAtmosphere
+                chapterId={scene.interval.chapterId}
+                startMs={chapterPictureStartMs}
+                playback={playback}
+                reducedMotion={reducedMotion}
+              />
+            )
+          }
           resolveLocalImage={resolveLocalImage}
         />
       )}

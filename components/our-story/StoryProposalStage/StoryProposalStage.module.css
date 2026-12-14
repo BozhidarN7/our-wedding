@@ -22,6 +22,7 @@
 .atmosphere {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   background: radial-gradient(
     ellipse at 48% 42%,
     #4b3533,

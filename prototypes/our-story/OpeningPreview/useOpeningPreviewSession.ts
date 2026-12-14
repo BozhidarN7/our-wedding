@@ -275,6 +275,7 @@ export function useOpeningPreviewSession(
     album,
     playback,
     snapshot,
+    timeline,
     scene,
     stillScene,
     scenes,

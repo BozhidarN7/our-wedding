@@ -1,4 +1,6 @@
+import type { StoryTimeline } from '@/components/our-story/timeline';
 import { proposalMemories } from '@/components/our-story/proposalChapter';
+import { reunionFilmShots } from '@/components/our-story/reunionFilm';
 import type { StoryTravelStageProps } from '@/components/our-story/StoryTravelStage';
 import type { StoryAdventuresStageProps } from '@/components/our-story/StoryAdventuresStage';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
@@ -13,6 +15,7 @@ type OpeningPictureOptions = {
   prepared?: (src: string) => Promise<boolean> | undefined;
   playback: StoryPlayback;
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
+  timeline: StoryTimeline;
   scene?: StoryCompositionScene;
   stillScene?: StoryCompositionScene;
   scenes: ReadonlyMap<string, StoryCompositionScene>;
@@ -26,6 +29,7 @@ export function getOpeningPicture({
   prepared,
   playback,
   snapshot,
+  timeline,
   scene,
   stillScene,
   scenes,
@@ -98,7 +102,32 @@ export function getOpeningPicture({
     (adventures || interval.toPageId === 'c03');
   const selectedPhoto =
     inspection && album.assets.find(({ id }) => id === inspection.assetId);
+  const chapterId = interval?.chapterId;
+  const pictureStart = timeline.pages.find(
+    (page) => page.chapterId === chapterId,
+  )?.startMs;
+  const hasStageLight =
+    opticalStage ||
+    travelStage ||
+    homeStage ||
+    (scene?.interval.chapterId === 'c01' &&
+      scene.desktopSpread === 'chapter') ||
+    (bookScene && reunionFilmShots.has(bookScene.interval.id));
+  const atmosphere =
+    chapterId &&
+    interval.kind !== 'opening' &&
+    pictureStart !== undefined &&
+    hasStageLight
+      ? {
+          chapterId,
+          startMs: pictureStart,
+          playback,
+          reducedMotion: homeStage?.reducedMotion ?? reducedMotion,
+        }
+      : undefined;
+
   return {
+    atmosphere,
     chapterPages,
     opticalStage,
     travelStage,
@@ -108,6 +137,7 @@ export function getOpeningPicture({
       playback,
       snapshot,
       scene: bookScene,
+      chapterPictureStartMs: pictureStart,
       facingScene: getFacingScene(scenes, scene, chapterPages),
       reducedMotion,
       resolveLocalImage,

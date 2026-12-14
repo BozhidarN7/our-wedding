@@ -5,6 +5,11 @@
   gap: var(--space-1) var(--space-2);
 }
 
+:global([data-story-opening]):has(> [data-story-atmosphere]) {
+  position: relative;
+  isolation: isolate;
+}
+
 .transport button,
 .music {
   min-block-size: var(--control-size);
@@ -530,7 +535,6 @@
 :global([data-story-opening]):has([data-story-home-stage]) {
   --album-desk: color-mix(in srgb, #f6f0ed, #d6bfaa 23%);
   background:
-    linear-gradient(rgb(37 33 34 / calc(1 - var(--album-return, 0))) 0 100%),
     radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%),
     var(--album-desk);
 }

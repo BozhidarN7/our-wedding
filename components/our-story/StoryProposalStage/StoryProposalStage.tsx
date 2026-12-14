@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  type ReactNode,
   type RefObject,
   useLayoutEffect,
   useRef,
@@ -32,6 +33,7 @@ type StoryProposalStageProps = {
   settled: boolean;
   selectedPhotoId?: string;
   closing: boolean;
+  atmosphere?: ReactNode;
   resolveLocalImage?: StoryImageResolver;
 };
 
@@ -49,6 +51,7 @@ export function StoryProposalStage({
   settled,
   selectedPhotoId,
   closing,
+  atmosphere,
   resolveLocalImage,
 }: StoryProposalStageProps) {
   const stage = useRef<HTMLElement>(null);
@@ -228,7 +231,9 @@ export function StoryProposalStage({
       data-caption={date || undefined}
       aria-hidden={closing || undefined}
     >
-      <div className={styles.atmosphere} aria-hidden="true" />
+      <div className={styles.atmosphere} aria-hidden="true">
+        {atmosphere}
+      </div>
       <h2 className={styles.title}>{scene.chapterTitle}</h2>
       <div className={styles.camera}>
         {shots.map(({ assetId, slot, tier, age }) => {

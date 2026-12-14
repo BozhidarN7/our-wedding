@@ -1,9 +1,10 @@
 # Project Memory
 
-## Cinematic stage
+## Cinematic atmosphere
 
-- All six chapters use a dark stage in the private cinematic preview. Chapter 1 keeps its authored print layout and transcript without the paper surround. Chapters 2–4 share the charcoal backdrop through their photographic sequences. The manual album, authored cover and handoffs, and Chapter 6 radial backdrop retain their treatments. The PRD records the requirement.
-- Lint, typecheck, 417 tests (one skipped), and the standalone build passed. Chrome checked representative scenes in all six chapters at 1440 × 900, Chapter 1 at 390 × 844, 320 × 568, and 844 × 390, and the warm manual reader. Next, review a continuous screening on a physical phone, including the returns to the album in Chapters 4 and 5.
+- The private preview now gives all six chapters authored lighting drawn from their photographs and story. The PRD records the source, palette and progression for each chapter. Chapter 6 keeps the radial field and tightens it for the proposal. The existing paper-return envelope fades the room light into the desk for the Venice and home handoffs.
+- `StoryAtmosphere` follows the playback controller directly and uses a static 96 × 96 grain tile and two CSS light layers. It samples absolute position for pauses, seeks and replay. Reduced motion and photograph inspection use still lighting. The lighting pass preserves the authored cut, Bulgarian copy and audio behavior.
+- Lint, typecheck, 421 tests (one skipped), the Next build and the standalone build passed. The standalone build contains no local photo derivatives and retains its chunk-size warning. Chrome verified all six chapter grades at 1440 × 900 and 390 × 844, and the still treatment at 844 × 390. The desktop full-album check covered the paper handoffs, back cover and replay. Next, screen the complete cut privately on a physical phone, paying particular attention to the grain at native resolution, Venice to kitchen and the fade into the proposal.
 
 ## Album control layout
 
