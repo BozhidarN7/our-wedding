@@ -27,6 +27,7 @@ export type StoryTravelStageProps = {
   selected?: string;
   reducedMotion: boolean;
   turn?: string;
+  sharedPaper?: boolean;
   resolveLocalImage?: StoryImageResolver;
 };
 
@@ -38,6 +39,7 @@ export function StoryTravelStage({
   selected,
   reducedMotion,
   turn,
+  sharedPaper,
   resolveLocalImage,
 }: StoryTravelStageProps) {
   const root = useRef<HTMLElement>(null);
@@ -66,7 +68,9 @@ export function StoryTravelStage({
         : 'a04-snowman-2026'
       : shot.assetId);
   const gateway =
-    !inspecting && (id === 'c04.window' || (winter && layer === 'single'));
+    !inspecting &&
+    !sharedPaper &&
+    (id === 'c04.window' || (winter && layer === 'single'));
   const source = resolveLocalImage?.(primary);
   const under = turn === 'c03.turn' ? 'a04-window' : undefined;
   const cue =
@@ -95,9 +99,15 @@ export function StoryTravelStage({
       const at = local + (shot?.startMs ?? 0);
       const { paper, angle, close } = travelPose(id, local, still);
       const style = node.style;
-      style.setProperty('--paper', String(inspecting ? 0 : paper));
-      node.toggleAttribute('data-settled', !inspecting && paper === 1);
-      style.setProperty('--turn', angle + 'deg');
+      style.setProperty(
+        '--paper',
+        String(inspecting || sharedPaper ? 0 : paper),
+      );
+      node.toggleAttribute(
+        'data-settled',
+        !inspecting && !sharedPaper && paper === 1,
+      );
+      style.setProperty('--turn', (sharedPaper ? 0 : angle) + 'deg');
       style.setProperty(
         '--shade',
         String(Math.sin((angle * Math.PI) / 180) * 0.22),
@@ -121,7 +131,18 @@ export function StoryTravelStage({
     return () => {
       unsubscribe();
     };
-  }, [cue, full, id, index, inspecting, playback, shot, startMs, still]);
+  }, [
+    cue,
+    full,
+    id,
+    index,
+    inspecting,
+    playback,
+    sharedPaper,
+    shot,
+    startMs,
+    still,
+  ]);
 
   function print(assetId: string, role: 'primary' | 'edge' | 'under') {
     const asset = assets.find((asset) => asset.id === assetId);

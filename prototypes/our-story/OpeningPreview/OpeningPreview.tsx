@@ -49,6 +49,7 @@ export function OpeningPreview({
     opticalStage,
     travelStage,
     homeStage,
+    paperStage: handoff,
     pausedMessage,
     photoDescription,
   } = useOpeningPreviewSession({ album, ...options });
@@ -64,16 +65,14 @@ export function OpeningPreview({
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
   const completed = status === 'completed';
-  const pageId = interval && 'pageId' in interval ? interval.pageId : undefined;
+  const pageId = interval?.kind !== 'opening' ? interval?.pageId : undefined;
   const pageNumber = timeline.pages.findIndex(({ id }) => id === pageId) + 1;
   const adjacent = pageId ? getAdjacentPages(timeline, pageId) : null;
   const chapterIndex = timeline.chapters.findIndex(
     ({ id }) => id === interval?.chapterId,
   );
-  const atClosing =
-    interval?.kind === 'page-turn' && interval.toPageId === null;
+  const atClosing = interval?.kind === 'page-turn' && !interval.toPageId;
   const canGoBack = !!adjacent?.previous || (completed && atClosing);
-  const canGoForward = active && (!pageId || !!adjacent?.next);
   const startButton = useRef<HTMLButtonElement>(null);
   const browseButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -182,6 +181,7 @@ export function OpeningPreview({
         ) : (
           <StoryCinematicBook {...book} />
         )}
+        {handoff && <StoryHomeStage {...handoff} />}
         {active ? (
           <div
             className={`${readerStyles.readingControls} ${styles.cinemaControls}`}
@@ -235,7 +235,7 @@ export function OpeningPreview({
                 </p>
                 <Button
                   className={readerStyles.control}
-                  disabled={!canGoForward}
+                  disabled={!active || (!!pageId && !adjacent?.next)}
                   focusableWhenDisabled
                   aria-keyshortcuts="ArrowRight"
                   onClick={playback.nextPage}

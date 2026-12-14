@@ -24,6 +24,17 @@ type OpeningPictureOptions = {
   resolveLocalImage?: StoryImageResolver;
 };
 
+const paperTurns = [
+  ['c01.holidays.new-year', 'a03-new-year', 'c02.april.snow', 'a02-snow'],
+  [
+    'c02.devin.platform',
+    'a02-devin-platform',
+    'c03.sea.packing',
+    'a03-sea-fridge',
+  ],
+  ['c03.winter.more-snowmen', 'a04-snowman-2026', 'c04.window', 'a04-window'],
+] as const;
+
 export function getOpeningPicture({
   album,
   prepared,
@@ -38,6 +49,7 @@ export function getOpeningPicture({
   resolveLocalImage,
 }: OpeningPictureOptions) {
   const { interval, status, inspection } = snapshot;
+  const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const adventures =
     adventuresStartMs !== undefined && interval?.chapterId === 'c03';
   const home =
@@ -69,6 +81,21 @@ export function getOpeningPicture({
     typeof CSS !== 'undefined' &&
     !!CSS.supports &&
     !CSS.supports('transform-style', 'preserve-3d');
+  const handoff =
+    chapterPages && scene
+      ? findPaperHandoff(scene, scenes, timeline)
+      : undefined;
+  const paperStage =
+    scene && handoff && !common.inspecting && !reducedMotion && !flatPaper
+      ? {
+          ...common,
+          prepared,
+          scene,
+          landing: handoff.arriving ? undefined : handoff.incoming,
+          turn: interval?.kind === 'page-turn' ? handoff.turnId : undefined,
+          handoff,
+        }
+      : undefined;
   const homeStage =
     scene && home
       ? {
@@ -92,11 +119,12 @@ export function getOpeningPicture({
           ...common,
           scene,
           selected: common.inspecting ? inspection?.assetId : undefined,
-          turn: interval?.id === 'c03.turn' ? interval.id : undefined,
+          turn:
+            !handoff && interval?.id === 'c03.turn' ? interval.id : undefined,
+          sharedPaper: !!handoff,
         } satisfies StoryTravelStageProps)
       : undefined;
   const bookScene = stillScene ?? scene;
-  const chapterPages = album.chapters[0]?.pages[0]?.desktopSpread === 'chapter';
   const heldEdit =
     interval?.kind === 'page-turn' &&
     (adventures || interval.toPageId === 'c03');
@@ -132,6 +160,7 @@ export function getOpeningPicture({
     opticalStage,
     travelStage,
     homeStage,
+    paperStage,
     book: {
       album,
       playback,
@@ -155,6 +184,41 @@ export function getOpeningPicture({
         ? selectedPhoto.description
         : undefined,
   };
+}
+
+function findPaperHandoff(
+  scene: StoryCompositionScene,
+  scenes: ReadonlyMap<string, StoryCompositionScene>,
+  timeline: StoryTimeline,
+) {
+  for (const [
+    outgoingId,
+    outgoingAsset,
+    incomingId,
+    incomingAsset,
+  ] of paperTurns) {
+    const outgoing = scenes.get(outgoingId);
+    const incoming = scenes.get(incomingId);
+    if (!outgoing || !incoming || (scene !== outgoing && scene !== incoming))
+      continue;
+    const turn = timeline.intervals.find(
+      (step) =>
+        step.kind === 'page-turn' &&
+        step.startMs === outgoing.interval.endMs &&
+        step.endMs === incoming.interval.startMs &&
+        step.toPageId === incoming.interval.pageId,
+    );
+    if (turn)
+      return {
+        incoming,
+        incomingAsset,
+        outgoingAsset,
+        turnStart: turn.startMs,
+        turnEnd: turn.endMs,
+        turnId: turn.id,
+        arriving: scene === incoming,
+      };
+  }
 }
 
 function getFacingScene(

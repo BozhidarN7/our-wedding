@@ -34,10 +34,29 @@ const root = document.getElementById('root');
 const params = new URLSearchParams(location.search);
 const chapter = params.get('chapter');
 type ReviewAlbum = StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> };
+const singleChapter = params.has('manual') || params.has('solo');
+const soloAlbums = [
+  cinematicOpeningFixture,
+  reunionReviewAlbum,
+  adventuresReviewAlbum,
+  travelReviewAlbum,
+] as const;
+function previewPair(start: 0 | 1 | 2): ReviewAlbum {
+  if (singleChapter) return soloAlbums[start];
+  return {
+    ...completeReviewAlbum,
+    opening: start === 0 ? cinematicOpeningFixture.opening : undefined,
+    chapters: [
+      completeReviewAlbum.chapters[start],
+      soloAlbums[start + 1].chapters[0],
+    ],
+    endpaperTurn: undefined,
+  };
+}
 const reviewByChapter = new Map<string, ReviewAlbum>([
-  ['1', cinematicOpeningFixture],
-  ['2', reunionReviewAlbum],
-  ['3', adventuresReviewAlbum],
+  ['1', previewPair(0)],
+  ['2', previewPair(1)],
+  ['3', previewPair(2)],
   [
     '4',
     params.has('manual') || params.has('solo')
@@ -64,13 +83,9 @@ const combinedAlbum =
 const reviewAlbum = chapterPageReview(chapterAlbum ?? combinedAlbum);
 const firstChapterNumber = chapterAlbum ? Number(chapter) : 1;
 const chapterLabel =
-  chapterAlbum === homeToProposalReview
-    ? 'Глави 5–6'
-    : chapterAlbum === travelToHomeReview
-      ? 'Глави 4–5'
-      : chapterAlbum
-        ? `Глава ${firstChapterNumber}`
-        : `Глави 1–${combinedAlbum.chapters.length}`;
+  reviewAlbum.chapters.length === 1
+    ? `Глава ${firstChapterNumber}`
+    : `Глави ${firstChapterNumber}–${firstChapterNumber + reviewAlbum.chapters.length - 1}`;
 declare const __LOCAL_STORY_IMAGES__: Record<
   string,
   StoryImageSource | undefined

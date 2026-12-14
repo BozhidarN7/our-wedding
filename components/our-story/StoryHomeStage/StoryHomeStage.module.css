@@ -614,3 +614,22 @@
     transform-origin: 50% 50%;
   }
 }
+
+.stage[data-cinematic-handoff] {
+  position: fixed;
+  inset: 0 0 max(4.5rem, env(safe-area-inset-bottom));
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--handoff-opacity, 0);
+}
+
+.stage[data-cinematic-handoff] .layer {
+  --x: var(--film-x, 50cqw);
+  --y: var(--film-y, 50cqh);
+  --w: var(--film-w, 96cqw);
+  --h: var(--film-h, 96cqh);
+}
+
+.stage[data-cinematic-handoff] > header {
+  visibility: hidden;
+}

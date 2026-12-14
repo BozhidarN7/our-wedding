@@ -1,6 +1,6 @@
 'use client';
 import { type CSSProperties, useRef, useSyncExternalStore } from 'react';
-import { useHomeProjection } from './useHomeProjection';
+import { type PaperHandoff, useHomeProjection } from './useHomeProjection';
 import styles from './StoryHomeStage.module.css';
 import reader from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
 import leaf from '@/components/our-story/StoryPageTurn/StoryPageTurn.module.css';
@@ -23,6 +23,7 @@ import type { StoryPlayback } from '@/components/our-story/playbackController';
 type StoryHomeStageProps = {
   scene: StoryCompositionScene;
   landing?: StoryCompositionScene;
+  handoff?: PaperHandoff;
   assets: readonly StoryAsset[];
   playback: StoryPlayback;
   selected?: string;
@@ -41,6 +42,7 @@ const ratios: Record<string, number> = {
 export function StoryHomeStage({
   scene,
   landing,
+  handoff,
   assets,
   playback,
   selected,
@@ -67,20 +69,23 @@ export function StoryHomeStage({
   const compare = !selected && (layer === 'kitchens' || layer === 'bedroom');
   const primary =
     selected ??
-    (layer === 'solo' || layer === 'bedroom'
-      ? ready.assetId
-      : chapterId === 'c05'
-        ? before.assetId
-        : scene.prints[0].assetId);
+    (handoff
+      ? handoff.arriving
+        ? handoff.incomingAsset
+        : handoff.outgoingAsset
+      : layer === 'solo' || layer === 'bedroom'
+        ? ready.assetId
+        : chapterId === 'c05'
+          ? before.assetId
+          : scene.prints[0].assetId);
   const under =
     turn && !reducedMotion && !selected
-      ? venice
-        ? before.assetId
-        : 'a01-portrait'
+      ? (handoff?.incomingAsset ?? (venice ? before.assetId : 'a01-portrait'))
       : undefined;
   const layers = selected ? [primary] : homeLayers(layer, primary, under);
-  const caption =
-    venice && !selected
+  const caption = handoff
+    ? undefined
+    : venice && !selected
       ? travelCues.at(-1)![2]
       : chapterId === 'c06' && !selected
         ? undefined
@@ -89,7 +94,15 @@ export function StoryHomeStage({
     selected || id === 'c05.kitchen-before' || layer === 'kitchens'
       ? scene.date
       : undefined;
-  useHomeProjection(root, playback, id, startMs, reducedMotion, selected);
+  useHomeProjection(
+    root,
+    playback,
+    id,
+    startMs,
+    reducedMotion,
+    selected,
+    handoff,
+  );
   function inscription(picture: StoryCompositionScene) {
     const bedroom = picture.interval.id === 'c05.bedroom-comparison';
     const prior =
@@ -130,8 +143,10 @@ export function StoryHomeStage({
       ref={root}
       lang="bg"
       className={styles.stage}
-      data-story-home-stage=""
-      data-story-optical-stage=""
+      data-story-home-stage={handoff ? undefined : ''}
+      data-story-optical-stage={handoff ? undefined : ''}
+      data-cinematic-handoff={handoff?.turnId}
+      aria-hidden={handoff ? true : undefined}
       data-story-page={pageId}
       data-beat={id}
       data-shot={layer}
@@ -144,7 +159,10 @@ export function StoryHomeStage({
         <h1>{scene.chapterTitle}</h1>
         {date && <time dateTime={scene.dateTime}>{date}</time>}
       </header>
-      <div className={styles.field}>
+      <div
+        className={styles.field}
+        data-handoff-field={handoff ? '' : undefined}
+      >
         <div className={styles.book}>
           <div className={styles.binding} aria-hidden="true">
             <div className={reader.book} data-album-binding="">

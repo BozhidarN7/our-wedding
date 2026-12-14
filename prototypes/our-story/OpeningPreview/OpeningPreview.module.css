@@ -532,7 +532,9 @@
   }
 }
 
-:global([data-story-opening]):has([data-story-home-stage]) {
+:global([data-story-opening]):has(
+  :is([data-story-home-stage], [data-cinematic-handoff])
+) {
   --album-desk: color-mix(in srgb, #f6f0ed, #d6bfaa 23%);
   background:
     radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%),
@@ -586,4 +588,14 @@
 :is(#story-controls-layout, .desk) .cinemaControls > ol:has(> li:only-child) {
   inline-size: 3rem;
   grid-template-columns: 1fr;
+}
+
+.desk:has(> [data-cinematic-handoff])
+  > :is(
+    [data-chapter-page],
+    [data-story-reunion-stage],
+    [data-story-travel-stage],
+    [data-story-adventures-stage]
+  ) {
+  opacity: calc(1 - var(--handoff-opacity, 0));
 }

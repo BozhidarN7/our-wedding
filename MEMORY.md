@@ -1,5 +1,11 @@
 # Project Memory
 
+## Cinematic chapter handoffs
+
+- In the complete private preview, Chapters 1–3 now use the same bound album and page turn as Chapters 4 and 5. The New Year mirror reveals the April snow, the Devin platform reveals the fridge, and the last snowman reveals the plane window. The final print returns to the desk, the sheet turns, and the incoming print stays mounted as it expands into the next chapter. These handoffs supersede the earlier direct cuts and the separate winter leaf described below. The photo order, chapter start times and 239.260 s runtime stay the same.
+- The existing playback position drives the turn and both sides of the transition. The paper view matches the native photo framing at the ends and keeps the book anchored through landing. Reduced motion holds stills and cuts to the incoming chapter. The PRD records the updated behavior.
+- Chrome verified all three playback boundaries and photo decoding at 1440 × 900, 390 × 844 and 844 × 390, plus the reduced-motion cut at 390 × 844. Integration tests cover pausing, seeking and retaining the incoming photograph through landing. Next, screen the three handoffs at normal speed on a physical phone, especially the last Devin photograph. From `npm run prototype:story`, open `/?chapter=1`, `/?chapter=2` or `/?chapter=3` to see each pair, or add `&solo` to isolate the opening chapter.
+
 ## Cinematic atmosphere
 
 - The private preview now gives all six chapters authored lighting drawn from their photographs and story. The PRD records the source, palette and progression for each chapter. Chapter 6 keeps the radial field and tightens it for the proposal. The existing paper-return envelope fades the room light into the desk for the Venice and home handoffs.

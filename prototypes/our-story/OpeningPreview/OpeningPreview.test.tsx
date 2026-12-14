@@ -1735,7 +1735,6 @@ it('keeps the kitchen print resident on the room reveal and omits the underleaf 
 
 it.each([
   [203300, 204100, 'a01-portrait'],
-  [150900, 151500, 'a04-window'],
   [187200, 188000, 'a05-kitchen-before'],
 ] as const)(
   'keeps the incoming image mounted as the leaf lands at %i',
@@ -1757,6 +1756,50 @@ it.each([
     act(() => playback.seek(to));
     expect(image()).toBe(under);
     expect(image()?.closest('[aria-hidden=true]')).toBeNull();
+  },
+);
+
+it.each([
+  [32400, 33200, 'a03-new-year', 'a02-snow'],
+  [90200, 91000, 'a02-devin-platform', 'a03-sea-fridge'],
+  [150900, 151500, 'a04-snowman-2026', 'a04-window'],
+] as const)(
+  'returns to the bound album and turns into the next chapter at %i',
+  (from, to, outgoing, incoming) => {
+    viewport(true, false);
+    const create = vi.spyOn(playbackController, 'createStoryPlayback');
+    const advance = renderPreview({
+      album: chapterPageReview(completeReviewAlbum),
+      resolveLocalImage,
+    });
+    const playback = create.mock.results[0].value;
+    const paper = () =>
+      main().querySelector<HTMLElement>('[data-cinematic-handoff]')!;
+    const image = (id: string) =>
+      paper().querySelector(`[data-asset="${id}"] img`);
+    click(start);
+    click('Пауза');
+    act(() => playback.seek(from - 750));
+    expect(Number(paper().style.getPropertyValue('--paper'))).toBeGreaterThan(
+      0,
+    );
+    expect(image(outgoing)).toBeTruthy();
+    act(() => playback.seek((from + to) / 2));
+    expect(paper().style.getPropertyValue('--paper')).toBe('1');
+    expect(paper().querySelector('[data-album-binding]')).toBeTruthy();
+    const angle = paper().style.getPropertyValue('--turn');
+    expect(parseFloat(angle)).toBeGreaterThan(0);
+    const under = image(incoming);
+    expect(under?.closest('[data-under]')).toBeTruthy();
+    advance(1000);
+    expect(paper().style.getPropertyValue('--turn')).toBe(angle);
+    act(() => playback.seek(to));
+    expect(image(incoming)).toBe(under);
+    expect(under?.closest('[data-under]')).toBeNull();
+    act(() => playback.seek(to + 1100));
+    expect(paper().style.getPropertyValue('--paper')).toBe('0');
+    act(() => playback.seek(from - 750));
+    expect(image(outgoing)).toBeTruthy();
   },
 );
 
