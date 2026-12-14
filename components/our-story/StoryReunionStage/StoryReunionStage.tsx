@@ -176,13 +176,6 @@ export function StoryReunionStage({
       data-story-page={interval.pageId}
       data-beat={interval.id}
       data-framing={profile}
-      data-matte={
-        shot.startMs < 7000
-          ? 'snow'
-          : shot.startMs < 37400
-            ? 'paper'
-            : 'charcoal'
-      }
       data-caption={
         scene.caption ? (shot.startMs === 0 ? 'april' : 'rail') : undefined
       }

@@ -108,12 +108,6 @@ export function StoryAdventuresStage({
     };
   }, [cue, dissolving, inspecting, playback, reducedMotion, shot, startMs]);
 
-  const matte = ['S01', 'S02', 'S05', 'S06', 'S07', 'S08'].includes(shot.id)
-    ? 'paper'
-    : shot.id.startsWith('M') || shot.id === 'W04'
-      ? 'charcoal'
-      : 'white';
-
   return (
     <article
       className={styles.stage}
@@ -123,7 +117,6 @@ export function StoryAdventuresStage({
       data-story-page={scene.interval.pageId}
       data-beat={shot.beatId}
       data-shot={shot.id}
-      data-matte={matte}
       data-cue={cue?.id}
       data-inspecting={inspecting || undefined}
     >

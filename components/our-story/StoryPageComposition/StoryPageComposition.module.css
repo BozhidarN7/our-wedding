@@ -418,6 +418,11 @@
   background: var(--paper-face);
 }
 
+:global([data-first-chapter]) .leaf {
+  min-block-size: 0;
+  border: 0;
+}
+
 :global([data-story-opening]) .leaf[data-composition='text'] {
   padding-inline: clamp(var(--space-5), 9cqi, 3.5rem);
 }

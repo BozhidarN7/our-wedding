@@ -1,5 +1,10 @@
 # Project Memory
 
+## Cinematic stage
+
+- All six chapters use a dark stage in the private cinematic preview. Chapter 1 keeps its authored print layout and transcript without the paper surround. Chapters 2–4 share the charcoal backdrop through their photographic sequences. The manual album, authored cover and handoffs, and Chapter 6 radial backdrop retain their treatments. The PRD records the requirement.
+- Lint, typecheck, 417 tests (one skipped), and the standalone build passed. Chrome checked representative scenes in all six chapters at 1440 × 900, Chapter 1 at 390 × 844, 320 × 568, and 844 × 390, and the warm manual reader. Next, review a continuous screening on a physical phone, including the returns to the album in Chapters 4 and 5.
+
 ## Album control layout
 
 - Chapter dashes sit above the main controls in manual and cinematic reading, consistently across chapters. The PRD records this requirement. Playback and chapter selection are unchanged. Lint, typecheck and tests passed (417 passed, one skipped). Browser review checked the desktop manual reader and Chapter 2 cinematic preview; physical devices and other responsive sizes remain open. Next, review the controls on a phone in both modes.

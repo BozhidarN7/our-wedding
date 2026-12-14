@@ -305,3 +305,26 @@
 .book[data-story-portal] .front figure {
   opacity: var(--portal-print, 1);
 }
+
+/* The opening keeps its authored print layout on the theater backdrop. */
+.book[data-first-chapter][data-book='open'] {
+  --paper-face: transparent;
+  inline-size: min(100%, 80rem);
+  min-block-size: 0;
+  border: 0;
+  padding: max(0.35rem, env(safe-area-inset-top)) 0 0;
+  background: none;
+  box-shadow: none;
+
+  & .facing {
+    --paper-face: transparent;
+  }
+
+  & .underleaf {
+    visibility: hidden;
+  }
+
+  & :is(.leaf, .sheet, .front, .facing) {
+    min-block-size: 0;
+  }
+}

@@ -182,7 +182,6 @@ export function StoryTravelStage({
       data-frame={
         inspecting ? 'X' : layer === 'W07' ? 'W' : (shot?.frame ?? 'T')
       }
-      data-matte={winter ? 'white' : 'charcoal'}
       data-inspecting={inspecting || undefined}
       data-turn={turn}
     >
