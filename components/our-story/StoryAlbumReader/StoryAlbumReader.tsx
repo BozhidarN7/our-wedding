@@ -255,16 +255,25 @@ export function StoryAlbumReader({
                 firstChapterNumber={firstChapterNumber}
                 onSelect={restartChapter}
               />
-              <AlbumReadingRail
-                pageNumber={pageNumber}
-                lastPageNumber={lastPageNumber}
-                totalPages={pages.length}
-                chapterNumber={current.chapterNumber}
-                facingChapter={facing?.chapterNumber}
-                positionId={positionId}
-                turning={step !== null}
-                turn={turn}
-              />
+              <div className={styles.controlRow}>
+                <AlbumReadingRail
+                  pageNumber={pageNumber}
+                  lastPageNumber={lastPageNumber}
+                  totalPages={pages.length}
+                  chapterNumber={current.chapterNumber}
+                  facingChapter={facing?.chapterNumber}
+                  positionId={positionId}
+                  turning={step !== null}
+                  turn={turn}
+                />
+                <Button
+                  className={`${styles.control} ${styles.exit}`}
+                  aria-keyshortcuts="Escape"
+                  onClick={close}
+                >
+                  Затвори албума
+                </Button>
+              </div>
               {hasBackCover && step === null && (
                 <Button
                   className={styles.control}
@@ -284,13 +293,6 @@ export function StoryAlbumReader({
                       : 'Към предложението'}
                 </Button>
               )}
-              <Button
-                className={`${styles.control} ${styles.exit}`}
-                aria-keyshortcuts="Escape"
-                onClick={close}
-              >
-                Затвори албума
-              </Button>
             </div>
           </>
         ) : (

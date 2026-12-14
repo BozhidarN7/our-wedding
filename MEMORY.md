@@ -1,5 +1,9 @@
 # Project Memory
 
+## Album control layout
+
+- Chapter dashes sit above the main controls in manual and cinematic reading, consistently across chapters. The PRD records this requirement. Playback and chapter selection are unchanged. Lint, typecheck and tests passed (417 passed, one skipped). Browser review checked the desktop manual reader and Chapter 2 cinematic preview; physical devices and other responsive sizes remain open. Next, review the controls on a phone in both modes.
+
 ## Active Feature
 
 **„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The finale reprises 40 earlier photographs, holds on the proposal and explains why the wedding is on **15 May**, exactly eight years after they became a couple. The album closes onto the invitation’s live countdown. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.

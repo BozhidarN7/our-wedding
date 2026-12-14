@@ -191,57 +191,66 @@ export function OpeningPreview({
               revealControlsOnOpen
               reserveTriggerSpace={immersive}
             />
-            <div className={styles.transport}>
-              <Button
-                ref={playButton}
-                className={readerStyles.control}
-                onClick={
-                  playing
-                    ? playback.pause
-                    : completed
-                      ? playback.replay
-                      : playback.play
-                }
-              >
-                {playing ? 'Пауза' : completed ? 'Отначало' : 'Продължи'}
-              </Button>
-              {soundControl}
-            </div>
-            {musicHint}
             <AlbumChapterProgress
               current={chapterNumber}
               chapters={chapterPages ? album.chapters : undefined}
               firstChapterNumber={firstChapterNumber}
               onSelect={restartChapter}
             />
-            <nav
-              aria-label="Разлистване на албума"
-              className={readerStyles.rail}
-            >
-              <Button
-                className={readerStyles.control}
-                disabled={!canGoBack}
-                focusableWhenDisabled
-                aria-keyshortcuts="ArrowLeft"
-                onClick={playback.previousPage}
+            <div className={readerStyles.controlRow}>
+              <div className={styles.transport}>
+                <Button
+                  ref={playButton}
+                  className={readerStyles.control}
+                  onClick={
+                    playing
+                      ? playback.pause
+                      : completed
+                        ? playback.replay
+                        : playback.play
+                  }
+                >
+                  {playing ? 'Пауза' : completed ? 'Отначало' : 'Продължи'}
+                </Button>
+                {soundControl}
+              </div>
+              <nav
+                aria-label="Разлистване на албума"
+                className={readerStyles.rail}
               >
-                <AlbumArrow back /> Назад
-              </Button>
-              <p className={readerStyles.count} aria-hidden="true">
-                {pageNumber ? String(pageNumber).padStart(2, '0') : '–'}
-                <span className={readerStyles.slash}>/</span>
-                {String(timeline.pages.length).padStart(2, '0')}
-              </p>
+                <Button
+                  className={readerStyles.control}
+                  disabled={!canGoBack}
+                  focusableWhenDisabled
+                  aria-keyshortcuts="ArrowLeft"
+                  onClick={playback.previousPage}
+                >
+                  <AlbumArrow back /> Назад
+                </Button>
+                <p className={readerStyles.count} aria-hidden="true">
+                  {pageNumber ? String(pageNumber).padStart(2, '0') : '–'}
+                  <span className={readerStyles.slash}>/</span>
+                  {String(timeline.pages.length).padStart(2, '0')}
+                </p>
+                <Button
+                  className={readerStyles.control}
+                  disabled={!canGoForward}
+                  focusableWhenDisabled
+                  aria-keyshortcuts="ArrowRight"
+                  onClick={playback.nextPage}
+                >
+                  Напред <AlbumArrow />
+                </Button>
+              </nav>
               <Button
-                className={readerStyles.control}
-                disabled={!canGoForward}
-                focusableWhenDisabled
-                aria-keyshortcuts="ArrowRight"
-                onClick={playback.nextPage}
+                className={readerStyles.exit}
+                onClick={close}
+                aria-keyshortcuts="Escape"
               >
-                Напред <AlbumArrow />
+                Затвори албума
               </Button>
-            </nav>
+            </div>
+            {musicHint}
             <p
               className={hideStatus ? readerStyles.srOnly : styles.message}
               role="status"
@@ -255,13 +264,6 @@ export function OpeningPreview({
                     ? `Страница ${pageNumber} от ${timeline.pages.length}`
                     : 'Отваряме албума'))}
             </p>
-            <Button
-              className={readerStyles.exit}
-              onClick={close}
-              aria-keyshortcuts="Escape"
-            >
-              Затвори албума
-            </Button>
           </div>
         ) : (
           <div className={readerStyles.entry}>
