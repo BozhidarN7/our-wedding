@@ -10,7 +10,11 @@
   grid-template-rows: auto minmax(0, 1fr);
   padding-inline: var(--page-gutter);
   background:
-    radial-gradient(ellipse at 40% 10%, var(--color-warm-white), transparent 72%),
+    radial-gradient(
+      ellipse at 40% 10%,
+      var(--color-warm-white),
+      transparent 72%
+    ),
     var(--desk);
   pointer-events: none;
 }

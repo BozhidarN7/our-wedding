@@ -1,11 +1,16 @@
-import { isComposing } from '@ui-sdk/core';
 import { Button } from '@ui-sdk/react/button';
-import { type KeyboardEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   type OpeningPreviewSessionOptions,
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
+import { handlePreviewKeys } from './handlePreviewKeys';
+import {
+  type AlbumExit,
+  StoryAlbumExit,
+  getAlbumExit,
+} from '@/components/our-story/StoryAlbumExit';
 import { StoryCoverEntrance } from '@/prototypes/our-story/OpeningPreview/StoryCoverEntrance';
 import { StoryHomeStage } from '@/components/our-story/StoryHomeStage';
 import { StoryTravelStage } from '@/components/our-story/StoryTravelStage';
@@ -62,6 +67,7 @@ export function OpeningPreview({
       : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`;
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState<DOMRectReadOnly | null>();
+  const [exit, setExit] = useState<AlbumExit>();
   const immersive = !!(opticalStage || travelStage || homeStage);
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
@@ -79,9 +85,10 @@ export function OpeningPreview({
   const focusTarget = useRef<React.RefObject<HTMLButtonElement | null>>(null);
 
   useLayoutEffect(() => {
+    if (exit) return;
     focusTarget.current?.current?.focus({ preventScroll: true });
     focusTarget.current = null;
-  }, [active, browsing]);
+  }, [active, browsing, exit]);
 
   function close() {
     focusTarget.current = startButton;
@@ -103,36 +110,6 @@ export function OpeningPreview({
         }}
       />
     );
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (
-      !active ||
-      event.defaultPrevented ||
-      isComposing(event.nativeEvent) ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
-    )
-      return;
-    switch (event.key) {
-      case 'Escape':
-        if (status === 'inspecting') {
-          playback.closeInspection();
-          playButton.current?.focus({ preventScroll: true });
-        } else close();
-        break;
-      case 'ArrowLeft':
-      case 'ArrowRight':
-        if (event.repeat) break;
-        if (event.key === 'ArrowLeft') playback.previousPage();
-        else playback.nextPage();
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
   }
 
   const soundControl = options.resolveScore && (
@@ -161,7 +138,12 @@ export function OpeningPreview({
       data-story-opening=""
       data-story-status={status}
       data-story-interval={interval?.id}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(event) => {
+        if (active && !exit)
+          handlePreviewKeys(event, playback, close, () =>
+            playButton.current?.focus({ preventScroll: true }),
+          );
+      }}
     >
       {atmosphere && <StoryAtmosphere {...atmosphere} />}
       <header className={readerStyles.masthead}>
@@ -169,7 +151,7 @@ export function OpeningPreview({
         <p>{previewLabel}</p>
       </header>
       <StoryCoverEntrance book={book} previewLabel={previewLabel} />
-      <div className={`${readerStyles.desk} ${styles.desk}`}>
+      <div className={`${readerStyles.desk} ${styles.desk}`} inert={!!exit}>
         {pageId && !homeStage && (
           <h1 className={readerStyles.srOnly}>{album.title}</h1>
         )}
@@ -246,7 +228,16 @@ export function OpeningPreview({
               </nav>
               <Button
                 className={readerStyles.exit}
-                onClick={close}
+                onClick={(event) => {
+                  const motion = getAlbumExit(
+                    event.currentTarget,
+                    completed && atClosing,
+                    true,
+                  );
+                  if (!motion) return close();
+                  playback.pause();
+                  setExit(motion);
+                }}
                 aria-keyshortcuts="Escape"
               >
                 Затвори албума
@@ -302,6 +293,14 @@ export function OpeningPreview({
           </div>
         )}
       </div>
+      {exit && (
+        <StoryAlbumExit
+          {...album}
+          exit={exit}
+          onReveal={close}
+          onFinish={() => setExit(undefined)}
+        />
+      )}
     </main>
   );
 }

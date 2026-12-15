@@ -5,7 +5,7 @@ import { StoryManualPhoto } from '@/components/our-story/StoryManualPhoto';
 
 export function getReadingSpreads(pages: readonly StoryPage[], wide: boolean) {
   const spreads: { start: number; facing?: number }[] = [];
-  for (let i = 0; i < pages.length; ) {
+  for (let i = 0; i < pages.length;) {
     const next = pages[i + 1];
     const pair = wide && next && !pages[i].desktopSpread && !next.desktopSpread;
     spreads.push({ start: i, facing: pair ? i + 1 : undefined });

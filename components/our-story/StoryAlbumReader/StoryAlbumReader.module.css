@@ -121,7 +121,10 @@
   visibility: var(--reading-paper, hidden);
 }
 
-.book[data-reader-opening] > [data-page-turn-stage] > [data-book-side='left'] > * {
+.book[data-reader-opening]
+  > [data-page-turn-stage]
+  > [data-book-side='left']
+  > * {
   opacity: var(--reading-left-page, 0);
 }
 

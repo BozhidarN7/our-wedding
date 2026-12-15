@@ -155,6 +155,8 @@ One purposeful move at a time; soft crossfades, restrained parallax or clean cut
 | Interruptions     | Detect backgrounding/lock, pause and require explicit resume.                                                                                                                                                                                                                                                                                                             |
 | Completion / exit | Hold the proposal photo and its date caption, then close onto the live countdown and resolve audio. Replay resets the album while retaining sound choice. Exit stops all playback; fullscreen optional.                                                                                                                                                                   |
 
+**Close button.** When guests choose „Затвори албума“, close the open album with a weighted cover turn and settle onto the front cover. If the countdown is already visible on the closed album, turn the whole book over to reveal its front cover. On the album desk, the animation stays inside the page. The button animation is silent. Reduced motion returns directly to the front cover.
+
 ## 6. Non-functional Requirements
 
 **Performance:** Load on demand, prepare opening/current/adjacent/destination pages progressively; preload upcoming montage frames before rapid playback. Do not eagerly fetch the full album. Responsive derivatives and bounded retention; quantify mobile loading/smoothness later. Guests skipping story incur no story media load.

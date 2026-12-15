@@ -1122,6 +1122,7 @@ it('turns from home through all 40 unique reprises, then holds the proposal and 
   advance(1400);
   expect(main().dataset.storyStatus).toBe('completed');
   expect(book().dataset.storyFinished).toBe('true');
+  expect(main().querySelector('[data-story-album-exit]')).toBeNull();
   expect(
     book().querySelector('time[datetime="2027-05-15T17:00:00+03:00"]'),
   ).toBeTruthy();

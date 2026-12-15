@@ -1,13 +1,7 @@
 'use client';
 
-import { isComposing } from '@ui-sdk/core';
 import { Button } from '@ui-sdk/react/button';
-import {
-  type KeyboardEvent,
-  useId,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useId, useState, useSyncExternalStore } from 'react';
 import type { StoryAlbum, StoryImageResolver } from '../content';
 import { StoryPageTurn } from '../StoryPageTurn';
 import { AlbumChapterProgress, AlbumReadingRail } from './albumControls';
@@ -16,8 +10,14 @@ import { getReaderPages, renderReaderPage } from './renderReaderPage';
 import styles from './StoryAlbumReader.module.css';
 import { StoryBrowseButton } from './StoryBrowseButton';
 import { useReaderFocus } from './useReaderFocus';
+import { handleReaderKeys } from './handleReaderKeys';
 import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
+import {
+  type AlbumExit,
+  StoryAlbumExit,
+  getAlbumExit,
+} from '@/components/our-story/StoryAlbumExit';
 import { StoryReaderEntrance } from '@/components/our-story/StoryReaderEntrance';
 
 type StoryAlbumReaderProps = {
@@ -57,6 +57,7 @@ export function StoryAlbumReader({
       ? { index: 0, step: null, opening: initialCoverBounds }
       : null,
   );
+  const [exit, setExit] = useState<AlbumExit>();
   const [backCoverOpen, setBackCoverOpen] = useState(false);
   const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
   const wide = useSyncExternalStore(
@@ -131,13 +132,15 @@ export function StoryAlbumReader({
     rememberIndex(target);
   }
 
+  function resetReading() {
+    setReading(null);
+    setBackCoverOpen(false);
+    setPhotoGroups({});
+  }
+
   function close() {
     if (onExit) onExit();
-    else {
-      setReading(null);
-      setBackCoverOpen(false);
-      setPhotoGroups({});
-    }
+    else resetReading();
   }
 
   function renderPage(
@@ -165,45 +168,22 @@ export function StoryAlbumReader({
   const renderSpread = (target: (typeof spreads)[number], focus = false) =>
     renderReadingSpread(target, wide, renderPage, pages, focus);
 
-  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (
-      !current ||
-      event.defaultPrevented ||
-      (event.target instanceof Element &&
-        event.target.closest('[data-story-photo-detail]')) ||
-      isComposing(event.nativeEvent) ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey
-    )
-      return;
-
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      close();
-    } else if (
-      !opening &&
-      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-    ) {
-      event.preventDefault();
-      if (!event.repeat) turn(event.key === 'ArrowLeft' ? -1 : 1);
-    }
-  }
-
   return (
     <main
       className={styles.shell}
       ref={shell}
       tabIndex={opening ? -1 : undefined}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(event) => {
+        if (current && !exit)
+          handleReaderKeys(event, close, opening ? undefined : turn);
+      }}
     >
       <header className={styles.masthead}>
         <p>{cover?.names ?? title}</p>
         {previewLabel && <p>{previewLabel}</p>}
       </header>
 
-      <div className={styles.desk}>
+      <div className={styles.desk} inert={!!exit && !!reading}>
         {current && index !== null ? (
           <>
             <h1 className={styles.srOnly}>{title}</h1>
@@ -213,6 +193,7 @@ export function StoryAlbumReader({
               <div
                 className={styles.book}
                 inert={!!opening}
+                data-story-book=""
                 data-reader-opening={opening ? '' : undefined}
               >
                 <StoryPageTurn
@@ -266,7 +247,14 @@ export function StoryAlbumReader({
                 <Button
                   className={`${styles.control} ${styles.exit}`}
                   aria-keyshortcuts="Escape"
-                  onClick={close}
+                  onClick={(event) => {
+                    const motion = getAlbumExit(
+                      event.currentTarget,
+                      backCoverOpen,
+                    );
+                    if (motion) setExit(motion);
+                    else close();
+                  }}
                 >
                   Затвори албума
                 </Button>
@@ -309,6 +297,18 @@ export function StoryAlbumReader({
           </>
         )}
       </div>
+      {exit && (
+        <StoryAlbumExit
+          title={title}
+          cover={cover}
+          exit={exit}
+          onReveal={resetReading}
+          onFinish={() => {
+            setExit(undefined);
+            onExit?.();
+          }}
+        />
+      )}
     </main>
   );
 }

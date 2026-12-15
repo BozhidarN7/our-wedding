@@ -1,5 +1,11 @@
 # Project Memory
 
+## Close album button
+
+- The original cinematic ending leaves its fullscreen presentation and lands on the live countdown. The weighted hardcover animation runs on „Затвори албума“ in cinematic and manual reading. An open spread closes onto a layered paper block. From the countdown, the closed book turns over to its front cover. Manual reading and the countdown keep the close on the album desk, with the viewport backdrop reserved for an already active cinematic scene. The animation hands back to the entry controls and restores focus. Reduced motion closes directly. No audio was added.
+- Chrome verified the unchanged automatic ending, open-to-front and back-to-front button paths at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390. Browser checks confirmed that the countdown flip and both manual close paths stay in the page, while an active cinematic exit retains its backdrop. Checks also covered reduced motion at 390 × 844, focus return and zero audio play calls. Lint, typecheck, 425 tests with one skipped, and the standalone build passed. The build retains its chunk-size warning.
+- Next, review both button paths on a physical phone, including short landscape and Safari.
+
 ## Manual cover entrance
 
 - „Отвори албума“ uses the same 1.4-second cover hinge and settled beat as cinematic entry. The mounted reader pages appear under the cover and ease into the untimed reading view. Reduced motion opens immediately. Escape cancels the turn or exits the reader and restores focus to the CTA.
