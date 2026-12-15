@@ -1,5 +1,15 @@
 # Project Memory
 
+## Manual cover entrance
+
+- „Отвори албума“ uses the same 1.4-second cover hinge and settled beat as cinematic entry. The mounted reader pages appear under the cover and ease into the untimed reading view. Reduced motion opens immediately. Escape cancels the turn or exits the reader and restores focus to the CTA.
+- Chrome verified desktop, 390 px and 320 px portrait, 844 × 390 landscape, reduced motion, and the standalone manual and Chapter 2 entry points. Lint, typecheck, 425 tests with one skipped, and the standalone build passed. Next, try both cover actions on a physical phone, including short landscape and keyboard or assistive navigation.
+
+## Cinematic cover entrance
+
+- „Преживей историята“ in the private preview now opens the cover flat and reveals the archival note on paper. The spread settles, then the note expands from its position on the page as the desk fades into „Първи спомени“. The existing 1.4-second playback interval drives the hinge and fade. The fullscreen note composition stays mounted into the opening beat. Reduced motion holds on the closed cover and cuts to the first print.
+- Chrome verified the sequence at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390, plus reduced motion at 390 × 844. Lint, typecheck, 424 tests with one skipped, and the standalone build passed. The build contained no local photo derivatives and retains its chunk-size warning. Next, watch the entrance at normal speed on a physical iPhone, including in landscape.
+
 ## Cinematic chapter handoffs
 
 - In the complete private preview, Chapters 1–3 now use the same bound album and page turn as Chapters 4 and 5. The New Year mirror reveals the April snow, the Devin platform reveals the fridge, and the last snowman reveals the plane window. The final print returns to the desk, the sheet turns, and the incoming print stays mounted as it expands into the next chapter. These handoffs supersede the earlier direct cuts and the separate winter leaf described below. The photo order, chapter start times and 239.260 s runtime stay the same.

@@ -105,6 +105,87 @@
   will-change: transform;
 }
 
+.book[data-opening-spread] {
+  --open-spread: 0;
+  --spread-scale: 1;
+  --opening-leaf-height: clamp(18rem, 95vw, 27rem);
+  translate: calc(50% * var(--spread-scale) * var(--open-spread)) 0;
+  scale: calc(1 - (1 - var(--spread-scale)) * var(--open-spread));
+}
+
+.book[data-opening-spread] .underleaf {
+  visibility: var(--paper-visible, hidden);
+  display: grid;
+  align-content: center;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  box-shadow:
+    2px 6px 0 -2px var(--paper-edge),
+    4px 9px 0 -2px var(--cloth-dark),
+    0.4rem 1rem 1.8rem -0.75rem var(--album-shadow-color);
+}
+
+.book[data-opening-spread] .underleaf [data-composition] {
+  display: block;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  & > header,
+  & figcaption {
+    display: none;
+  }
+}
+
+.book[data-opening-spread] .underleaf figure {
+  inline-size: 100%;
+  opacity: var(--paper-print, 1);
+}
+
+.book[data-opening-spread] .shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+}
+
+.book[data-opening-spread] .back {
+  --spine: 270deg;
+  --light: 220deg;
+  border: 0.28rem solid var(--cloth);
+  border-inline-end: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .book[data-opening-spread] {
+    --spread-scale: 0.54;
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .book[data-opening-spread] {
+    --opening-leaf-height: 53dvh;
+    inline-size: min(36%, 19rem);
+  }
+
+  .book[data-opening-spread] .cover {
+    --cover-imprint-gap: var(--space-2);
+    min-block-size: var(--opening-leaf-height);
+    padding-block: var(--space-3);
+  }
+
+  .book[data-opening-spread] .leaf {
+    block-size: var(--opening-leaf-height);
+  }
+
+  .book[data-opening-spread] .underleaf figure div:has(> img) {
+    inline-size: 100%;
+  }
+
+  .book[data-opening-spread] .cover h1 {
+    font-size: clamp(2rem, 9dvh, 3rem);
+  }
+}
+
 @media (min-width: 48rem) {
   .book[data-book='open']:not([data-first-chapter]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));

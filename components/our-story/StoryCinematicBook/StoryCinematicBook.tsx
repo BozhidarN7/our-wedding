@@ -2,6 +2,7 @@
 
 import { gsap } from 'gsap';
 import { useId, useLayoutEffect, useRef } from 'react';
+import { followCoverEntrance } from './followCoverEntrance';
 import styles from './StoryCinematicBook.module.css';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
 import type {
@@ -32,6 +33,8 @@ type StoryCinematicBookProps = {
   resolveLocalImage?: StoryImageResolver;
   reducedMotion?: boolean;
   chapterPictureStartMs?: number;
+  previewOpening?: boolean;
+  openingScene?: StoryCompositionScene;
 };
 
 export function StoryCinematicBook({
@@ -43,6 +46,8 @@ export function StoryCinematicBook({
   resolveLocalImage,
   reducedMotion = false,
   chapterPictureStartMs,
+  previewOpening = false,
+  openingScene,
 }: StoryCinematicBookProps) {
   const chapterPage = scene?.desktopSpread === 'chapter';
   const boundaryHold =
@@ -50,6 +55,7 @@ export function StoryCinematicBook({
     interval.toPageId !== null &&
     (chapterPage || interval.toPageId === 'c03');
   const turning =
+    !previewOpening &&
     !boundaryHold &&
     (interval?.kind === 'opening' || interval?.kind === 'page-turn');
   const turnId = turning && status !== 'completed' ? interval.id : undefined;
@@ -66,7 +72,7 @@ export function StoryCinematicBook({
     proposalMemories.get(scene.interval.id)?.phase === 'portal';
   const reunion = scene && reunionFilmShots.get(scene.interval.id);
   const showBook = !reunion && (!proposal || portal || closing);
-  const front = !interval || interval.kind === 'opening';
+  const front = !interval || (interval.kind === 'opening' && !previewOpening);
   const firstChapter = chapterPage && scene.interval.chapterId === 'c01';
   const split = chapterPage && scene.leftPrints !== undefined;
   const scenePosition =
@@ -78,9 +84,25 @@ export function StoryCinematicBook({
   const sheet = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const isOpeningSpread = !!openingScene;
 
   useLayoutEffect(() => {
     if (!turnId || !sheet.current || !shade.current) return;
+    const openingLayer = isOpeningSpread
+      ? book.current?.closest('[data-story-entrance-layer]')
+      : null;
+    const theater = openingLayer?.closest('[data-story-opening]');
+    if (openingLayer && theater && book.current) {
+      return followCoverEntrance(
+        playback,
+        turnId,
+        book.current,
+        sheet.current,
+        openingLayer,
+        theater,
+      );
+    }
+
     const roll = gsap.timeline({ paused: true });
     if (closing && book.current) {
       // Drive the hinge and the book's recentering from the same fold.
@@ -116,7 +138,7 @@ export function StoryCinematicBook({
         0.48,
       );
     return followStoryAnimation(playback, turnId, roll);
-  }, [playback, turnId, closing, proposal]);
+  }, [playback, turnId, closing, proposal, isOpeningSpread]);
 
   return (
     <>
@@ -130,9 +152,11 @@ export function StoryCinematicBook({
           data-story-turn={turnId}
           data-story-closing={closing || undefined}
           data-story-finished={closed || undefined}
+          data-opening-spread={isOpeningSpread ? '' : undefined}
+          data-opening-picture={previewOpening ? '' : undefined}
           data-chapter-page={chapterPage || undefined}
           data-first-chapter={firstChapter || undefined}
-          aria-hidden={proposal || undefined}
+          aria-hidden={proposal || previewOpening || undefined}
           data-story-portal={portal || undefined}
         >
           {chapterPage && (
@@ -175,6 +199,20 @@ export function StoryCinematicBook({
             data-story-side={front ? undefined : 'right'}
           >
             <div className={styles.underleaf} aria-hidden="true">
+              {openingScene && (
+                <StoryPageComposition
+                  scene={{
+                    ...openingScene,
+                    prints: openingScene.prints.slice(0, 1).map((print) => ({
+                      ...print,
+                      frame: undefined,
+                    })),
+                  }}
+                  positionMs={openingScene.interval.startMs}
+                  supporting
+                  resolveLocalImage={resolveLocalImage}
+                />
+              )}
               <div ref={shade} className={styles.shade} />
             </div>
             <div className={styles.sheet} ref={sheet}>

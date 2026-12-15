@@ -6,6 +6,7 @@ import {
   useOpeningPreviewSession,
 } from './useOpeningPreviewSession';
 import styles from './OpeningPreview.module.css';
+import { StoryCoverEntrance } from '@/prototypes/our-story/OpeningPreview/StoryCoverEntrance';
 import { StoryHomeStage } from '@/components/our-story/StoryHomeStage';
 import { StoryTravelStage } from '@/components/our-story/StoryTravelStage';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
@@ -13,6 +14,7 @@ import {
   AlbumArrow,
   AlbumChapterProgress,
   StoryAlbumReader,
+  StoryBrowseButton,
 } from '@/components/our-story/StoryAlbumReader';
 import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumReader.module.css';
 import { StoryAdventuresStage } from '@/components/our-story/StoryAdventuresStage';
@@ -43,7 +45,7 @@ export function OpeningPreview({
     timeline,
     book,
     chapterPages,
-    snapshot,
+    snapshot: { interval, status },
     reset,
     restartChapter,
     opticalStage,
@@ -59,8 +61,7 @@ export function OpeningPreview({
       ? `Глава ${firstChapterNumber} · Локален преглед`
       : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`;
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
-  const [browsing, setBrowsing] = useState(false);
-  const { interval, status } = snapshot;
+  const [browsing, setBrowsing] = useState<DOMRectReadOnly | null>();
   const immersive = !!(opticalStage || travelStage || homeStage);
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
@@ -72,13 +73,10 @@ export function OpeningPreview({
     ({ id }) => id === interval?.chapterId,
   );
   const atClosing = interval?.kind === 'page-turn' && !interval.toPageId;
-  const canGoBack = !!adjacent?.previous || (completed && atClosing);
   const startButton = useRef<HTMLButtonElement>(null);
   const browseButton = useRef<HTMLButtonElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
-  const focusTarget = useRef<React.RefObject<HTMLButtonElement | null> | null>(
-    null,
-  );
+  const focusTarget = useRef<React.RefObject<HTMLButtonElement | null>>(null);
 
   useLayoutEffect(() => {
     focusTarget.current?.current?.focus({ preventScroll: true });
@@ -90,7 +88,7 @@ export function OpeningPreview({
     reset();
   }
 
-  if (browsing) {
+  if (browsing !== undefined) {
     return (
       <StoryAlbumReader
         album={album}
@@ -98,9 +96,10 @@ export function OpeningPreview({
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={options.resolveLocalImage}
         initiallyOpen
+        initialCoverBounds={browsing ?? undefined}
         onExit={() => {
           focusTarget.current = browseButton;
-          setBrowsing(false);
+          setBrowsing(undefined);
         }}
       />
     );
@@ -126,10 +125,9 @@ export function OpeningPreview({
         break;
       case 'ArrowLeft':
       case 'ArrowRight':
-        if (!event.repeat) {
-          if (event.key === 'ArrowLeft') playback.previousPage();
-          else playback.nextPage();
-        }
+        if (event.repeat) break;
+        if (event.key === 'ArrowLeft') playback.previousPage();
+        else playback.nextPage();
         break;
       default:
         return;
@@ -153,8 +151,10 @@ export function OpeningPreview({
     </p>
   );
 
+  const quietPicture = book.previewOpening || immersive;
   const hideStatus =
-    immersive || (pageNumber && (atClosing || (!pausedMessage && !completed)));
+    quietPicture ||
+    (pageNumber && (atClosing || (!pausedMessage && !completed)));
   return (
     <main
       className={readerStyles.shell}
@@ -168,6 +168,7 @@ export function OpeningPreview({
         <p>{album.cover.names}</p>
         <p>{previewLabel}</p>
       </header>
+      <StoryCoverEntrance book={book} previewLabel={previewLabel} />
       <div className={`${readerStyles.desk} ${styles.desk}`}>
         {pageId && !homeStage && (
           <h1 className={readerStyles.srOnly}>{album.title}</h1>
@@ -221,7 +222,7 @@ export function OpeningPreview({
               >
                 <Button
                   className={readerStyles.control}
-                  disabled={!canGoBack}
+                  disabled={!adjacent?.previous && !(completed && atClosing)}
                   focusableWhenDisabled
                   aria-keyshortcuts="ArrowLeft"
                   onClick={playback.previousPage}
@@ -235,7 +236,7 @@ export function OpeningPreview({
                 </p>
                 <Button
                   className={readerStyles.control}
-                  disabled={!active || (!!pageId && !adjacent?.next)}
+                  disabled={!!pageId && !adjacent?.next}
                   focusableWhenDisabled
                   aria-keyshortcuts="ArrowRight"
                   onClick={playback.nextPage}
@@ -273,16 +274,14 @@ export function OpeningPreview({
               <br />
               Прожекция: около {runtimeSeconds}&nbsp;секунди
             </p>
-            <Button
+            <StoryBrowseButton
               className={`button-primary ${readerStyles.control}`}
-              ref={browseButton}
-              onClick={() => {
+              buttonRef={browseButton}
+              onOpen={(bounds) => {
                 if (status === 'preparing') reset();
-                setBrowsing(true);
+                setBrowsing(bounds ?? null);
               }}
-            >
-              Отвори албума <AlbumArrow />
-            </Button>
+            />
             <div className={styles.transport}>
               <Button
                 ref={startButton}

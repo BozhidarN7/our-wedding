@@ -55,6 +55,55 @@ function paperStack(container: HTMLElement, side: 'left' | 'right') {
   return container.querySelector<HTMLElement>(`[data-paper-stack="${side}"]`)!;
 }
 
+test('lands the cover over the mounted spread and restores focus when entry is cancelled', () => {
+  const query = motionPreference(false);
+  const bounds = new DOMRect(100, 100, 360, 432);
+  const dimensions = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockReturnValue(bounds);
+  const width = vi
+    .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+    .mockReturnValue(360);
+  const height = vi
+    .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+    .mockReturnValue(432);
+  try {
+    const { container } = render(<StoryAlbumReader album={opening} />);
+    fireEvent.click(button('Отвори албума'));
+    const main = screen.getByRole('main');
+    expect(document.activeElement).toBe(main);
+    const paper = container.querySelector('[data-book-side=right]');
+    const entrance = currentTurn();
+    act(() => {
+      entrance.progress(0.6);
+    });
+    expect(
+      container.querySelector<HTMLElement>('[data-reader-cover-sheet]')?.style
+        .transform,
+    ).toContain('rotateY(-180deg)');
+    Object.assign(query, { matches: true });
+    act(() => {
+      query.dispatchEvent(
+        Object.assign(new Event('change'), { matches: true }),
+      );
+    });
+    expect(container.querySelector('[data-reader-cover-sheet]')).toBeNull();
+    expect(container.querySelector('[data-book-side=right]')).toBe(paper);
+    expect(document.activeElement).toBe(heading('Здравей!'));
+
+    fireEvent.keyDown(heading('Здравей!'), { key: 'Escape' });
+    Object.assign(query, { matches: false });
+    fireEvent.click(button('Отвори албума'));
+    fireEvent.keyDown(screen.getByRole('main'), { key: 'Escape' });
+    expect(document.activeElement).toBe(button('Отвори албума'));
+    expect(gsap.globalTimeline.getChildren(false, false, true)).toHaveLength(0);
+  } finally {
+    dimensions.mockRestore();
+    width.mockRestore();
+    height.mockRestore();
+  }
+});
+
 test('opens explicitly to two facing story pages and turns to the next pair', () => {
   render(<StoryAlbumReader album={opening} />);
   expect(

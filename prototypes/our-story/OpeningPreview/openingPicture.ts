@@ -125,6 +125,16 @@ export function getOpeningPicture({
         } satisfies StoryTravelStageProps)
       : undefined;
   const bookScene = stillScene ?? scene;
+  const firstScene =
+    interval?.kind === 'opening' && chapterPages && !reducedMotion && !flatPaper
+      ? [...scenes.values()].find(
+          (item) => item.interval.startMs === interval.endMs,
+        )
+      : undefined;
+  const entrance =
+    firstScene?.interval.chapterId === 'c01' && firstScene.prints[0]
+      ? firstScene
+      : undefined;
   const heldEdit =
     interval?.kind === 'page-turn' &&
     (adventures || interval.toPageId === 'c03');
@@ -138,12 +148,13 @@ export function getOpeningPicture({
     opticalStage ||
     travelStage ||
     homeStage ||
+    entrance ||
     (scene?.interval.chapterId === 'c01' &&
       scene.desktopSpread === 'chapter') ||
     (bookScene && reunionFilmShots.has(bookScene.interval.id));
   const atmosphere =
     chapterId &&
-    interval.kind !== 'opening' &&
+    (interval.kind !== 'opening' || entrance) &&
     pictureStart !== undefined &&
     hasStageLight
       ? {
@@ -165,7 +176,8 @@ export function getOpeningPicture({
       album,
       playback,
       snapshot,
-      scene: bookScene,
+      scene: entrance ?? bookScene,
+      previewOpening: !!entrance,
       chapterPictureStartMs: pictureStart,
       facingScene: getFacingScene(scenes, scene, chapterPages),
       reducedMotion,

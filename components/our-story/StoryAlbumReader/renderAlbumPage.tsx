@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { StoryAlbum, StoryImageResolver, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
 import { StoryManualPhoto } from '@/components/our-story/StoryManualPhoto';
 
 export function getReadingSpreads(pages: readonly StoryPage[], wide: boolean) {
   const spreads: { start: number; facing?: number }[] = [];
-  for (let i = 0; i < pages.length;) {
+  for (let i = 0; i < pages.length; ) {
     const next = pages[i + 1];
     const pair = wide && next && !pages[i].desktopSpread && !next.desktopSpread;
     spreads.push({ start: i, facing: pair ? i + 1 : undefined });
@@ -207,6 +207,12 @@ export function renderAlbumPage({
                   className={styles.noteMount}
                   key={asset.id}
                   data-asset={asset.id}
+                  style={
+                    source &&
+                    ({
+                      '--note-ratio': `${source.width} / ${source.height}`,
+                    } as CSSProperties)
+                  }
                 >
                   {image}
                   {view === 'whole-note' ? (

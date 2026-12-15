@@ -1,0 +1,43 @@
+.perspective {
+  position: absolute;
+  z-index: 4;
+  inset: 0.26rem 0.48rem 1.16rem;
+  perspective: 4200px;
+  pointer-events: none;
+}
+
+.sheet {
+  position: absolute;
+  inset: 0 0 0 50%;
+  display: grid;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  min-inline-size: 0;
+  backface-visibility: hidden;
+}
+
+.face .cover {
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.inside {
+  border: 0.28rem solid var(--cloth);
+  border-inline-end: 0;
+  border-radius: 0.24rem 0 0 0.3rem;
+  background:
+    linear-gradient(270deg, #80604832, transparent 1.6rem), var(--page);
+  transform: rotateY(180deg);
+}
+
+@media (max-width: 47.99rem) {
+  .sheet {
+    inset-inline-start: 0;
+  }
+}

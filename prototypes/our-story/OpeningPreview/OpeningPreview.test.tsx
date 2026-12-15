@@ -1220,6 +1220,39 @@ it('preserves all 13 first-memory shots, 12 inspection positions, and the later 
   });
 });
 
+it('settles the cover before the theater handoff and follows the paused position', () => {
+  viewport(true, false);
+  const advance = renderPreview({
+    album: chapterPageReview(openingAlbumFixture),
+  });
+  click(start);
+  const spread = book();
+  const layer = spread.closest<HTMLElement>('[aria-hidden=true]')!;
+  const theaterPrint = main().querySelector(
+    '[data-first-chapter] [data-asset]',
+  );
+
+  advance(810);
+  expect(spread.style.getPropertyValue('--open-spread')).toBe('1');
+  expect(layer.style.opacity).toBe('1');
+  expect(assets(spread)).toEqual(['a01-note']);
+  advance(350);
+  expect(main().style.getPropertyValue('--paper-print')).toBe('0');
+  expect(main().style.getPropertyValue('--screen-print')).toBe('1');
+  expect(Number(layer.style.opacity)).toBeGreaterThan(0);
+  expect(Number(layer.style.opacity)).toBeLessThan(1);
+
+  click('Пауза');
+  const pausedOpacity = layer.style.opacity;
+  advance(2_000);
+  expect(layer.style.opacity).toBe(pausedOpacity);
+  click('Продължи');
+  advance(240);
+  expect(layer.isConnected).toBe(false);
+  expect(main().dataset.storyInterval).toBe('c01.note');
+  expect(book().querySelector('[data-asset]')).toBe(theaterPrint);
+});
+
 it.each([
   ['desktop', true, false],
   ['phone', false, false],
@@ -1234,7 +1267,7 @@ it.each([
     click(start);
     advance(1399);
     expect(book().dataset.book).toBe('opening');
-    expect(assets()).toEqual([]);
+    expect(assets()).toEqual(reducedMotion ? [] : ['a01-note']);
     advance(1);
     const heading = screen.getByRole('heading', { name: 'Първи спомени' });
     expect(screen.getByRole('blockquote').textContent).toBe('Здравей\nС.');
@@ -1277,7 +1310,7 @@ it.each([
     expect(book().dataset.storyTurn).toBeUndefined();
     click('Отначало');
     expect(book().dataset.book).toBe('opening');
-    expect(assets()).toEqual([]);
+    expect(assets()).toEqual(reducedMotion ? [] : ['a01-note']);
   },
 );
 

@@ -20,6 +20,7 @@ export function StoryAlbumCover({
 
   return (
     <article
+      data-story-album-cover=""
       className={`${styles.cover} ${className ?? ''}`}
       aria-labelledby={titleId}
     >

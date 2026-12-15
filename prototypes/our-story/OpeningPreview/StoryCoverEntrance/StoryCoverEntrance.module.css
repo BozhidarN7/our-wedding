@@ -1,0 +1,33 @@
+.layer {
+  --color-warm-white: #fffdfb;
+  --color-warm-beige: #f6f0ed;
+  --text-heading: #552f3a;
+  --text-secondary: #765b60;
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-inline: var(--page-gutter);
+  background:
+    radial-gradient(ellipse at 40% 10%, var(--color-warm-white), transparent 72%),
+    var(--desk);
+  pointer-events: none;
+}
+
+.layer > header {
+  opacity: var(--entrance-masthead, 1);
+}
+
+@media (min-width: 52rem) and (min-height: 38rem) {
+  .layer .desk {
+    padding-block-end: 13rem;
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .layer .desk {
+    align-content: center;
+    padding-block: var(--space-1) var(--control-size);
+  }
+}

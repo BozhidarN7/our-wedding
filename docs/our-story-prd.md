@@ -120,6 +120,10 @@ Model: H×h + S×s + M×m + ceil(G/k)×g + (P−1)×t + E; H/S/M/G are role coun
 
 **The Living Album.** Inherit [warm paper, dark rose ink and Cyrillic type](../DESIGN.md#overview): Cormorant Garamond for display text and dates, and Manrope for controls, subject to local verification. Keep the tactile linen cover, binding, edges, shadows, and restrained rose/sage accents. The invitation's Unfolding Letter visual identity does not require the album to be written as a letter. Generated mockups are inspiration only.
 
+**Cinematic entrance.** After „Преживей историята“, open the cover fully onto the first print and let it settle. Keep the print in view as it expands into the full-viewport chapter and the desk fades. Use the existing 1.4-second opening interval. With reduced motion, hold the closed cover and cut directly to the first print.
+
+**Manual entrance.** After „Отвори албума“, use the same timed cover hinge and let the book settle open before bringing the first reading spread into position. The mounted chapter pages remain available for untimed browsing. With reduced motion, open directly to the first chapter. Escape returns focus to the cover action, including during the opening.
+
 **Manual chapter turns** use restrained directional movement and paper depth. **Cinematic chapter boundaries** return the last photograph to the bound album. Turn the sheet to reveal the next chapter’s opening photograph, then move into that photograph to resume the film. Reduced motion uses a still hold and a cut between chapters. A chapter preview with no following chapter holds its final photograph. Within a chapter, choose editorial techniques that serve its photographs:
 
 | Technique                                | Purpose                                                                                                                                                             |

@@ -10,6 +10,27 @@
   isolation: isolate;
 }
 
+:global([data-story-opening]) [data-opening-picture][data-first-chapter] {
+  z-index: 2;
+
+  :is(h2, header, figcaption, [data-spread-side] > p) {
+    opacity: var(--theater-picture, 0);
+  }
+
+  figure > :first-child {
+    opacity: var(--screen-print, var(--theater-picture, 0));
+  }
+}
+
+:global([data-story-opening]):has(> [data-story-entrance-layer]) .cinemaControls {
+  --text-heading: var(--entrance-ink, #321d24);
+  --text-secondary: var(--text-heading);
+  --color-rose-brown: var(--text-heading);
+  --color-light-rose: color-mix(in srgb, var(--text-heading) 13%, transparent);
+  position: relative;
+  z-index: 3;
+}
+
 .transport button,
 .music {
   min-block-size: var(--control-size);

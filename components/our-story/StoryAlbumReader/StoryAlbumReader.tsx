@@ -5,38 +5,36 @@ import { Button } from '@ui-sdk/react/button';
 import {
   type KeyboardEvent,
   useId,
-  useLayoutEffect,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
 import type { StoryAlbum, StoryImageResolver } from '../content';
 import { StoryPageTurn } from '../StoryPageTurn';
-import {
-  AlbumArrow,
-  AlbumChapterProgress,
-  AlbumPhotoGroups,
-  AlbumReadingRail,
-} from './albumControls';
-import {
-  getReadingSpreads,
-  renderAlbumPage,
-  renderReadingSpread,
-} from './renderAlbumPage';
+import { AlbumChapterProgress, AlbumReadingRail } from './albumControls';
+import { getReadingSpreads, renderReadingSpread } from './renderAlbumPage';
+import { getReaderPages, renderReaderPage } from './renderReaderPage';
 import styles from './StoryAlbumReader.module.css';
+import { StoryBrowseButton } from './StoryBrowseButton';
+import { useReaderFocus } from './useReaderFocus';
 import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
+import { StoryReaderEntrance } from '@/components/our-story/StoryReaderEntrance';
 
 type StoryAlbumReaderProps = {
   album: StoryAlbum;
   previewLabel?: string;
   firstChapterNumber?: number;
   initiallyOpen?: boolean;
+  initialCoverBounds?: DOMRectReadOnly;
   onExit?: () => void;
   resolveLocalImage?: StoryImageResolver;
 };
 
-type Reading = { index: number; step: -1 | 1 | null };
+type Reading = {
+  index: number;
+  step: -1 | 1 | null;
+  opening?: DOMRectReadOnly;
+};
 
 const spreadQuery = '(min-width: 48rem)';
 function subscribeToSpread(onChange: () => void) {
@@ -50,11 +48,14 @@ export function StoryAlbumReader({
   previewLabel,
   firstChapterNumber = 1,
   initiallyOpen = false,
+  initialCoverBounds,
   onExit,
   resolveLocalImage,
 }: StoryAlbumReaderProps) {
   const [reading, setReading] = useState<Reading | null>(
-    initiallyOpen ? { index: 0, step: null } : null,
+    initiallyOpen
+      ? { index: 0, step: null, opening: initialCoverBounds }
+      : null,
   );
   const [backCoverOpen, setBackCoverOpen] = useState(false);
   const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
@@ -63,21 +64,12 @@ export function StoryAlbumReader({
     () => window.matchMedia?.(spreadQuery).matches ?? true,
     () => true,
   );
-  const openButton = useRef<HTMLButtonElement>(null);
-  const lastIndex = useRef<number | null>(null);
   const id = useId();
   const titleId = `${id}-title`;
   const firstPageTitleId = `${titleId}-left`;
   const positionId = `${id}-position`;
 
-  const pages = album.chapters.flatMap((chapter, chapterIndex) =>
-    chapter.pages.map((page) => ({
-      page: page.manualBeats ? { ...page, beats: page.manualBeats } : page,
-      chapterTitle: chapter.title,
-      chapterId: chapter.id,
-      chapterNumber: firstChapterNumber + chapterIndex,
-    })),
-  );
+  const pages = getReaderPages(album, firstChapterNumber);
   const spreads = getReadingSpreads(
     pages.map(({ page }) => page),
     wide,
@@ -97,13 +89,13 @@ export function StoryAlbumReader({
   const hasBackCover = !!album.endpaperTurn && index === pages.length - 1;
   const lastBeat = (current?.page.beats.length ?? 1) - 1;
   const atLastBeat = !!current && photoGroups[current.page.id] === lastBeat;
+  const opening = reading?.opening;
 
-  useLayoutEffect(() => {
-    if (lastIndex.current === index) return;
-    lastIndex.current = index;
-    if (index === null) openButton.current?.focus();
-    else document.getElementById(firstPageTitleId)?.focus();
-  }, [index, firstPageTitleId]);
+  const { shell, openButton, rememberIndex } = useReaderFocus(
+    index,
+    !!opening,
+    firstPageTitleId,
+  );
 
   function turn(direction: -1 | 1) {
     if (backCoverOpen) {
@@ -136,7 +128,7 @@ export function StoryAlbumReader({
     setBackCoverOpen(false);
     setPhotoGroups({});
     setReading({ index: target, step: null });
-    lastIndex.current = target;
+    rememberIndex(target);
   }
 
   function close() {
@@ -151,38 +143,22 @@ export function StoryAlbumReader({
   function renderPage(
     pageIndex: number,
     focus = false,
-    view?: Parameters<typeof renderAlbumPage>[0]['view'],
+    view?: Parameters<typeof renderReaderPage>[0]['view'],
     interactive = focus,
   ) {
     const entry = pages[pageIndex];
-    const { page, chapterTitle } = entry;
-    const chapterPage = page.desktopSpread === 'chapter';
-    const group =
-      photoGroups[page.id] ?? (chapterPage ? 0 : page.beats.length - 1);
-    return renderAlbumPage({
-      ...entry,
+    return renderReaderPage({
+      entry,
       assets: album.assets,
       titleId: focus ? firstPageTitleId : undefined,
       positionId: focus ? positionId : undefined,
       resolveLocalImage,
       view,
-      beatIndex:
-        chapterPage || (!view && !page.desktopSpread) ? group : undefined,
-      inspectPhotos: interactive && !step && !!page.manualBeats,
-      groupControls: interactive &&
-        view !== 'chapter-right' &&
-        (chapterPage || (!view && !page.desktopSpread)) &&
-        page.beats.length > 1 && (
-          <AlbumPhotoGroups
-            title={page.title ?? chapterTitle}
-            index={group}
-            count={page.beats.length}
-            turning={step !== null}
-            select={(index) =>
-              setPhotoGroups((previous) => ({ ...previous, [page.id]: index }))
-            }
-          />
-        ),
+      group: photoGroups[entry.page.id],
+      interactive,
+      turning: step !== null,
+      onSelect: (index) =>
+        setPhotoGroups((previous) => ({ ...previous, [entry.page.id]: index })),
     });
   }
 
@@ -206,14 +182,22 @@ export function StoryAlbumReader({
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    } else if (
+      !opening &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
       event.preventDefault();
       if (!event.repeat) turn(event.key === 'ArrowLeft' ? -1 : 1);
     }
   }
 
   return (
-    <main className={styles.shell} onKeyDown={handleKeyDown}>
+    <main
+      className={styles.shell}
+      ref={shell}
+      tabIndex={opening ? -1 : undefined}
+      onKeyDown={handleKeyDown}
+    >
       <header className={styles.masthead}>
         <p>{cover?.names ?? title}</p>
         {previewLabel && <p>{previewLabel}</p>}
@@ -226,7 +210,11 @@ export function StoryAlbumReader({
             {backCoverOpen ? (
               <StoryBackCover />
             ) : (
-              <div className={styles.book}>
+              <div
+                className={styles.book}
+                inert={!!opening}
+                data-reader-opening={opening ? '' : undefined}
+              >
                 <StoryPageTurn
                   {...renderSpread(spreads[spread], true)}
                   single={!wide}
@@ -245,9 +233,18 @@ export function StoryAlbumReader({
                   remaining={spreads.length - 1 - spread}
                   onFinish={finishTurn}
                 />
+                {opening && (
+                  <StoryReaderEntrance
+                    from={opening}
+                    title={title}
+                    cover={cover}
+                    single={!wide}
+                    onFinish={finishTurn}
+                  />
+                )}
               </div>
             )}
-            <div className={styles.readingControls}>
+            <div className={styles.readingControls} inert={!!opening}>
               <AlbumChapterProgress
                 current={current.chapterNumber}
                 facing={facing?.chapterNumber}
@@ -300,14 +297,14 @@ export function StoryAlbumReader({
             <StoryAlbumCover title={title} cover={cover} titleId={titleId} />
             <div className={styles.entry}>
               {cover && <p>{cover.introduction}</p>}
-              <Button
+              <StoryBrowseButton
                 className={`button-primary ${styles.control}`}
-                ref={openButton}
+                buttonRef={openButton}
                 disabled={!pages.length}
-                onClick={() => setReading({ index: 0, step: null })}
-              >
-                Отвори албума <AlbumArrow />
-              </Button>
+                onOpen={(opening) =>
+                  setReading({ index: 0, step: null, opening })
+                }
+              />
             </div>
           </>
         )}
