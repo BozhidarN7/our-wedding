@@ -33,6 +33,7 @@ type StoryProposalStageProps = {
   settled: boolean;
   selectedPhotoId?: string;
   closing: boolean;
+  film?: ReactNode;
   atmosphere?: ReactNode;
   resolveLocalImage?: StoryImageResolver;
 };
@@ -51,6 +52,7 @@ export function StoryProposalStage({
   settled,
   selectedPhotoId,
   closing,
+  film,
   atmosphere,
   resolveLocalImage,
 }: StoryProposalStageProps) {
@@ -61,13 +63,7 @@ export function StoryProposalStage({
   const still = reducedMotion || settled;
   const hero = !shot;
   const date = hero && !!scene.date;
-  const phase = closing
-    ? 'close'
-    : hero
-      ? date
-        ? 'ring'
-        : 'reveal'
-      : shot.phase;
+  const phase = closing ? 'close' : (shot?.phase ?? (date ? 'ring' : 'reveal'));
   const primary = scene.prints[0].asset;
   const layers = still ? [] : (shot?.layers ?? []);
   const shots = [
@@ -233,6 +229,7 @@ export function StoryProposalStage({
     >
       <div className={styles.atmosphere} aria-hidden="true">
         {atmosphere}
+        {shot && !still && !closing && film}
       </div>
       <h2 className={styles.title}>{scene.chapterTitle}</h2>
       <div className={styles.camera}>

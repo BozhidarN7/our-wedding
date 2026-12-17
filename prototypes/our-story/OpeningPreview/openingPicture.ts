@@ -12,7 +12,6 @@ import type { StoryPlayback } from '@/components/our-story/playbackController';
 
 type OpeningPictureOptions = {
   album: StoryAlbum;
-  prepared?: (src: string) => Promise<boolean> | undefined;
   playback: StoryPlayback;
   snapshot: ReturnType<StoryPlayback['getSnapshot']>;
   timeline: StoryTimeline;
@@ -37,7 +36,6 @@ const paperTurns = [
 
 export function getOpeningPicture({
   album,
-  prepared,
   playback,
   snapshot,
   timeline,
@@ -89,7 +87,6 @@ export function getOpeningPicture({
     scene && handoff && !common.inspecting && !reducedMotion && !flatPaper
       ? {
           ...common,
-          prepared,
           scene,
           landing: handoff.arriving ? undefined : handoff.incoming,
           turn: interval?.kind === 'page-turn' ? handoff.turnId : undefined,
@@ -100,7 +97,6 @@ export function getOpeningPicture({
     scene && home
       ? {
           ...common,
-          prepared,
           landing:
             interval?.kind === 'page-turn'
               ? [...scenes.values()].find(

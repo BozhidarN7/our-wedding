@@ -246,7 +246,7 @@
   text-align: center;
   font: 600 clamp(0.625rem, 2cqh, 0.95rem) / 1.1 var(--font-body);
 }
-.layer figure img[data-ready]:not([hidden]) + span {
+.layer figure img:not([hidden]) + span {
   display: none;
 }
 .layer figcaption {

@@ -61,7 +61,7 @@ const album = {
   ),
 };
 
-function setup(reviewAlbum = album) {
+function setup(reviewAlbum = album, film = false) {
   let now = 0;
   const frames = new Set<() => void>();
   const clock = {
@@ -88,7 +88,12 @@ function setup(reviewAlbum = album) {
     }
   }
   vi.stubGlobal('Image', WarmImage);
-  const resolveLocalImage = (id: string) => ({ src: id, width: 1, height: 1 });
+  const resolveLocalImage = (id: string) => ({
+    src: id,
+    width: 1,
+    height: 1,
+    filmSrc: film ? 'film/' + id : undefined,
+  });
   const hook = renderHook(() =>
     useOpeningPreviewSession({ album: reviewAlbum, clock, resolveLocalImage }),
   );
@@ -349,4 +354,18 @@ test('holds the kitchen through landing, warms comparisons and retains only the 
   expect(media.retained()).toEqual(['a05-bedroom-ready', 'a01-portrait']);
   media.unmount();
   expect(media.retained()).toEqual([]);
+});
+
+test('gives apartment photos priority when navigating directly to Chapter 5', () => {
+  const media = setup(album, true);
+  media.start();
+  media.seek('c05.kitchen-before');
+  const film = () => media.requested().filter((src) => src.startsWith('film/'));
+  expect(media.requested()).toContain('a05-kitchen-before');
+  expect(film()).toHaveLength(0);
+  media.seek('c05.kitchen-comparison');
+  expect(media.requested()).toContain('a05-bedroom-ready');
+  expect(film()).toHaveLength(0);
+  media.seek('c05.bedroom-comparison');
+  expect(film()).toHaveLength(53);
 });

@@ -10,6 +10,7 @@ import {
 } from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
+import { useProposalMedia } from './useProposalMedia';
 import { projectTravelFilm } from '@/components/our-story/travelFilm';
 import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
 import { compileStoryCompositions } from '@/components/our-story/composition';
@@ -21,10 +22,6 @@ import {
   type PlaybackOptions,
   createStoryPlayback,
 } from '@/components/our-story/playbackController';
-import {
-  proposalChapterId,
-  proposalPhotoId,
-} from '@/components/our-story/proposalChapter';
 import { createStoryMusic } from '@/components/our-story/storyMusic';
 import {
   compileTimeline,
@@ -217,18 +214,15 @@ export function useOpeningPreviewSession(
 
   useEffect(() => () => playback.exit(), [playback]);
 
-  const approachingProposal =
-    interval?.chapterId === proposalChapterId ||
-    (interval?.chapterId !== 'c05' &&
-      timeline.pages.some(
-        ({ id, chapterId }) =>
-          id === upcomingPageId && chapterId === proposalChapterId,
-      ));
-  useEffect(() => {
-    if (!approachingProposal) return;
-    const hero = resolveLocalImage?.(proposalPhotoId);
-    if (hero) preload(hero.src);
-  }, [approachingProposal, preload, resolveLocalImage]);
+  useProposalMedia({
+    currentChapter: interval?.chapterId,
+    currentBeat: interval?.id,
+    timeline,
+    upcomingPageId,
+    reducedMotion,
+    preload,
+    resolveLocalImage,
+  });
 
   useEffect(() => {
     if (
@@ -271,7 +265,6 @@ export function useOpeningPreviewSession(
   ]);
 
   const picture = getOpeningPicture({
-    prepared: media?.ready,
     album,
     playback,
     snapshot,

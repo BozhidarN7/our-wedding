@@ -11,6 +11,7 @@ import type {
 } from '@/components/our-story/content';
 import { followStoryAnimation } from '@/components/our-story/followStoryAnimation';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
+import { StoryFilmStrips } from '@/components/our-story/StoryFilmStrips';
 import { StoryAtmosphere } from '@/components/our-story/StoryAtmosphere';
 import { StoryBackCover } from '@/components/our-story/StoryBackCover';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
@@ -278,6 +279,16 @@ export function StoryCinematicBook({
           settled={showSettledBeat}
           selectedPhotoId={inspection?.assetId}
           closing={!!closing}
+          film={
+            chapterPictureStartMs !== undefined &&
+            resolveLocalImage && (
+              <StoryFilmStrips
+                startMs={chapterPictureStartMs}
+                playback={playback}
+                resolveLocalImage={resolveLocalImage}
+              />
+            )
+          }
           atmosphere={
             chapterPictureStartMs !== undefined && (
               <StoryAtmosphere

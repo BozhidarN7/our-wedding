@@ -12,7 +12,12 @@ type ImageAsset = {
     }
 );
 
-export type StoryImageSource = { src: string; width: number; height: number };
+export type StoryImageSource = {
+  src: string;
+  filmSrc?: string;
+  width: number;
+  height: number;
+};
 export type StoryImageResolver = (
   assetId: string,
 ) => StoryImageSource | undefined;

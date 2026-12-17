@@ -1,5 +1,6 @@
 import { existsSync, readFile } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -101,6 +102,7 @@ const reviewImages = [
   ['a05-kitchen-after', 1600, 1200],
   ['a05-bedroom-ready', 1050, 1400],
   ['a05-graduation', 825, 1100],
+  ['a03-june-birthday', 540, 960],
   ['a06-proposal', 1600, 1200],
 ] as const;
 
@@ -113,7 +115,18 @@ export default defineConfig(({ command, isPreview }) => {
           const file = new URL(name, mediaRoot);
           if (!existsSync(file)) return [];
           localFiles.set(`/${name}`, file);
-          return [[id, { src: `${mediaRoute}/${name}`, width, height }]];
+          localFiles.set(`/film/${name}`, file);
+          return [
+            [
+              id,
+              {
+                src: `${mediaRoute}/${name}`,
+                filmSrc: `${mediaRoute}/film/${name}`,
+                width,
+                height,
+              },
+            ],
+          ];
         })
       : [],
   );
@@ -146,10 +159,21 @@ export default defineConfig(({ command, isPreview }) => {
               response.writeHead(404).end();
               return;
             }
-            readFile(file, (error, bytes) => {
+            readFile(file, async (error, bytes) => {
               if (error) {
                 response.writeHead(404).end();
                 return;
+              }
+              if (request.url?.startsWith('/film/')) {
+                try {
+                  bytes = await sharp(bytes)
+                    .resize(420, 420, { fit: 'inside' })
+                    .webp({ quality: 78 })
+                    .toBuffer();
+                } catch {
+                  response.writeHead(404).end();
+                  return;
+                }
               }
               response
                 .writeHead(200, {

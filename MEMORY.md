@@ -1,5 +1,19 @@
 # Project Memory
 
+## Chapter 5 photo loading
+
+- Fixed the false unavailable message after rapid Next navigation. Home prints use the displayed image’s load and error events. Chapter 6 strip requests wait until the bedroom comparison or direct finale entry. The photo selections and timing are unchanged.
+- Local Chrome checked rapid Next navigation, throttled loading, a rejected preload decode and a failed kitchen request. All five available photos displayed and a real request failure kept the Bulgarian fallback. Lint, typecheck, 428 tests with one skipped and standalone build passed. Next, check cold navigation on a physical phone for time to first print.
+
+## Chapter 6 film strips
+
+- The three recap slots between Paris and Vesuvius now show Pompeii, Lugano and Naples. The two kitchen views and finished bedroom occupy the corresponding film-strip slots. Chrome verified the exact dissolve boundaries at 19.070, 19.480, 20.020 and 20.450 s, all 53 strip images loaded and the isolated proposal at 25.260 s on 1440 × 900 and 390 × 844. Lint, typecheck and 427 tests passed with one skipped. Next, review the Naples-to-Vesuvius hand-heart sequence on a phone.
+
+- The private cinematic recap uses all 53 remaining photographs once across three finite strips, including the two previously reserved images. The 93-item narrative inventory and inspection positions are unchanged. The decorative layer brings visual coverage to 95 catalogue items including the note. The strips follow the picture playhead, enter at 2.400 / 3.700 / 4.700 s and fade out by 24.210 s. Proposal at 25.260 s, cover close at 33.760–35.160 s. No audio changes.
+- The local Vite server resizes existing private derivatives in memory. The session warms the film during Chapter 5 or on direct Chapter 6 entry. Only decoded rows appear. Reduced motion and manual reading omit them.
+- Chrome verified five viewport sizes, reduced motion, uninterrupted 390 × 844 playback through the countdown, all 53 images entering without empty frames, replay and pause/resume. Lint, typecheck, 427 tests with one skipped, Next and standalone builds passed. The standalone build retains its chunk-size warning and excludes local photos.
+- Next, review motion and crops at normal speed on physical iPhone Safari, including short landscape and cold entry. Publication approval remains open.
+
 ## Hardcover opening refinement
 
 - Both opening actions share a five-pixel hardcover cross-section, a fixed binding axis, a resisted lift with controlled deceleration, and a delayed lift and settle along the paper edge. The moving cover uncovers the mounted first print as its shadow draws back. On small screens the cinematic spread recenters before the board reaches the desk. The 1.4-second interval, first-print handoff, manual focus and reduced-motion behavior are intact. The opening adds no sound or media.

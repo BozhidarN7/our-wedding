@@ -27,7 +27,6 @@ type StoryHomeStageProps = {
   assets: readonly StoryAsset[];
   playback: StoryPlayback;
   selected?: string;
-  prepared?: (src: string) => Promise<boolean> | undefined;
   reducedMotion: boolean;
   turn?: string;
   resolveLocalImage?: StoryImageResolver;
@@ -46,7 +45,6 @@ export function StoryHomeStage({
   assets,
   playback,
   selected,
-  prepared,
   reducedMotion,
   turn,
   resolveLocalImage,
@@ -123,7 +121,9 @@ export function StoryHomeStage({
             {source && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                {...source}
+                src={source.src}
+                width={source.width}
+                height={source.height}
                 alt=""
                 onError={(e) => {
                   e.currentTarget.hidden = true;
@@ -234,20 +234,9 @@ export function StoryHomeStage({
                         e.currentTarget.hidden = true;
                       }}
                       decoding="sync"
-                      ref={(img) => {
-                        if (!img || img.dataset.ready !== undefined) return;
-                        const show = (decoded: boolean) => {
-                          if (decoded) img.dataset.ready = '';
-                          else img.hidden = true;
-                        };
-                        const warm = prepared?.(source.src);
-                        if (warm) void warm.then(show);
-                        else if (img.decode)
-                          void img.decode().then(
-                            () => show(true),
-                            () => show(false),
-                          );
-                        else img.onload = () => show(true);
+                      onLoad={(e) => {
+                        e.currentTarget.hidden = false;
+                        e.currentTarget.dataset.ready = '';
                       }}
                     />
                   )}
