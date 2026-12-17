@@ -1,7 +1,6 @@
 import { gsap } from 'gsap';
 import {
   addCoverHinge,
-  coverFoldEnd,
   coverLandingStart,
 } from '@/components/our-story/coverHinge';
 import { followStoryAnimation } from '@/components/our-story/followStoryAnimation';
@@ -39,14 +38,24 @@ export function followCoverEntrance(
     return (alignment ??= measureAlignment());
   }
 
-  const roll = addCoverHinge(gsap.timeline({ paused: true }), sheet)
+  const roll = addCoverHinge(gsap.timeline({ paused: true }), book, sheet)
     .fromTo(
       book,
       { '--open-spread': 0 },
-      { '--open-spread': 1, duration: coverFoldEnd, ease: 'power2.inOut' },
-      0,
+      { '--open-spread': 1, duration: 0.42, ease: 'sine.inOut' },
+      0.02,
     )
-    .set(book, { '--paper-visible': 'visible' }, 0.1)
+    .set(book, { '--paper-visible': 'visible' }, 0.035)
+    .fromTo(
+      book,
+      { '--mounted-print-shadow': '#49303b75' },
+      {
+        '--mounted-print-shadow': '#49303b00',
+        duration: 0.16,
+        ease: 'sine.inOut',
+      },
+      coverLandingStart - 0.16,
+    )
     .fromTo(
       layer,
       { opacity: 1 },
@@ -72,8 +81,10 @@ export function followCoverEntrance(
       0.82,
     );
   if (paperPrint && screenPrint) {
+    const printDissolve = 0.06;
+    const printDissolveStart = coverLandingStart - printDissolve;
     roll
-      .fromTo(
+      .set(
         screenPrint,
         {
           transformOrigin: 'top left',
@@ -81,23 +92,30 @@ export function followCoverEntrance(
           y: () => matchPrint().y,
           scaleX: () => matchPrint().scaleX,
           scaleY: () => matchPrint().scaleY,
+          force3D: false,
         },
+        printDissolveStart,
+      )
+      .fromTo(
+        theater,
+        { '--screen-print': 0 },
+        { '--screen-print': 1, duration: printDissolve, ease: 'sine.inOut' },
+        printDissolveStart,
+      )
+      .to(
+        screenPrint,
         {
           x: 0,
           y: 0,
           scaleX: 1,
           scaleY: 1,
-          duration: 0.36,
+          duration: 0.33,
           ease: 'sine.inOut',
-          immediateRender: false,
+          force3D: false,
         },
         coverLandingStart,
       )
-      .set(
-        theater,
-        { '--paper-print': 0, '--screen-print': 1 },
-        coverLandingStart,
-      );
+      .set(theater, { '--paper-print': 0 }, coverLandingStart);
   }
 
   return followStoryAnimation(playback, intervalId, roll);

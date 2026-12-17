@@ -3,10 +3,10 @@
 import { gsap } from 'gsap';
 import { useEffectEvent, useLayoutEffect, useRef } from 'react';
 import styles from './StoryReaderEntrance.module.css';
+import hingeStyles from '@/components/our-story/coverHinge.module.css';
 import type { StoryAlbum } from '@/components/our-story/content';
 import {
   addCoverHinge,
-  coverFoldEnd,
   coverLandingStart,
 } from '@/components/our-story/coverHinge';
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
@@ -82,7 +82,7 @@ export function StoryReaderEntrance({
       window.innerHeight <= 480 && window.innerWidth > window.innerHeight;
     const masthead = book.closest('main')?.querySelector('header');
     const topInset = shortLandscape
-      ? (masthead?.getBoundingClientRect().bottom ?? 0) + 12
+      ? (masthead?.getBoundingClientRect().bottom ?? 0) + 24
       : 12;
     const foldScale = Math.min(
       single ? 0.52 : 1,
@@ -93,6 +93,11 @@ export function StoryReaderEntrance({
       (page.height * foldScale) / 2 + topInset,
       Math.min(from.top + from.height / 2, window.innerHeight * 0.7),
     );
+    const entryScale = shortLandscape
+      ? Math.min(1, (window.innerHeight * 0.64) / from.height)
+      : 1;
+    const initialX = from.left + (from.width * (1 - entryScale)) / 2;
+    const initialY = shortLandscape ? Math.max(topInset, from.top) : from.top;
     const scaleX = from.width / page.width;
     const scaleY = from.height / page.height;
     const pageX = page.left - box.left;
@@ -100,6 +105,7 @@ export function StoryReaderEntrance({
 
     const timeline = addCoverHinge(
       gsap.timeline({ paused: true, onComplete: () => finish() }),
+      book,
       leaf,
     );
     timeline
@@ -112,10 +118,10 @@ export function StoryReaderEntrance({
         book,
         {
           transformOrigin: 'top left',
-          x: from.left - box.left - pageX * scaleX,
-          y: from.top - box.top - pageY * scaleY,
-          scaleX,
-          scaleY,
+          x: initialX - box.left - pageX * scaleX * entryScale,
+          y: initialY - box.top - pageY * scaleY * entryScale,
+          scaleX: scaleX * entryScale,
+          scaleY: scaleY * entryScale,
           '--reading-left-mask': single ? '0%' : '50%',
         },
         {
@@ -124,16 +130,16 @@ export function StoryReaderEntrance({
           scaleX: foldScale,
           scaleY: foldScale,
           '--reading-left-mask': '0%',
-          duration: coverFoldEnd,
-          ease: shortLandscape ? 'power3.out' : 'power2.inOut',
+          duration: 0.42,
+          ease: 'sine.inOut',
         },
-        0,
+        0.02,
       )
-      .set(book, { '--reading-paper': 'visible' }, 0.1)
+      .set(book, { '--reading-paper': 'visible' }, 0.035)
       .to(
         book,
-        { x: 0, y: 0, scale: 1, duration: 0.36, ease: 'sine.inOut' },
-        coverLandingStart,
+        { x: 0, y: 0, scale: 1, duration: 0.25, ease: 'sine.inOut' },
+        0.75,
       )
       .fromTo(
         book,
@@ -143,7 +149,7 @@ export function StoryReaderEntrance({
       )
       .to(
         frame,
-        { opacity: 0, duration: 0.26, ease: 'sine.inOut' },
+        { opacity: 0, duration: 0.11, ease: 'sine.inOut' },
         coverLandingStart,
       )
       .fromTo(
@@ -182,19 +188,27 @@ export function StoryReaderEntrance({
 
   return (
     <div ref={perspective} className={styles.perspective} aria-hidden="true">
-      <div ref={sheet} className={styles.sheet} data-reader-cover-sheet="">
-        <div
-          ref={front}
-          className={styles.face}
-          style={{ width: from.width, height: from.height }}
-        >
-          <StoryAlbumCover
-            title={title}
-            cover={cover}
-            className={styles.cover}
-          />
+      <div
+        ref={sheet}
+        className={`${styles.sheet} ${hingeStyles.board}`}
+        data-reader-cover-sheet=""
+      >
+        <div className={`${styles.face} ${hingeStyles.outer}`}>
+          <div
+            ref={front}
+            className={styles.artwork}
+            style={{ width: from.width, height: from.height }}
+          >
+            <StoryAlbumCover
+              title={title}
+              cover={cover}
+              className={styles.cover}
+            />
+          </div>
         </div>
-        <div className={`${styles.face} ${styles.inside}`} />
+        <div
+          className={`${styles.face} ${styles.inside} ${hingeStyles.lining}`}
+        />
       </div>
     </div>
   );

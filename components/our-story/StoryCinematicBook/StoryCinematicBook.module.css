@@ -55,6 +55,7 @@
 }
 
 .underleaf {
+  composes: paper from '../coverHinge.module.css';
   transform: translateZ(-1px);
 }
 
@@ -73,6 +74,7 @@
 }
 
 .sheet {
+  composes: board from '../coverHinge.module.css';
   position: relative;
   display: grid;
   min-inline-size: 0;
@@ -81,12 +83,14 @@
 }
 
 .front {
+  composes: outer from '../coverHinge.module.css';
   display: grid;
   min-inline-size: 0;
   backface-visibility: hidden;
 }
 
 .back {
+  composes: lining from '../coverHinge.module.css';
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
@@ -111,6 +115,10 @@
   --opening-leaf-height: clamp(18rem, 95vw, 27rem);
   translate: calc(50% * var(--spread-scale) * var(--open-spread)) 0;
   scale: calc(1 - (1 - var(--spread-scale)) * var(--open-spread));
+}
+
+.book[data-opening-spread] .front {
+  position: relative;
 }
 
 .book[data-opening-spread] .underleaf {
@@ -140,12 +148,6 @@
 .book[data-opening-spread] .underleaf figure {
   inline-size: 100%;
   opacity: var(--paper-print, 1);
-}
-
-.book[data-opening-spread] .shade {
-  position: absolute;
-  inset: 0;
-  opacity: 0.65;
 }
 
 .book[data-opening-spread] .back {

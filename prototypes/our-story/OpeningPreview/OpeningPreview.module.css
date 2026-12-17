@@ -22,7 +22,8 @@
   }
 }
 
-:global([data-story-opening]):has(> [data-story-entrance-layer]) .cinemaControls {
+:global([data-story-opening]):has(> [data-story-entrance-layer])
+  .cinemaControls {
   --text-heading: var(--entrance-ink, #321d24);
   --text-secondary: var(--text-heading);
   --color-rose-brown: var(--text-heading);

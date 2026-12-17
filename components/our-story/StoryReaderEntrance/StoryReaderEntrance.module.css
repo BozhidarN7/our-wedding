@@ -22,6 +22,10 @@
   backface-visibility: hidden;
 }
 
+.artwork {
+  display: grid;
+}
+
 .face .cover {
   inline-size: 100%;
   min-block-size: 0;
@@ -33,7 +37,6 @@
   border-radius: 0.24rem 0 0 0.3rem;
   background:
     linear-gradient(270deg, #80604832, transparent 1.6rem), var(--page);
-  transform: rotateY(180deg);
 }
 
 @media (max-width: 47.99rem) {

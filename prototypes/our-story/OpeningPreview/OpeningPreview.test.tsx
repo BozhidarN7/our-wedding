@@ -1233,11 +1233,25 @@ it('settles the cover before the theater handoff and follows the paused position
     '[data-first-chapter] [data-asset]',
   );
 
-  advance(810);
+  advance(450);
+  expect(
+    parseFloat(spread.style.getPropertyValue('--opening-paper-angle')),
+  ).toBeLessThan(-2);
+  expect(
+    Number(spread.style.getPropertyValue('--opening-shadow')),
+  ).toBeGreaterThan(0.5);
+  advance(360);
   expect(spread.style.getPropertyValue('--open-spread')).toBe('1');
   expect(layer.style.opacity).toBe('1');
   expect(assets(spread)).toEqual(['a01-note']);
-  advance(350);
+  advance(70);
+  expect(spread.style.getPropertyValue('--opening-paper-angle')).toBe('0deg');
+  expect(spread.style.getPropertyValue('--opening-sheet-rise')).toBe('0px');
+  expect(layer.style.opacity).toBe('1');
+  const printDissolve = Number(main().style.getPropertyValue('--screen-print'));
+  expect(printDissolve).toBeGreaterThan(0);
+  expect(printDissolve).toBeLessThan(1);
+  advance(280);
   expect(main().style.getPropertyValue('--paper-print')).toBe('0');
   expect(main().style.getPropertyValue('--screen-print')).toBe('1');
   expect(Number(layer.style.opacity)).toBeGreaterThan(0);

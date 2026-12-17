@@ -1,0 +1,111 @@
+:is([data-opening-spread], [data-reader-opening]) .board {
+  --board-half-depth: 2.5px;
+  --board-depth: calc(2 * var(--board-half-depth));
+}
+
+/* Wrap the fore edge and foot around the board's two parallel faces. */
+:is([data-opening-spread], [data-reader-opening]) .board::before,
+:is([data-opening-spread], [data-reader-opening]) .board::after {
+  position: absolute;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    var(--cloth-dark),
+    var(--cloth) 55%,
+    #a4787c
+  );
+  opacity: var(--cover-lift, 0);
+  pointer-events: none;
+  content: '';
+}
+
+:is([data-opening-spread], [data-reader-opening]) .board::before {
+  inset-block: 0.2rem;
+  inset-inline-end: calc(-1 * var(--board-half-depth));
+  inline-size: var(--board-depth);
+  transform: rotateY(90deg);
+}
+
+:is([data-opening-spread], [data-reader-opening]) .board::after {
+  inset-block-end: calc(-1 * var(--board-half-depth));
+  inset-inline: 0.16rem;
+  block-size: var(--board-depth);
+  background: linear-gradient(0deg, var(--cloth-dark), var(--cloth) 80%);
+  transform: rotateX(90deg);
+}
+
+:is([data-opening-spread], [data-reader-opening]) .board > .outer {
+  transform: translateZ(var(--board-half-depth));
+}
+
+:is([data-opening-spread], [data-reader-opening]) .board > .lining {
+  transform: rotateY(180deg) translateZ(var(--board-half-depth));
+}
+
+:is([data-opening-spread], [data-reader-opening])
+  .outer
+  [data-story-album-cover] {
+  --original-edge: calc(100% * (1 - var(--cover-lift, 0)));
+  rotate: calc(-2deg * (1 - var(--cover-lift, 0)));
+  box-shadow:
+    inset 0 0 2px 1px #ecd2bb63,
+    4px 6px 0 -1px
+      color-mix(in srgb, var(--paper-edge) var(--original-edge), transparent),
+    6px 9px 0 -1px
+      color-mix(in srgb, var(--cloth-dark) var(--original-edge), transparent),
+    10px 18px 23px -9px
+      color-mix(in srgb, #49303b65 var(--original-edge), transparent);
+}
+
+:is([data-opening-spread], [data-reader-opening]) :is(.outer, .lining)::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #ffe0af37, transparent 64%);
+  opacity: var(--cover-light, 0);
+  pointer-events: none;
+  content: '';
+}
+
+:is([data-opening-spread], [data-reader-opening]) .lining::after {
+  background: linear-gradient(285deg, #69413242, transparent 48%, #fff8df28);
+}
+
+:is([data-opening-spread], [data-reader-opening])
+  :is(.paper, [data-page-turn-stage] > [data-book-side='right']) {
+  --sheet-rise: var(--opening-sheet-rise, 0px);
+  transform-origin: left center;
+  transform: translateZ(-3.5px) rotateY(var(--opening-paper-angle, 0deg));
+}
+
+:is([data-opening-spread], [data-reader-opening])
+  :is(.paper, [data-page-turn-stage] > [data-book-side='right'])::before,
+:is([data-opening-spread], [data-reader-opening])
+  :is(.paper, [data-page-turn-stage] > [data-book-side='right'])::after {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  content: '';
+}
+
+/* The signature opens at the fore edge. The gutter stays sewn in place. */
+:is([data-opening-spread], [data-reader-opening])
+  :is(.paper, [data-page-turn-stage] > [data-book-side='right'])::before {
+  inset: auto 0 -3px 0;
+  block-size: calc(3px + var(--sheet-rise));
+  border-end-end-radius: 42% calc(1px + var(--sheet-rise));
+  background:
+    linear-gradient(178deg, transparent 40%, #a5877045 55%, transparent 72%),
+    linear-gradient(to bottom, var(--page), var(--paper-edge));
+  opacity: var(--opening-paper-edge, 0);
+}
+
+:is([data-opening-spread], [data-reader-opening])
+  :is(.paper, [data-page-turn-stage] > [data-book-side='right'])::after {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #432427b0, #62433454 36%, transparent 95%);
+  transform: scaleX(var(--opening-shadow-reach, 1));
+  transform-origin: left center;
+  opacity: var(--opening-shadow, 0);
+}

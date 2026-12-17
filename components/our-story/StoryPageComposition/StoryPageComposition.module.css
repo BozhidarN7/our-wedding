@@ -476,7 +476,7 @@
   );
   block-size: auto;
   aspect-ratio: 3 / 2;
-  box-shadow: 0 4px 12px -6px #49303b75;
+  box-shadow: 0 4px 12px -6px var(--mounted-print-shadow, #49303b75);
 }
 
 :global([data-story-opening]) .noteCaption .transcript {

@@ -1,5 +1,11 @@
 # Project Memory
 
+## Hardcover opening refinement
+
+- Both opening actions share a five-pixel hardcover cross-section, a fixed binding axis, a resisted lift with controlled deceleration, and a delayed lift and settle along the paper edge. The moving cover uncovers the mounted first print as its shadow draws back. On small screens the cinematic spread recenters before the board reaches the desk. The 1.4-second interval, first-print handoff, manual focus and reduced-motion behavior are intact. The opening adds no sound or media.
+- Local Chrome checked the cinematic and manual sequences at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390, plus the reduced-motion paths at 390 × 844. The checks covered first-print alignment, early reframing to keep the manual cover in bounds, the manual reading handoff and Escape focus return. The cinematic check recorded zero calls to play audio. Lint, typecheck, 425 tests with one skipped, Next build and standalone Vite build passed. On cold reduced-motion manual entry, the transcript is visible while the archival image loads.
+- Next, run the two openings from `npm run prototype:story` on a physical iPhone in Safari, including short landscape, to check the cover’s edge and paper separation at normal speed.
+
 ## Close album button
 
 - The original cinematic ending leaves its fullscreen presentation and lands on the live countdown. The weighted hardcover animation runs on „Затвори албума“ in cinematic and manual reading. An open spread closes onto a layered paper block. From the countdown, the closed book turns over to its front cover. Manual reading and the countdown keep the close on the album desk, with the viewport backdrop reserved for an already active cinematic scene. The animation hands back to the entry controls and restores focus. Reduced motion closes directly. No audio was added.

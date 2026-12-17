@@ -120,6 +120,8 @@ Model: H×h + S×s + M×m + ceil(G/k)×g + (P−1)×t + E; H/S/M/G are role coun
 
 **The Living Album.** Inherit [warm paper, dark rose ink and Cyrillic type](../DESIGN.md#overview): Cormorant Garamond for display text and dates, and Manrope for controls, subject to local verification. Keep the tactile linen cover, binding, edges, shadows, and restrained rose/sage accents. The invitation's Unfolding Letter visual identity does not require the album to be written as a letter. Generated mockups are inspiration only.
 
+**Opening motion.** Use the same silent hardcover motion for both entry actions. The board turns about the binding with a visible edge, the top paper lifts slightly before settling into the block, and the cover shadow draws back as the first print is uncovered. Let the book come to rest before transitioning into the chapter.
+
 **Cinematic entrance.** After „Преживей историята“, open the cover fully onto the first print and let it settle. Keep the print in view as it expands into the full-viewport chapter and the desk fades. Use the existing 1.4-second opening interval. With reduced motion, hold the closed cover and cut directly to the first print.
 
 **Manual entrance.** After „Отвори албума“, use the same timed cover hinge and let the book settle open before bringing the first reading spread into position. The mounted chapter pages remain available for untimed browsing. With reduced motion, open directly to the first chapter. Escape returns focus to the cover action, including during the opening.
