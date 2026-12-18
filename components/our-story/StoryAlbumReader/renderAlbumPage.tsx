@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { StoryAlbum, StoryImageResolver, StoryPage } from '../content';
 import styles from './StoryAlbumReader.module.css';
-import { StoryManualPhoto } from '@/components/our-story/StoryManualPhoto';
 
 export function getReadingSpreads(pages: readonly StoryPage[], wide: boolean) {
   const spreads: { start: number; facing?: number }[] = [];
@@ -31,7 +30,6 @@ type AlbumPageProps = {
     | 'chapter-right';
   beatIndex?: number;
   groupControls?: ReactNode;
-  inspectPhotos?: boolean;
 };
 
 export function renderReadingSpread(
@@ -88,7 +86,6 @@ export function renderAlbumPage({
   view,
   beatIndex,
   groupControls,
-  inspectPhotos,
 }: AlbumPageProps) {
   const beat = page.beats.at(view === 'first-photo' ? 0 : (beatIndex ?? -1));
   const date = beat?.date === undefined ? page.date : beat.date;
@@ -262,18 +259,7 @@ export function renderAlbumPage({
                 data-asset={asset.id}
                 key={asset.id}
               >
-                {inspectPhotos && asset.kind === 'photo' ? (
-                  <StoryManualPhoto
-                    source={source}
-                    description={asset.description}
-                    placeholder={placeholder}
-                    exposureClassName={styles.exposure}
-                  >
-                    {exposure}
-                  </StoryManualPhoto>
-                ) : (
-                  <div className={styles.exposure}>{exposure}</div>
-                )}
+                <div className={styles.exposure}>{exposure}</div>
                 {(asset.printLabel || !source) && (
                   <figcaption>
                     {asset.printLabel ?? asset.description}

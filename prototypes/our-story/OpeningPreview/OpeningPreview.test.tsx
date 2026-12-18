@@ -4,7 +4,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -31,6 +30,13 @@ import {
 } from '../reunionReviewAlbum';
 import { reviewThroughTravel, travelReviewAlbum } from '../travelReviewAlbum';
 import { OpeningPreview } from './OpeningPreview';
+import {
+  april,
+  devin,
+  graduations,
+  proms,
+  twoWeeks,
+} from '@/components/our-story/reunionFilm';
 import { projectTravelFilm } from '@/components/our-story/travelFilm';
 import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
 import type { StoryAlbum } from '@/components/our-story/content';
@@ -1537,56 +1543,70 @@ it.each([false, true])(
   },
 );
 
-it('keeps the manual reunion on a spread with grouped, untimed photos', async () => {
-  viewport(true);
-  renderPreview({ album: reunionReviewAlbum, firstChapterNumber: 2 });
-  click(browse);
-  const heading = screen.getByRole('heading', { name: 'Отново заедно' });
-  expect(
-    main().querySelector('[data-book-side="left"] article > p')?.textContent,
-  ).toBe('Беше прекрасно да се видим отново след месец разделени заради ковид');
-  expect(assets(main())).toEqual(['a02-snow']);
-  const trigger = screen.getByRole('button', {
-    name: /Разгледай снимката:.*снега/,
-  });
-  const popoverStyle = document.createElement('style');
-  popoverStyle.textContent = '[popover] { display: block !important }';
-  document.head.append(popoverStyle);
-  Object.defineProperty(Element.prototype, 'getAnimations', {
-    configurable: true,
-    value: () => [],
-  });
-  try {
-    trigger.focus();
+it.each([true, false])(
+  'turns the eight reunion spreads into Chapter 3 and back (desktop: %s)',
+  async (desktop) => {
+    viewport(desktop);
+    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    click(browse);
     const agent = createAgent();
     await act(async () => {
       const result = await agent.act({
-        steps: [{ ref: trigger.getAttribute('aria-label')!, action: 'press' }],
+        steps: [{ ref: 'Отначало: Отново заедно', action: 'press' }],
       });
       expect(result.ok, result.error?.message).toBe(true);
     });
-    const detail = await screen.findByRole('dialog', { name: /снега/ });
-    fireEvent.click(
-      within(detail).getByRole('button', { name: 'Затвори снимката' }),
-    );
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(document.activeElement).toBe(trigger);
-  } finally {
-    Reflect.deleteProperty(Element.prototype, 'getAnimations');
-    popoverStyle.remove();
-  }
-  click('Следваща снимка или група');
-  expect(assets(main())).toEqual(['a02-forehead']);
-  click('Следваща снимка или група');
-  expect(assets(main())).toEqual(['a02-hearts', 'a02-pizza', 'a02-forehead']);
-  const recovered = new Set(['a02-snow', ...assets(main())]);
-  for (let index = 3; index < 14; index++) {
-    click('Следваща снимка или група');
-    assets(main()).forEach((asset) => recovered.add(asset));
-  }
-  expect(recovered.size).toBe(23);
-  expect(screen.getByRole('heading', { name: 'Отново заедно' })).toBe(heading);
-});
+    const spreads = [
+      [[], ['a02-snow']],
+      [['a02-forehead'], ['a02-hearts', 'a02-pizza']],
+      [['a02-prom'], ['a03-prom-mirror', 'a03-prom-fountain']],
+      [['a03-prom-portrait'], ['a03-prom-rail', 'a03-prom-hands']],
+      [
+        ['a03-school-mirror', 'a03-school-evergreen'],
+        ['a03-diploma', 'a05-graduation'],
+      ],
+      [['a03-devin-boardwalk'], ['a03-devin-ridge', 'a03-devin-trail']],
+      [['a03-devin-kiss'], ['a03-devin-tree', 'a03-devin-lookout']],
+      [['a03-devin-valley', 'a03-devin-gorge'], ['a02-devin-platform']],
+    ];
+    const mounted = () =>
+      Array.from(main().querySelectorAll('[data-memory]'), (page) =>
+        Array.from(
+          page.querySelectorAll('button[data-asset]:enabled'),
+          (print) => print.getAttribute('data-asset'),
+        ),
+      );
+    for (const [index, pair] of spreads.entries()) {
+      if (index) click('Напред');
+      expect(mounted()).toEqual(pair);
+      expect(screen.queryByLabelText('Следваща снимка или група')).toBeNull();
+      expect(
+        screen.queryByRole('heading', { name: 'Отново заедно' }) !== null,
+      ).toBe(index === 0);
+      expect(main().querySelector('[data-memory] p')?.textContent).toBe(
+        [
+          april,
+          twoWeeks,
+          proms,
+          undefined,
+          graduations,
+          devin,
+          undefined,
+          undefined,
+        ][index],
+      );
+      expect(
+        screen.getByLabelText('Страница ' + (12 + index * 2)),
+      ).toBeTruthy();
+    }
+    click('Напред');
+    expect(screen.getByRole('heading', { name: 'Приключения' })).toBeTruthy();
+    click('Назад');
+    expect(mounted()).toEqual(spreads.at(-1));
+    click('Отначало: Отново заедно');
+    expect(mounted()).toEqual(spreads[0]);
+  },
+);
 
 it('restores a paused boardwalk frame after inspection and holds the platform until the Chapter 3 cut', () => {
   viewport(false, false);
@@ -1656,7 +1676,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
   ]);
   expect(captions).toEqual(new Set(Object.values(firstMemoriesCaptions)));
   click('Напред');
-  expect(prints()).toEqual([]);
+  expect(prints()).toEqual(['a02-snow']);
   click('Назад');
   expect(prints()).toEqual(seen.slice(-4));
   click('Отначало: Първи спомени');

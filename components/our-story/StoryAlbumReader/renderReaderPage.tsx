@@ -1,6 +1,6 @@
 import type { Drag } from './usePageDrag';
 import { MemoryPage } from './MemoryPage';
-import { memorySpreads } from './memorySpreads';
+import { spreadsByPage } from './memorySpreads';
 import { AlbumPhotoGroups } from './albumControls';
 import { getReadingSpreads, renderAlbumPage } from './renderAlbumPage';
 import type { StoryAlbum } from '@/components/our-story/content';
@@ -9,12 +9,12 @@ export function getReaderPages(album: StoryAlbum, firstChapterNumber: number) {
   return album.chapters.flatMap((chapter, chapterIndex) =>
     chapter.pages.flatMap((page) => {
       const layouts =
-        page.id === 'c01' && page.desktopSpread === 'chapter'
-          ? memorySpreads
+        page.desktopSpread === 'chapter'
+          ? (spreadsByPage.get(page.id) ?? [undefined])
           : [undefined];
       return layouts.map((memory) => ({
         memory,
-        page: page.manualBeats ? { ...page, beats: page.manualBeats } : page,
+        page,
         chapterTitle: chapter.title,
         chapterId: chapter.id,
         chapterNumber: firstChapterNumber + chapterIndex,
@@ -64,7 +64,6 @@ function renderReaderPage({
     ...entry,
     ...options,
     beatIndex: supportsGroups ? index : undefined,
-    inspectPhotos: interactive && !turning && !!page.manualBeats,
     groupControls: interactive &&
       view !== 'chapter-right' &&
       supportsGroups &&

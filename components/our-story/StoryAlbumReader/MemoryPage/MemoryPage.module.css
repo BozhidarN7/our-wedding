@@ -47,7 +47,7 @@
   top: 83%;
   transform: translateY(-30%);
 }
-.page[data-memory='beginning'] p {
+.page header ~ p {
   top: 56%;
   transform: none;
 }
@@ -184,6 +184,9 @@
   .page p {
     font-size: 0.86rem;
     top: 85%;
+  }
+  .page:is([data-memory='two-weeks'], [data-memory='graduations']) p {
+    top: 81%;
   }
   .page h2 {
     font-size: 2rem;

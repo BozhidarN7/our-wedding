@@ -1,3 +1,11 @@
+import {
+  april,
+  devin,
+  graduations,
+  proms,
+  twoWeeks,
+} from '@/components/our-story/reunionFilm';
+
 type Mount = 'white' | 'ivory' | 'bare' | 'instant';
 // Centre and bounding box in page percentages. Narrow pages can recompose a print.
 type Placement = readonly [
@@ -15,14 +23,17 @@ type Print = readonly [
 ];
 export type MemorySpread = {
   id: string;
+  chapter?: string;
   caption?: string;
+  captionSide?: 'right';
   left: readonly Print[];
   right: readonly Print[];
 };
 
-export const memorySpreads: readonly MemorySpread[] = [
+const firstMemories: readonly MemorySpread[] = [
   {
     id: 'beginning',
+    chapter: 'I',
     caption: 'Анонимната бележка, от която започна всичко',
     left: [],
     right: [['a01-note', 'ivory', [50, 42, 87, 58, -2]]],
@@ -70,3 +81,129 @@ export const memorySpreads: readonly MemorySpread[] = [
     ],
   },
 ];
+
+const reunion: readonly MemorySpread[] = [
+  {
+    id: 'reunion',
+    chapter: 'II',
+    caption: april,
+    left: [],
+    right: [['a02-snow', 'ivory', [50, 49, 88, 82, -1.2]]],
+  },
+  {
+    id: 'two-weeks',
+    caption: twoWeeks,
+    left: [
+      [
+        'a02-forehead',
+        'instant',
+        [50, 39, 81, 65, -1.7],
+        [50, 35, 81, 58, -1.7],
+      ],
+    ],
+    right: [
+      ['a02-hearts', 'white', [39, 35, 48, 57, 1.4], [45, 33, 81, 51, 1.4]],
+      ['a02-pizza', 'bare', [57, 77, 70, 30, -1.8], [52, 73, 86, 30, -1.8]],
+    ],
+  },
+  {
+    id: 'proms',
+    caption: proms,
+    left: [
+      ['a02-prom', 'ivory', [50, 41, 80, 69, -0.6], [50, 38, 85, 62, -0.6]],
+    ],
+    right: [
+      ['a03-prom-mirror', 'white', [32, 32, 49, 48, -1], [46, 26, 81, 41, -1]],
+      ['a03-prom-fountain', 'bare', [68, 68, 49, 48, 1], [54, 70, 81, 41, 1]],
+    ],
+  },
+  {
+    id: 'dress',
+    left: [['a03-prom-portrait', 'bare', [50, 49, 88, 84, 0]]],
+    right: [
+      ['a03-prom-rail', 'bare', [28, 41, 41, 70, 0], [47, 26, 81, 41, 0]],
+      ['a03-prom-hands', 'ivory', [72, 58, 41, 70, 1], [53, 70, 81, 41, 1]],
+    ],
+  },
+  {
+    id: 'graduations',
+    caption: graduations,
+    captionSide: 'right',
+    left: [
+      [
+        'a03-school-mirror',
+        'white',
+        [32, 32, 48, 48, -1.3],
+        [45, 26, 81, 41, -1],
+      ],
+      [
+        'a03-school-evergreen',
+        'bare',
+        [68, 68, 48, 48, 1.6],
+        [54, 70, 81, 41, 1],
+      ],
+    ],
+    right: [
+      ['a03-diploma', 'white', [28, 38, 40, 58, -0.8], [40, 20, 74, 30, -1]],
+      ['a05-graduation', 'white', [72, 45, 40, 58, 0.8], [60, 52, 74, 30, 1]],
+    ],
+  },
+  {
+    id: 'devin',
+    caption: devin,
+    left: [
+      [
+        'a03-devin-boardwalk',
+        'ivory',
+        [50, 41, 81, 68, -1.2],
+        [50, 38, 86, 60, -1],
+      ],
+    ],
+    right: [
+      [
+        'a03-devin-ridge',
+        'white',
+        [45, 28, 74, 41, 1.6],
+        [48, 30, 84, 37, 1.5],
+      ],
+      [
+        'a03-devin-trail',
+        'bare',
+        [56, 71, 73, 41, -1.7],
+        [52, 69, 84, 37, -1.5],
+      ],
+    ],
+  },
+  {
+    id: 'branches',
+    left: [['a03-devin-kiss', 'white', [50, 49, 85, 82, -1]]],
+    right: [
+      [
+        'a03-devin-tree',
+        'bare',
+        [41, 31, 62, 50, -1.6],
+        [46, 31, 83, 47, -1.6],
+      ],
+      [
+        'a03-devin-lookout',
+        'ivory',
+        [55, 75, 74, 32, 1.4],
+        [52, 73, 86, 30, 1.4],
+      ],
+    ],
+  },
+  {
+    id: 'platform',
+    left: [
+      ['a03-devin-valley', 'bare', [30, 34, 44, 55, 0], [46, 26, 82, 41, 0]],
+      ['a03-devin-gorge', 'white', [70, 65, 44, 55, -1], [54, 70, 82, 41, -1]],
+    ],
+    right: [['a02-devin-platform', 'ivory', [50, 49, 88, 85, 0]]],
+  },
+];
+
+export const spreadsByPage = new Map([
+  ['c01', firstMemories],
+  ['c02', reunion],
+]);
+export const memorySpreads = Array.from(spreadsByPage.values()).flat();

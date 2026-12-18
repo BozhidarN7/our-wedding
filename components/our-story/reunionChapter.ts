@@ -1,17 +1,5 @@
-import type {
-  StoryAsset,
-  StoryBeat,
-  StoryChapter,
-  StoryPrint,
-} from './content';
-import {
-  april,
-  devin,
-  graduations,
-  proms,
-  reunionFilmBeats,
-  twoWeeks,
-} from './reunionFilm';
+import type { StoryAsset, StoryChapter } from './content';
+import { reunionFilmBeats } from './reunionFilm';
 
 const photo = (id: string, description: string): StoryAsset => ({
   id,
@@ -63,37 +51,6 @@ export const reunionAssets = Object.entries(descriptions).map(
   ([id, description]) => photo(id, description),
 );
 
-function print(
-  assetId: keyof typeof descriptions,
-  role: 'hero' | 'supporting' | 'collective',
-): StoryPrint {
-  return { assetId, role, inspect: true };
-}
-
-const heldHero = (assetId: keyof typeof descriptions): StoryPrint => ({
-  assetId,
-  role: 'hero',
-});
-
-function beat(
-  id: string,
-  durationMs: number,
-  caption: string,
-  layout: 'single' | 'scrapbook' | 'hero-with-support',
-  leftPrints: number,
-  ...prints: StoryPrint[]
-): StoryBeat {
-  return {
-    id: `c02.${id}`,
-    durationMs,
-    caption,
-    composition: { layout, prints },
-    leftPrints,
-    revealMs: 480,
-    reducedMotion: 'fade',
-  };
-}
-
 export const reunionOutgoingTurn = {
   id: 'c02.turn',
   durationMs: 800,
@@ -108,128 +65,6 @@ export const reunionChapter = {
       id: 'c02',
       desktopSpread: 'chapter',
       beats: reunionFilmBeats,
-      manualBeats: [
-        beat('april.snow', 7000, april, 'single', 0, print('a02-snow', 'hero')),
-        beat(
-          'may.forehead',
-          2000,
-          twoWeeks,
-          'hero-with-support',
-          0,
-          print('a02-forehead', 'hero'),
-        ),
-        beat(
-          'may.together',
-          5000,
-          twoWeeks,
-          'hero-with-support',
-          2,
-          print('a02-hearts', 'supporting'),
-          print('a02-pizza', 'supporting'),
-          heldHero('a02-forehead'),
-        ),
-        beat(
-          'proms.bozhidar',
-          2400,
-          proms,
-          'single',
-          0,
-          print('a02-prom', 'hero'),
-        ),
-        beat(
-          'proms.fountain',
-          4800,
-          proms,
-          'hero-with-support',
-          1,
-          print('a03-prom-mirror', 'supporting'),
-          print('a03-prom-fountain', 'hero'),
-        ),
-        beat(
-          'proms.hands',
-          4800,
-          proms,
-          'hero-with-support',
-          1,
-          print('a03-prom-rail', 'supporting'),
-          print('a03-prom-hands', 'hero'),
-        ),
-        beat(
-          'proms.dress',
-          4400,
-          proms,
-          'single',
-          0,
-          print('a03-prom-portrait', 'hero'),
-        ),
-        beat(
-          'graduations.last-day',
-          3000,
-          graduations,
-          'scrapbook',
-          1,
-          print('a03-school-mirror', 'collective'),
-          print('a03-school-evergreen', 'collective'),
-        ),
-        beat(
-          'graduations.diplomas',
-          4000,
-          graduations,
-          'scrapbook',
-          1,
-          print('a03-diploma', 'collective'),
-          print('a05-graduation', 'collective'),
-        ),
-        beat(
-          'devin.boardwalk',
-          5000,
-          devin,
-          'hero-with-support',
-          0,
-          print('a03-devin-boardwalk', 'hero'),
-        ),
-        beat(
-          'devin.paths',
-          3300,
-          devin,
-          'hero-with-support',
-          2,
-          print('a03-devin-ridge', 'supporting'),
-          print('a03-devin-trail', 'supporting'),
-          heldHero('a03-devin-boardwalk'),
-        ),
-        {
-          ...beat(
-            'devin.lookouts',
-            3300,
-            devin,
-            'scrapbook',
-            1,
-            print('a03-devin-kiss', 'collective'),
-            print('a03-devin-tree', 'collective'),
-            print('a03-devin-lookout', 'collective'),
-          ),
-          transition: 'cut',
-        },
-        beat(
-          'devin.valley',
-          5000,
-          devin,
-          'hero-with-support',
-          0,
-          print('a03-devin-valley', 'hero'),
-        ),
-        beat(
-          'devin.gorge',
-          3000,
-          devin,
-          'hero-with-support',
-          2,
-          print('a03-devin-gorge', 'supporting'),
-          print('a02-devin-platform', 'supporting'),
-          heldHero('a03-devin-valley'),
-        ),
-      ],
     },
   ],
 } as const satisfies StoryChapter;

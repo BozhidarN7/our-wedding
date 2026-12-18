@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 2 manual spreads
+
+- Pages 11–26 now follow the five Chapter 1 spreads using the same reader, print lift and turn. The [manual sequence](docs/our-story-prd.md#chapter-2-picture-order) covers all 23 photographs once with five captions. Chapters 3–6 keep their photo groups.
+- Chrome checked eight spreads at widths 320, 390, 430, 550, 568, 768, 844 and 1440, including reduced motion. Verified all 23 keyboard lifts, focus and return geometry at 390 and 1440, both chapter boundaries, corner clicks, drag cancellation and completion, emulated swipe and rotation. Film comparison across 42 samples per viewport matched at 390 with negligible pixel variation at 1440. Timing and audio unchanged.
+- Lint, typecheck, Next and standalone builds passed. Vitest passed 435 with one skipped. Vite reported a PostCSS source warning. Next, check the short landscape captions, drag reversal and focus return on physical iPhone Safari with VoiceOver. Publication approval remains open.
+
 ## Chapter 2 private review
 
 - The [cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) replaces the old May and Devin layouts. The snow panels reunite at 3.650 s. Hearts, meal and forehead kiss lead into paired prom portraits and a cut between diploma folders. The gorge opens to the valley and the platform rests before the paper return. The shared projection measures the resting frame for the two Chapter 2 targets. All 23 photo positions and five captions remain available. Manual groups and audio are unchanged.

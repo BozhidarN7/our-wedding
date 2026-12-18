@@ -30,7 +30,7 @@ export function MemoryPage({
 }: Props) {
   const number = memorySpreads.indexOf(spread) * 2 + (right ? 2 : 1);
   const { dialog, lift, animate } = usePrintLift();
-  const beginning = spread.id === 'beginning';
+  const showCaption = right === (spread.captionSide === 'right');
   return (
     <article
       className={styles.page}
@@ -41,9 +41,9 @@ export function MemoryPage({
       tabIndex={titleId ? -1 : undefined}
       aria-describedby={positionId}
     >
-      {!right && beginning && (
+      {!right && spread.chapter && (
         <header>
-          <small>Глава I</small>
+          <small>Глава {spread.chapter}</small>
           <h2>{title}</h2>
         </header>
       )}
@@ -97,8 +97,8 @@ export function MemoryPage({
           </button>
         );
       })}
-      {!right && spread.caption && <p>{spread.caption}</p>}
-      {right && beginning && (
+      {showCaption && spread.caption && <p>{spread.caption}</p>}
+      {right && spread.id === 'beginning' && (
         <blockquote>
           {assets.map((a) =>
             a.id === 'a01-note' && a.kind === 'artifact' ? a.transcript : null,
