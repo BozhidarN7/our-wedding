@@ -195,6 +195,7 @@ export default defineConfig(({ command, isPreview }) => {
       host: '127.0.0.1',
       port: 4173,
       strictPort: true,
+      allowedHosts: ['80dd-78-130-181-153.ngrok-free.app'],
       cors: false,
       fs: {
         allow: [

@@ -1,7 +1,7 @@
 'use client';
 
 import { gsap } from 'gsap';
-import { useId, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react';
 import { followCoverEntrance } from './followCoverEntrance';
 import styles from './StoryCinematicBook.module.css';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
@@ -22,6 +22,7 @@ import {
 } from '@/components/our-story/proposalChapter';
 import { StoryProposalStage } from '@/components/our-story/StoryProposalStage';
 import { reunionFilmShots } from '@/components/our-story/reunionFilm';
+import { StoryMemoriesStage } from '@/components/our-story/StoryMemoriesStage';
 import { StoryReunionStage } from '@/components/our-story/StoryReunionStage';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
 
@@ -35,7 +36,7 @@ type StoryCinematicBookProps = {
   reducedMotion?: boolean;
   chapterPictureStartMs?: number;
   previewOpening?: boolean;
-  openingScene?: StoryCompositionScene;
+  openingPrint?: ReactNode;
 };
 
 export function StoryCinematicBook({
@@ -48,7 +49,7 @@ export function StoryCinematicBook({
   reducedMotion = false,
   chapterPictureStartMs,
   previewOpening = false,
-  openingScene,
+  openingPrint,
 }: StoryCinematicBookProps) {
   const chapterPage = scene?.desktopSpread === 'chapter';
   const boundaryHold =
@@ -85,7 +86,7 @@ export function StoryCinematicBook({
   const sheet = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const isOpeningSpread = !!openingScene;
+  const isOpeningSpread = !!openingPrint;
 
   useLayoutEffect(() => {
     if (!turnId || !sheet.current || !shade.current) return;
@@ -141,6 +142,18 @@ export function StoryCinematicBook({
     return followStoryAnimation(playback, turnId, roll);
   }, [playback, turnId, closing, proposal, isOpeningSpread]);
 
+  if (firstChapter && split)
+    return (
+      <StoryMemoriesStage
+        scene={scene}
+        previous={facingScene}
+        playback={playback}
+        opening={previewOpening}
+        still={reducedMotion || showSettledBeat}
+        selected={status === 'inspecting' ? inspection?.assetId : undefined}
+        resolveLocalImage={resolveLocalImage}
+      />
+    );
   return (
     <>
       {showBook && (
@@ -200,20 +213,7 @@ export function StoryCinematicBook({
             data-story-side={front ? undefined : 'right'}
           >
             <div className={styles.underleaf} aria-hidden="true">
-              {openingScene && (
-                <StoryPageComposition
-                  scene={{
-                    ...openingScene,
-                    prints: openingScene.prints.slice(0, 1).map((print) => ({
-                      ...print,
-                      frame: undefined,
-                    })),
-                  }}
-                  positionMs={openingScene.interval.startMs}
-                  supporting
-                  resolveLocalImage={resolveLocalImage}
-                />
-              )}
+              {openingPrint}
               <div ref={shade} className={styles.shade} />
             </div>
             <div className={styles.sheet} ref={sheet}>

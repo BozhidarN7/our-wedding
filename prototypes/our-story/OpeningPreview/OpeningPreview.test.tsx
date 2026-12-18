@@ -66,6 +66,7 @@ const page = () =>
   stage() ??
   adventures() ??
   reunion() ??
+  main().querySelector<HTMLElement>('article[data-first-chapter]') ??
   side('right')?.querySelector<HTMLElement>('article') ??
   within(book()).getByRole('article');
 const assets = (
@@ -1310,13 +1311,8 @@ it.each([
         expect(book().dataset.storyTurn).toBeUndefined();
       }
     }
-    if (desktop) {
-      expect(assets(side('left')!)).toEqual([
-        'a03-small-tree',
-        'a01-christmas-gifts',
-      ]);
-      expect(assets(side('right')!)).toContain('a03-new-year');
-    }
+    expect(assets()).toEqual(['a03-new-year']);
+    expect(page().style.getPropertyValue('--title')).toBe('0');
     advance(1);
     expect(main().dataset.storyStatus).toBe('completed');
     advance(60_000);
@@ -1328,6 +1324,38 @@ it.each([
     expect(assets()).toEqual(reducedMotion ? [] : ['a01-note']);
   },
 );
+
+it('opens the two creases in order, holds on pause and lifts the same note off the portrait', () => {
+  viewport(true, false);
+  const advance = renderPreview({
+    album: chapterPageReview(openingAlbumFixture),
+    resolveLocalImage,
+  });
+  click(start);
+  advance(2600);
+  const note = page().querySelector<HTMLElement>('[data-asset="a01-note"]')!;
+  const fold = (axis: string) => Number(note.style.getPropertyValue(axis));
+  expect(fold('--across')).toBeGreaterThan(0);
+  expect(fold('--across')).toBeLessThan(1);
+  expect(fold('--down')).toBe(0);
+  expect(page().style.getPropertyValue('--title')).toBe('1');
+  click('Пауза');
+  const held = note.style.cssText;
+  advance(8000);
+  expect(note.style.cssText).toBe(held);
+  click('Продължи');
+  advance(2300);
+  expect(fold('--across')).toBe(1);
+  expect(fold('--down')).toBeGreaterThan(0);
+  expect(fold('--down')).toBeLessThan(1);
+  expect(page().style.getPropertyValue('--title')).toBe('0');
+  advance(1100);
+  expect(fold('--down')).toBe(1);
+  advance(2200);
+  expect(page().contains(note)).toBe(true);
+  expect(fold('--exit')).toBeGreaterThan(0);
+  expect(assets()).toEqual(['a01-portrait']);
+});
 
 it('times the four captions independently from the picture cuts', () => {
   viewport(false, false);

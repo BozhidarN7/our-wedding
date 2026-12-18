@@ -1,5 +1,12 @@
 # Project Memory
 
+## Chapter 1 cinematic redesign
+
+- The private preview now lifts a folded packet off the first page, opens the photographed greeting and signature, and lets the title recede. The birthday pair, fruit and candle sequence, tree silhouette and two mirrors follow the original picture marks. The final mirror holds still for the shared album projection. Manual pages and audio are unchanged.
+- [Timing and camera plan](docs/our-story-chapter-1-cinematic-plan.md) records 32.400 s standalone, April snow at 33.200 s and 239.260 s total. StoryMemoriesStage follows the playback frame and uses stills for reduced motion and inspection.
+- Verified Chrome captures at 1440 × 900, 768 × 1024, 390 × 844, 320 × 568 and 844 × 390, including reduced motion at 390 × 844 and uninterrupted phone-sized playback into April snow. Lint, typecheck, Next and standalone builds passed. Vitest passed 432 with one skipped. The Vite chunk-size warning remains.
+- Next, review the crease, portrait overlap and album match at normal speed on physical iPhone Safari. Device performance and publication approval remain open.
+
 ## Chapter 5 photo loading
 
 - Fixed the false unavailable message after rapid Next navigation. Home prints use the displayed image’s load and error events. Chapter 6 strip requests wait until the bedroom comparison or direct finale entry. The photo selections and timing are unchanged.
@@ -57,7 +64,7 @@
 **„Нашата история“** is an optional Bulgarian photo album with six chapter pages. The authenticated note, early birthdays, candlelit surprise and holiday spread form the four screens of „Първи спомени“. The finale reprises 40 earlier photographs, holds on the proposal and explains why the wedding is on **15 May**, exactly eight years after they became a couple. The album closes onto the invitation’s live countdown. Phones show a single chapter surface, and desktop opens each chapter as a spread. The chapter title stays in the top left. The active dash follows the open chapter, and any dash restarts that chapter.
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
-- [Chapter 1 cinematic plan](docs/our-story-chapter-1-cinematic-plan.md) defines the four-screen cut, exact timing and room-to-table signature.
+- [Chapter 1 cinematic plan](docs/our-story-chapter-1-cinematic-plan.md) defines the unfolding note, photographic choreography and exact timing.
 - [Chapter 2 cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) defines the 23-shot cut, May glasses match and Devin lookout-to-valley cut.
 - [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen; the [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) directs the implemented silent full-viewport cut and its two album handoffs.
 - [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the recap, proposal, delayed date connection and countdown on the back cover.
