@@ -48,7 +48,15 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
   c02: [
     // A snow-lit opening warms at the May cut, then opens into Devin's valley.
     light(0, 0, ['#43535c', '#29343c', '#161e23'], '69% 33%', '60% 70%', -0.4),
-    light(7, 0, ['#69504a', '#443035', '#24191e'], '68% 51%', '63% 62%', -0.6),
+    light(3.9, 2, ['#586870', '#35434a', '#1c252c'], '50% 38%', '78% 72%'),
+    light(
+      7.7,
+      1.55,
+      ['#69504a', '#443035', '#24191e'],
+      '68% 51%',
+      '63% 62%',
+      -0.6,
+    ),
     light(
       14,
       0.9,
@@ -57,6 +65,7 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       '62% 66%',
       0.6,
     ),
+    light(31.2, 2.8, ['#705849', '#473937', '#241e21'], '48% 34%', '72% 68%'),
     light(
       37.4,
       1.35,
@@ -65,7 +74,7 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       '76% 57%',
       0.8,
     ),
-    light(49, 0, ['#495a52', '#343d33', '#18211e'], '52% 28%', '91% 61%'),
+    light(49.8, 1.3, ['#495a52', '#343d33', '#18211e'], '52% 28%', '91% 61%'),
   ],
   c03: [
     // A low coastal horizon gives way to high mountain light and snow bounce.

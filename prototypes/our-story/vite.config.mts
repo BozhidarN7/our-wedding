@@ -7,6 +7,7 @@ import { defineConfig } from 'vite';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const mediaRoot = new URL('../../.local-our-story/', import.meta.url);
 const mediaRoute = '/_local-story-media';
+const allowedHosts = ['30dc-87-97-202-57.ngrok-free.app'];
 
 const reviewImages = [
   ['a01-note', 1050, 700],
@@ -149,11 +150,13 @@ export default defineConfig(({ command, isPreview }) => {
               request.socket.remoteAddress ?? '',
             );
             const localHost = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/;
+            const allowedHost =
+              localHost.test(host ?? '') || allowedHosts.includes(host ?? '');
             if (
               !file ||
               request.method !== 'GET' ||
               !localPeer ||
-              !localHost.test(host ?? '') ||
+              !allowedHost ||
               (site && site !== 'same-origin' && site !== 'none')
             ) {
               response.writeHead(404).end();
@@ -195,7 +198,7 @@ export default defineConfig(({ command, isPreview }) => {
       host: '127.0.0.1',
       port: 4173,
       strictPort: true,
-      allowedHosts: ['80dd-78-130-181-153.ngrok-free.app'],
+      allowedHosts,
       cors: false,
       fs: {
         allow: [

@@ -57,7 +57,12 @@ export function useHomeProjection(
         deskNode?.querySelectorAll<HTMLElement>(`[data-asset="${asset}"]`) ??
           [],
       ).find((print) => !node.contains(print));
-    const nativeImage = nativePrint ? nativePrint.querySelector('img') : null;
+    // The reunion camera moves inside a fixed print. Measure its resting
+    // aperture even if the first observed frame is mid-move.
+    const nativeImage =
+      !nativePrint || nativePrint.hasAttribute('data-paper-target')
+        ? null
+        : nativePrint.querySelector('img');
     const measure = () => {
       if (!field || !nativePrint) return;
       const frame = field.getBoundingClientRect();

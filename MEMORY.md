@@ -1,5 +1,12 @@
 # Project Memory
 
+## Chapter 2 private review
+
+- The [cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) replaces the old May and Devin layouts. The snow panels reunite at 3.650 s. Hearts, meal and forehead kiss lead into paired prom portraits and a cut between diploma folders. The gorge opens to the valley and the platform rests before the paper return. The shared projection measures the resting frame for the two Chapter 2 targets. All 23 photo positions and five captions remain available. Manual groups and audio are unchanged.
+- Standalone 57.000 s, full cut 33.200–91.000 s including the 800 ms turn, total 239.260 s. Chapter 3 opens on packing. Sand initials arrive at 94.800 s.
+- Chrome sampled the two handoffs and film at 1440 × 900, 768 × 1024, 390 × 844, 320 × 568, 844 × 390 and reduced motion at 390 × 844. Uninterrupted 390 × 844 playback reached the sand initials with all 23 Chapter 2 images decoded. Also checked pause and inspection return during the split, manual browsing and Chapters 1 and 6 at 1280 × 800. Lint, typecheck, Vitest (434 passed, one skipped), Next and standalone builds passed. Vite still warns about chunk size.
+- Next, review the diagonal snow join, graduation cut and paper return at normal speed on physical iPhone Safari. Physical device performance, screen readers and publication approval remain open.
+
 ## Chapter 1 manual spreads
 
 - Manual Chapter 1 projects five facing spreads from the shared archive. The existing GSAP turn accepts drag progress and cancellation. The reader preloads adjacent prints and restores the selected mount after inspection. Chapters 2–6 keep their group controls. See [manual interaction](docs/our-story-prd.md#5-functional-requirements).
@@ -76,7 +83,7 @@
 
 - [Feature PRD](docs/our-story-prd.md) is the source for the agreed story treatment, coverage, scope, and acceptance criteria. Read it before work on the story.
 - [Chapter 1 cinematic plan](docs/our-story-chapter-1-cinematic-plan.md) defines the unfolding note, photographic choreography and exact timing.
-- [Chapter 2 cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) defines the 23-shot cut, May glasses match and Devin lookout-to-valley cut.
+- [Chapter 2 cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) defines the snow convergence, graduation match and Devin platform return for all 23 picture marks.
 - [Chapter 5 picture order](docs/our-story-prd.md#chapter-5-picture-order) records the before-and-after home screen; the [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) directs the implemented silent full-viewport cut and its two album handoffs.
 - [Chapter 6 review storyboard](docs/our-story-chapter-6-storyboard.md) records the recap, proposal, delayed date connection and countdown on the back cover.
 - [Album audio cue sheet](docs/our-story-audio-cue-sheet.md) records the existing birthday cue and the picture marks for the complete cut.
@@ -106,13 +113,6 @@
 - **Timing and architecture.** 59.900 s standalone. In the 239.260 s album, Devin cuts to the fridge at 91.000 s. The final winter frame starts at 148.450 s, returns to paper at 149.900–150.650 s and turns at 150.900 s. The plane window lands at 151.500 s and Paris enters at 153.700 s. The existing playback clock drives sub-shot seeks, inspection, the two reframes and the 240 ms dissolve. The review media window tracks up to six images.
 - **Verification.** Chromium checked all 32 primary images and inspection stops at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390, including reduced motion. The checks covered the two boundary edits, direct Chapter 4 entry, pause, Escape, restart, caption placement and forced Rila image failures. An uninterrupted 390 × 844 run decoded all 32 with cache disabled, 350 ms latency and a 200 KiB/s download cap. Lint, typecheck, 398 tests (one skipped), Next and Vite builds passed. Safari, physical devices, human recognizability at playback speed, captions, final framing, score rights and publication consent remain open.
 - **Review.** Run `npm run prototype:story` and open `/?chapter=3` or `/?chapter=3&manual` on loopback. Screen the silent Rila hard cut and the plane-to-Paris handback with the couple before picture lock.
-
-## Chapter 2 private review
-
-- **„Отново заедно“ is implemented for private review.** The full-viewport film has 23 shots in four passages, with a registered May glasses cut, a boardwalk crop sampled from the playhead, and the still lookout-to-valley cut at 49.000 s. May and Devin have responsive split layouts. The 320 px version uses single prints. Reduced motion keeps the full boardwalk still and uses the same picture times. The exact April caption and four new Bulgarian draft captions are available in the manual album.
-- **Timing and access.** Standalone is 57.000 s. The combined cut runs Chapter 2 from 33.200 to 91.000 s, including the 800 ms final still. The full album is 239.260 s and the birthday cue is at 7.900 s. Cinema holds outgoing chapter pictures and cuts at the boundaries. Manual turns, 14 untimed photo groups, individual full-frame inspection and dash restart are available. Closing cinematic inspection restores the original paused frame. Local decode preparation retains a bounded window.
-- **Verification.** Lint, typecheck, Vitest (390 passed, one skipped), Next and Vite builds passed. Chrome checked the private derivatives at desktop, portrait and short landscape sizes, including reduced motion. Uninterrupted 390 × 844 playback decoded all 23, including with simulated 350 ms latency, 200 KiB/s and cache disabled. The cold April opener briefly used its labeled aperture. Forced failures on the lookout and valley preserved exact timing and allowed the healthy coda to play. Manual keyboard inspection and focus return passed at 1440 × 900, 390 × 844 and 740 × 360. The combined Chrome check covered both boundary cuts, visibility interruption, cinematic inspection return and focus on exit.
-- **Review.** Run `npm run prototype:story` and open `/?chapter=2` or `/?chapter=2&manual` on loopback. Next, screen the silent May match and Devin sequence with the couple and approve the four new Bulgarian lines and private framing. Safari, physical devices, screen readers, score rights, final crops and publication consent remain open.
 
 ## Six-page private review
 

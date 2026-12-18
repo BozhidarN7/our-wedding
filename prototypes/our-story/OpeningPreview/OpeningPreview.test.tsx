@@ -692,28 +692,28 @@ it.each([
     reunionReviewAlbum,
     [
       [0, 7000, 'a02-snow'],
-      [7000, 9000, 'a02-forehead'],
-      [9000, 11_350, 'a02-hearts'],
-      [11_350, 14_000, 'a02-pizza'],
-      [14_000, 16_400, 'a02-prom'],
-      [16_400, 17_850, 'a03-prom-mirror'],
-      [17_850, 21_200, 'a03-prom-fountain'],
-      [21_200, 22_650, 'a03-prom-rail'],
-      [22_650, 26_000, 'a03-prom-hands'],
-      [26_000, 30_400, 'a03-prom-portrait'],
-      [30_400, 31_800, 'a03-school-mirror'],
-      [31_800, 33_400, 'a03-school-evergreen'],
-      [33_400, 35_350, 'a03-diploma'],
-      [35_350, 37_400, 'a05-graduation'],
-      [37_400, 42_400, 'a03-devin-boardwalk'],
-      [42_400, 44_050, 'a03-devin-ridge'],
-      [44_050, 45_700, 'a03-devin-trail'],
-      [45_700, 46_800, 'a03-devin-kiss'],
-      [46_800, 47_900, 'a03-devin-tree'],
-      [47_900, 49_000, 'a03-devin-lookout'],
-      [49_000, 54_000, 'a03-devin-valley'],
-      [54_000, 55_500, 'a03-devin-gorge'],
-      [55_500, 57_000, 'a02-devin-platform'],
+      [7000, 9350, 'a02-hearts'],
+      [9350, 11000, 'a02-pizza'],
+      [11000, 14000, 'a02-forehead'],
+      [14000, 16400, 'a02-prom'],
+      [16400, 19000, 'a03-prom-fountain'],
+      [19000, 21000, 'a03-prom-mirror'],
+      [21000, 22800, 'a03-prom-rail'],
+      [22800, 25000, 'a03-prom-portrait'],
+      [25000, 28000, 'a03-prom-hands'],
+      [28000, 29600, 'a03-school-mirror'],
+      [29600, 31200, 'a03-school-evergreen'],
+      [31200, 34350, 'a03-diploma'],
+      [34350, 37400, 'a05-graduation'],
+      [37400, 40400, 'a03-devin-boardwalk'],
+      [40400, 42000, 'a03-devin-ridge'],
+      [42000, 43600, 'a03-devin-trail'],
+      [43600, 45100, 'a03-devin-kiss'],
+      [45100, 46900, 'a03-devin-tree'],
+      [46900, 48500, 'a03-devin-lookout'],
+      [48500, 49800, 'a03-devin-gorge'],
+      [49800, 52600, 'a03-devin-valley'],
+      [52600, 57000, 'a02-devin-platform'],
     ],
     'a02-devin-platform',
   ],
@@ -884,7 +884,7 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
   expect(at(11_000)).toEqual(['a01-portrait']);
   expect(at(16_000)).toEqual(['a01-cake']);
   expect(at(23_100)).toEqual(['a02-snow']);
-  expect(at(30_100)).toEqual(['a02-forehead']);
+  expect(at(30_100)).toEqual(['a02-hearts']);
   expect(at(112_000)).toEqual(['a03-rila-facing']);
   expect(at(115_200)).toEqual(['a03-rila-lakeward']);
   expect(at(143_700)).toEqual(['a04-paris']);
@@ -2087,4 +2087,51 @@ it('returns the bedroom pair to the reader and turns directly into Chapter 6 in 
   advance(2140);
   expect(main().hasAttribute('data-album-light')).toBe(false);
   expect(page().querySelector('[data-role=primary]')).toBe(incoming);
+});
+
+it('reconstructs the snow split, title and intact print on the same paused clock', () => {
+  viewport(false, false);
+  const create = vi.spyOn(playbackController, 'createStoryPlayback');
+  const advance = renderPreview({
+    album: reunionReviewAlbum,
+    firstChapterNumber: 2,
+    resolveLocalImage,
+  });
+  const playback = create.mock.results[0].value;
+  click(start);
+  advance(2100);
+  click('Пауза');
+  const print = () => reunion()!.querySelector('figure')!;
+  const title = () => reunion()!.querySelector('h2')!.style.opacity;
+  expect(print().hasAttribute('data-split')).toBe(true);
+  expect(print().style.getPropertyValue('--gap')).toBe('1');
+  expect(title()).toBe('0');
+  advance(5000);
+  expect(print().style.getPropertyValue('--gap')).toBe('1');
+  act(() => playback.seek(3650));
+  expect(print().hasAttribute('data-split')).toBe(false);
+  expect(print().querySelectorAll('img')).toHaveLength(1);
+  act(() => playback.seek(4500));
+  expect(title()).toBe('1');
+  act(() => playback.seek(6900));
+  expect(title()).toBe('0');
+  act(() => playback.seek(2100));
+  expect(print().style.getPropertyValue('--gap')).toBe('1');
+  click('Разгледай снимките');
+  expect(print().hasAttribute('data-split')).toBe(false);
+  click('Затвори прегледа');
+  expect(print().hasAttribute('data-split')).toBe(true);
+});
+
+it('keeps the original snow photograph whole in reduced motion', () => {
+  viewport(false, true);
+  const advance = renderPreview({
+    album: reunionReviewAlbum,
+    firstChapterNumber: 2,
+    resolveLocalImage,
+  });
+  click(start);
+  advance(2000);
+  expect(reunion()!.querySelector('[data-split]')).toBeNull();
+  expect(reunion()!.querySelector('h2')!.style.opacity).toBe('1');
 });

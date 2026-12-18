@@ -34,8 +34,8 @@ export function subscribeToReunionMedia(
     if (interval.chapterId !== 'c02') {
       if (interval === approach || interval === previousPicture)
         media.update(
-          new Set(shots.slice(0, 2).map(({ primary }) => primary[0])),
-          new Set([first.primary[0]]),
+          new Set(shots.slice(0, 2).map(({ primary }) => primary)),
+          new Set([first.primary]),
         );
       else media.clear();
       return;
@@ -47,13 +47,13 @@ export function subscribeToReunionMedia(
         : shots.findIndex((shot) => shot.interval === interval);
     const shot = shots[index];
     if (!shot) return;
-    const ids = new Set<string>([shot.primary[0]]);
+    const ids = new Set<string>([shot.primary]);
     const priority = new Set<string>(ids);
-    if (shot.carry) ids.add(shot.carry[0]);
-    const boardwalkPassage = shot.startMs >= 37_400 && shot.startMs < 45_700;
+    for (const id of shot.carry) ids.add(id);
+    const boardwalkPassage = shot.startMs >= 37_400 && shot.startMs < 43_600;
     const lookahead = boardwalkPassage && !discontinuity ? 4 : 2;
     for (const incoming of shots.slice(index + 1, index + 1 + lookahead)) {
-      ids.add(incoming.primary[0]);
+      ids.add(incoming.primary);
     }
     media.update(ids, priority);
   }

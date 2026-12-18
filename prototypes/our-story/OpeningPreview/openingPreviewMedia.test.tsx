@@ -180,18 +180,18 @@ test('warms the signature together before the basket and the first two reunion e
     'a01-first-new-year',
     'a03-new-year',
     'a02-snow',
-    'a02-forehead',
+    'a02-hearts',
   ]);
   expect(media.requested()).toEqual([
     ...pictures.map(([, asset]) => asset),
     'a02-snow',
-    'a02-forehead',
+    'a02-hearts',
   ]);
   const april = media.result.current.timeline.intervals.find(
     ({ kind, chapterId }) => kind === 'beat' && chapterId === 'c02',
   )!;
   media.advanceTo(april.id);
-  expect(media.retained()).toEqual(['a02-snow', 'a02-forehead', 'a02-hearts']);
+  expect(media.retained()).toEqual(['a02-snow', 'a02-hearts', 'a02-pizza']);
 });
 
 test('seeks trim the window and exit releases it, even with pending decodes', async () => {
@@ -245,6 +245,7 @@ test('retains the boardwalk, warms four woodland cuts, and narrows the window on
   media.advanceTo('c02.devin.boardwalk');
   expect(media.retained()).toEqual([
     'a03-devin-boardwalk',
+    'a05-graduation',
     'a03-devin-ridge',
     'a03-devin-trail',
     'a03-devin-kiss',
@@ -252,18 +253,19 @@ test('retains the boardwalk, warms four woodland cuts, and narrows the window on
   ]);
   media.advanceTo('c02.devin.trail');
   expect(media.retained()).toEqual([
-    'a03-devin-boardwalk',
+    'a03-devin-ridge',
     'a03-devin-trail',
     'a03-devin-kiss',
     'a03-devin-tree',
     'a03-devin-lookout',
-    'a03-devin-valley',
+    'a03-devin-gorge',
   ]);
   media.seek('c02.devin.valley');
   expect(media.retained()).toEqual([
     'a03-devin-valley',
-    'a03-devin-gorge',
     'a02-devin-platform',
+    'a03-sea-fridge',
+    'a03-beach',
   ]);
   media.seek('c01.note');
   expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
@@ -274,7 +276,7 @@ test('warms the Adventures aperture, both Rila plates and the travel edit in a r
   expect(media.requested()).toEqual([]);
   media.start();
   expect(media.requested()).not.toContain('a03-sea-fridge');
-  media.seek('c02.devin.gorge');
+  media.seek('c02.devin.valley');
   expect(media.retained()).toEqual(
     expect.arrayContaining(['a03-sea-fridge', 'a03-beach']),
   );
