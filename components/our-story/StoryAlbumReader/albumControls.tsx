@@ -161,3 +161,32 @@ export function AlbumReadingRail({
     </nav>
   );
 }
+
+export function AlbumCorners({
+  spread,
+  total,
+  turn,
+}: {
+  spread: number;
+  total: number;
+  turn: (dir: 1 | -1) => void;
+}) {
+  return (
+    <>
+      {([-1, 1] as const).map(
+        (dir) =>
+          spread + dir >= 0 &&
+          spread + dir < total && (
+            <button
+              type="button"
+              className={styles.corner}
+              key={dir}
+              data-back={dir === -1 || undefined}
+              aria-label={dir === 1 ? 'Разлисти напред' : 'Разлисти назад'}
+              onClick={() => turn(dir)}
+            />
+          ),
+      )}
+    </>
+  );
+}

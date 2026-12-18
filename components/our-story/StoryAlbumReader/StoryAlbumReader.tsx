@@ -1,12 +1,23 @@
 'use client';
 
 import { Button } from '@ui-sdk/react/button';
-import { useId, useState, useSyncExternalStore } from 'react';
+import { useId, useState } from 'react';
 import type { StoryAlbum, StoryImageResolver } from '../content';
 import { StoryPageTurn } from '../StoryPageTurn';
-import { AlbumChapterProgress, AlbumReadingRail } from './albumControls';
-import { getReadingSpreads, renderReadingSpread } from './renderAlbumPage';
-import { getReaderPages, renderReaderPage } from './renderReaderPage';
+import { useAdjacentPrints, useWideReader } from './useReaderLayout';
+import { type Drag, usePageDrag } from './usePageDrag';
+import {
+  AlbumChapterProgress,
+  AlbumCorners,
+  AlbumReadingRail,
+} from './albumControls';
+import { renderReadingSpread } from './renderAlbumPage';
+import {
+  type Reading,
+  createPageRenderer,
+  getReaderPages,
+  getReaderPosition,
+} from './renderReaderPage';
 import styles from './StoryAlbumReader.module.css';
 import { StoryBrowseButton } from './StoryBrowseButton';
 import { useReaderFocus } from './useReaderFocus';
@@ -30,19 +41,6 @@ type StoryAlbumReaderProps = {
   resolveLocalImage?: StoryImageResolver;
 };
 
-type Reading = {
-  index: number;
-  step: -1 | 1 | null;
-  opening?: DOMRectReadOnly;
-};
-
-const spreadQuery = '(min-width: 48rem)';
-function subscribeToSpread(onChange: () => void) {
-  const query = window.matchMedia?.(spreadQuery);
-  query?.addEventListener('change', onChange);
-  return () => query?.removeEventListener('change', onChange);
-}
-
 export function StoryAlbumReader({
   album,
   previewLabel,
@@ -60,26 +58,18 @@ export function StoryAlbumReader({
   const [exit, setExit] = useState<AlbumExit>();
   const [backCoverOpen, setBackCoverOpen] = useState(false);
   const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
-  const wide = useSyncExternalStore(
-    subscribeToSpread,
-    () => window.matchMedia?.(spreadQuery).matches ?? true,
-    () => true,
-  );
+  const wide = useWideReader();
   const id = useId();
   const titleId = `${id}-title`;
   const firstPageTitleId = `${titleId}-left`;
   const positionId = `${id}-position`;
 
   const pages = getReaderPages(album, firstChapterNumber);
-  const spreads = getReadingSpreads(
-    pages.map(({ page }) => page),
+  const { spreads, spread, index, nextSpread } = getReaderPosition(
+    pages,
     wide,
+    reading,
   );
-  const spread = spreads.findLastIndex(
-    ({ start }) => start <= (reading?.index ?? -1),
-  );
-  const index = spreads[spread]?.start ?? null;
-  const nextSpread = reading?.step ? spreads[spread + reading.step] : undefined;
   const step = nextSpread && reading ? reading.step : null;
   const current = index === null ? null : pages[index];
   const pageNumber = (index ?? 0) + 1;
@@ -98,7 +88,12 @@ export function StoryAlbumReader({
     firstPageTitleId,
   );
 
-  function turn(direction: -1 | 1) {
+  const memory = current?.memory;
+  const double =
+    wide || !!memory || !!(nextSpread && pages[nextSpread.start].memory);
+  const gestures = usePageDrag(!!memory && !opening && !step && !exit, turn);
+  useAdjacentPrints(memory, resolveLocalImage);
+  function turn(direction: -1 | 1, drag?: Drag) {
     if (backCoverOpen) {
       if (direction === -1) setBackCoverOpen(false);
       return;
@@ -110,15 +105,20 @@ export function StoryAlbumReader({
       )
         return currentReading;
       return spreads[spread + direction]
-        ? { ...currentReading, step: direction }
+        ? { ...currentReading, step: direction, drag }
         : currentReading;
     });
   }
 
-  function finishTurn() {
+  function finishTurn(cancel = false) {
     setReading((currentReading) =>
       currentReading && currentReading === reading
-        ? { index: nextSpread?.start ?? currentReading.index, step: null }
+        ? {
+            index: cancel
+              ? currentReading.index
+              : (nextSpread?.start ?? currentReading.index),
+            step: null,
+          }
         : currentReading,
     );
   }
@@ -143,30 +143,18 @@ export function StoryAlbumReader({
     else resetReading();
   }
 
-  function renderPage(
-    pageIndex: number,
-    focus = false,
-    view?: Parameters<typeof renderReaderPage>[0]['view'],
-    interactive = focus,
-  ) {
-    const entry = pages[pageIndex];
-    return renderReaderPage({
-      entry,
-      assets: album.assets,
-      titleId: focus ? firstPageTitleId : undefined,
-      positionId: focus ? positionId : undefined,
-      resolveLocalImage,
-      view,
-      group: photoGroups[entry.page.id],
-      interactive,
-      turning: step !== null,
-      onSelect: (index) =>
-        setPhotoGroups((previous) => ({ ...previous, [entry.page.id]: index })),
-    });
-  }
-
+  const renderPage = createPageRenderer(
+    pages,
+    album.assets,
+    firstPageTitleId,
+    positionId,
+    resolveLocalImage,
+    photoGroups,
+    step !== null,
+    (id, index) => setPhotoGroups((previous) => ({ ...previous, [id]: index })),
+  );
   const renderSpread = (target: (typeof spreads)[number], focus = false) =>
-    renderReadingSpread(target, wide, renderPage, pages, focus);
+    renderReadingSpread(target, double, renderPage, pages, focus);
 
   return (
     <main
@@ -194,11 +182,14 @@ export function StoryAlbumReader({
                 className={styles.book}
                 inert={!!opening}
                 data-story-book=""
+                data-memories={memory?.id}
+                {...gestures}
                 data-reader-opening={opening ? '' : undefined}
               >
                 <StoryPageTurn
+                  drag={reading?.drag}
                   {...renderSpread(spreads[spread], true)}
-                  single={!wide}
+                  single={!double}
                   destination={
                     !nextSpread
                       ? null
@@ -206,7 +197,7 @@ export function StoryAlbumReader({
                           direction: step === 1 ? 'forward' : 'backward',
                           ...renderSpread(nextSpread),
                           lifting: renderSpread(spreads[spread])[
-                            step === 1 || !wide ? 'right' : 'left'
+                            step === 1 || !double ? 'right' : 'left'
                           ],
                         }
                   }
@@ -214,12 +205,19 @@ export function StoryAlbumReader({
                   remaining={spreads.length - 1 - spread}
                   onFinish={finishTurn}
                 />
+                {memory && !step && (
+                  <AlbumCorners
+                    spread={spread}
+                    total={spreads.length}
+                    turn={turn}
+                  />
+                )}
                 {opening && (
                   <StoryReaderEntrance
                     from={opening}
                     title={title}
                     cover={cover}
-                    single={!wide}
+                    single={!double}
                     onFinish={finishTurn}
                   />
                 )}

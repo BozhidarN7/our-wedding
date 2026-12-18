@@ -863,3 +863,62 @@
 .readingControls:has(.controlRow) {
   inline-size: min(100%, 42rem);
 }
+
+.book[data-memories] {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.corner {
+  position: absolute;
+  bottom: 1rem;
+  width: 46px;
+  height: 46px;
+  z-index: 4;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+  right: 0;
+}
+.corner[data-back] {
+  left: 0;
+  right: auto;
+  transform: scaleX(-1);
+}
+.corner::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(
+    135deg,
+    transparent 45%,
+    #ad9577 49%,
+    var(--page) 52%,
+    #cfbca3
+  );
+  transition: scale 0.2s;
+  transform-origin: bottom right;
+}
+.corner:hover::after,
+.corner:focus-visible::after {
+  scale: 1.6;
+}
+.desk:has([data-memories]) {
+  padding-block-start: clamp(1rem, 5vh, 3rem);
+}
+@media (max-width: 47.99rem) {
+  .shell:has([data-memories]) {
+    padding-inline: 0.6rem;
+  }
+  .book[data-memories] {
+    inline-size: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .corner::after {
+    transition: none;
+  }
+}

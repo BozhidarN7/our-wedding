@@ -1,0 +1,129 @@
+import type { CSSProperties } from 'react';
+import { type MemorySpread, memorySpreads } from '../memorySpreads';
+import { usePrintLift } from './usePrintLift';
+import styles from './MemoryPage.module.css';
+import type {
+  StoryAlbum,
+  StoryImageResolver,
+} from '@/components/our-story/content';
+
+type Props = {
+  spread: MemorySpread;
+  right: boolean;
+  assets: StoryAlbum['assets'];
+  resolve?: StoryImageResolver;
+  title: string;
+  titleId?: string;
+  positionId?: string;
+  interactive: boolean;
+};
+
+export function MemoryPage({
+  spread,
+  right,
+  assets,
+  resolve,
+  title,
+  titleId,
+  positionId,
+  interactive,
+}: Props) {
+  const number = memorySpreads.indexOf(spread) * 2 + (right ? 2 : 1);
+  const { dialog, lift, animate } = usePrintLift();
+  const beginning = spread.id === 'beginning';
+  return (
+    <article
+      className={styles.page}
+      data-memory={spread.id}
+      data-right={right || undefined}
+      aria-label={`Страница ${number}`}
+      id={titleId}
+      tabIndex={titleId ? -1 : undefined}
+      aria-describedby={positionId}
+    >
+      {!right && beginning && (
+        <header>
+          <small>Глава I</small>
+          <h2>{title}</h2>
+        </header>
+      )}
+      {(right ? spread.right : spread.left).map(([id, mount, box, narrow]) => {
+        const asset = assets.find((a) => a.id === id);
+        if (!asset || asset.kind === 'audio') return null;
+        const source = resolve?.(id);
+        const ratio = source ? source.width / source.height : 1;
+        const [x, y, w, h, angle] = box;
+        const [nx, ny, nw, nh, na] = narrow ?? box;
+        return (
+          <button
+            key={id}
+            type="button"
+            data-asset={id}
+            disabled={!interactive}
+            aria-label={`Разгледай снимката: ${asset.description}`}
+            className={`${styles.print} ${styles[mount]}`}
+            style={
+              {
+                aspectRatio: ratio,
+                '--ratio': ratio,
+                '--x': x + '%',
+                '--y': y + '%',
+                '--w': w + 'cqw',
+                '--h': h + 'cqh',
+                '--a': angle + 'deg',
+                '--nx': nx + '%',
+                '--ny': ny + '%',
+                '--nw': nw + 'cqw',
+                '--nh': nh + 'cqh',
+                '--na': na + 'deg',
+              } as CSSProperties
+            }
+            onClick={(e) => lift(e.currentTarget)}
+          >
+            {source && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={source.src}
+                width={source.width}
+                height={source.height}
+                alt={asset.description}
+                draggable={false}
+                onError={(e) => {
+                  e.currentTarget.hidden = true;
+                }}
+              />
+            )}
+            <span>Архивната снимка не е налична</span>
+          </button>
+        );
+      })}
+      {!right && spread.caption && <p>{spread.caption}</p>}
+      {right && beginning && (
+        <blockquote>
+          {assets.map((a) =>
+            a.id === 'a01-note' && a.kind === 'artifact' ? a.transcript : null,
+          )}
+        </blockquote>
+      )}
+      <sup aria-hidden="true">{number}</sup>
+      <dialog
+        ref={dialog}
+        className={styles.detail}
+        data-story-photo-detail=""
+        aria-label="Преглед на снимката"
+        onCancel={(e) => {
+          e.preventDefault();
+          animate(true);
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) animate(true);
+        }}
+      >
+        <figure />
+        <button type="button" onClick={() => animate(true)}>
+          Затвори снимката
+        </button>
+      </dialog>
+    </article>
+  );
+}

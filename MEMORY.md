@@ -1,5 +1,16 @@
 # Project Memory
 
+## Chapter 1 manual spreads
+
+- Manual Chapter 1 projects five facing spreads from the shared archive. The existing GSAP turn accepts drag progress and cancellation. The reader preloads adjacent prints and restores the selected mount after inspection. Chapters 2–6 keep their group controls. See [manual interaction](docs/our-story-prd.md#5-functional-requirements).
+- Chrome reviewed five spreads into Chapter 2 at 1440, 844 landscape, 768, 550, 390 and 320 px. Checked corner turns, short drag reversal, committed drag, emulated touch swipe, keys, inspection and focus. Desktop film contact sheet matched the prior capture, with minor pixel variation on phone. Both reached April snow with 13 opening assets. Lint, typecheck, Next and standalone builds passed. Vitest passed 432 with one skipped. Vite still warns about chunk size.
+- Next, verify short landscape scrolling, touch cancellation and print return on physical iPhone Safari. Publication approval remains open.
+
+## Ngrok private preview
+
+- The standalone Vite preview uses a shared explicit hostname allowlist for the page and local media middleware, enabling photo requests through the configured ngrok tunnel. A middleware check confirmed successful localhost and configured-host requests and rejection of unlisted hosts, cross-site requests and non-loopback connections.
+- Next, reload the tunneled preview on the phone and verify tunnel authentication before sharing access to the private photographs.
+
 ## Chapter 1 cinematic redesign
 
 - The private preview now lifts a folded packet off the first page, opens the photographed greeting and signature, and lets the title recede. The birthday pair, fruit and candle sequence, tree silhouette and two mirrors follow the original picture marks. The final mirror holds still for the shared album projection. Manual pages and audio are unchanged.

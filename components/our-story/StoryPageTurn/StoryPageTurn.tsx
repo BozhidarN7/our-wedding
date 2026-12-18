@@ -9,6 +9,7 @@ import {
   useRef,
 } from 'react';
 import styles from './StoryPageTurn.module.css';
+import type { Drag } from '@/components/our-story/StoryAlbumReader/usePageDrag';
 
 type StoryPageTurnProps = {
   left: ReactNode;
@@ -22,7 +23,8 @@ type StoryPageTurnProps = {
   } | null;
   turned: number;
   remaining: number;
-  onFinish: () => void;
+  drag?: Drag;
+  onFinish: (cancel?: boolean) => void;
 };
 
 const turnSeconds = 0.7;
@@ -38,6 +40,7 @@ export function StoryPageTurn({
   destination,
   turned,
   remaining,
+  drag,
   onFinish,
 }: StoryPageTurnProps) {
   const direction = destination?.direction;
@@ -59,8 +62,16 @@ export function StoryPageTurn({
 
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!motion || motion.matches) {
-      finish();
-      return;
+      if (!drag) {
+        finish();
+        return;
+      }
+      // Keep the committed face visible until the gesture is resolved.
+      if (direction === 'backward' && !single)
+        sheet.current.style.transform = 'rotateY(-180deg)';
+      return drag.subscribe(() => {
+        if (drag.released !== undefined) finish(!drag.released);
+      });
     }
 
     const forward = direction === 'forward';
@@ -117,17 +128,26 @@ export function StoryPageTurn({
     function handleMotionChange(event: MediaQueryListEvent) {
       if (event.matches) {
         timeline.pause();
-        finish();
+        finish(!!drag && !drag.released);
       }
     }
 
     motion.addEventListener('change', handleMotionChange);
-    timeline.play(0);
+    let unsubscribe: (() => void) | undefined;
+    if (drag) {
+      timeline.eventCallback('onReverseComplete', () => finish(true));
+      unsubscribe = drag.subscribe(() => {
+        timeline.progress(drag.progress);
+        if (drag.released === true) timeline.play();
+        if (drag.released === false) timeline.reverse();
+      });
+    } else timeline.play(0);
     return () => {
       motion.removeEventListener('change', handleMotionChange);
+      unsubscribe?.();
       timeline.revert();
     };
-  }, [direction, single, turned, remaining]);
+  }, [direction, single, turned, remaining, drag]);
 
   const forward = direction === 'forward';
 

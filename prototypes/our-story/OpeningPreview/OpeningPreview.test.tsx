@@ -1619,30 +1619,48 @@ it('restores a paused boardwalk frame after inspection and holds the platform un
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
-it('browses all 13 Chapter 1 shots without a duplicate basket stop and restarts at the note', () => {
+it('turns five complete spreads, returns from April and restarts at the note', () => {
   viewport(false);
   renderPreview({ album: chapterPageReview(completeReviewAlbum) });
   click(browse);
-  expect(
-    Array.from(
-      screen.getByRole('blockquote').children,
-      (line) => line.textContent,
-    ),
-  ).toEqual(['Здравей', 'С.']);
+  expect(screen.getByRole('blockquote').textContent).toBe('Здравей\nС.');
+  const prints = () =>
+    Array.from(main().querySelectorAll('[data-memory] [data-asset]'), (node) =>
+      node.getAttribute('data-asset'),
+    );
   const captions = new Set<string>();
-  for (const [index, [, id, asset]] of firstMemoriesShots.entries()) {
-    if (index) click('Следваща снимка или група');
-    expect(screen.getByRole('article').dataset.beat).toBe(id);
-    expect(assets(main())).toContain(asset);
+  const seen = [];
+  for (const [index, count] of [1, 3, 2, 3, 4].entries()) {
+    if (index) click('Напред');
+    expect(prints()).toHaveLength(count);
+    seen.push(...prints());
+    expect(screen.queryByLabelText('Следваща снимка или група')).toBeNull();
     for (const caption of Object.values(firstMemoriesCaptions)) {
       if (screen.queryByText(caption)) captions.add(caption);
     }
   }
+  expect(seen).toEqual([
+    'a01-note',
+    'a01-portrait',
+    'a01-cake',
+    'a02-cake',
+    'a02-birthday-close',
+    'a02-birthday-portrait',
+    'a03-fruit-basket',
+    'a03-candles',
+    'a03-fruit-plate',
+    'a03-small-tree',
+    'a01-christmas-gifts',
+    'a01-first-new-year',
+    'a03-new-year',
+  ]);
   expect(captions).toEqual(new Set(Object.values(firstMemoriesCaptions)));
+  click('Напред');
+  expect(prints()).toEqual([]);
+  click('Назад');
+  expect(prints()).toEqual(seen.slice(-4));
   click('Отначало: Първи спомени');
-  expect(main().querySelector('[data-beat]')?.getAttribute('data-beat')).toBe(
-    'c01.note',
-  );
+  expect(prints()).toEqual(['a01-note']);
 });
 
 it('recovers the final mirror and resumes from the previous individually inspectable shot', () => {
