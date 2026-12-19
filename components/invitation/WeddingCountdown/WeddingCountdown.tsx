@@ -12,9 +12,19 @@ const weddingTime = new Intl.DateTimeFormat('bg-BG', {
   hourCycle: 'h23',
 }).format(deadline);
 
-type WeddingCountdownProps = { className?: string };
+const albumDate = new Intl.DateTimeFormat('bg-BG', {
+  timeZone: invitation.timeZone,
+  dateStyle: 'long',
+})
+  .format(deadline)
+  .replace(/\sг\.$/, '');
 
-export function WeddingCountdown({ className }: WeddingCountdownProps) {
+type WeddingCountdownProps = { className?: string; mounted?: boolean };
+
+export function WeddingCountdown({
+  className,
+  mounted,
+}: WeddingCountdownProps) {
   const headingId = useId();
   const [remaining, setRemaining] = useState<number | null>(null);
 
@@ -49,7 +59,9 @@ export function WeddingCountdown({ className }: WeddingCountdownProps) {
 
   return (
     <section
-      className={[styles.countdown, className].filter(Boolean).join(' ')}
+      className={[styles.countdown, mounted && styles.mounted, className]
+        .filter(Boolean)
+        .join(' ')}
       aria-labelledby={headingId}
     >
       <p className={styles.eyebrow}>В ритъма на очакването</p>
@@ -146,7 +158,7 @@ export function WeddingCountdown({ className }: WeddingCountdownProps) {
       <div className={styles.footer}>
         <p>
           <time dateTime={invitation.startsAt}>
-            На {invitation.date} в {weddingTime} ч.
+            {mounted ? albumDate : 'На ' + invitation.date} в {weddingTime} ч.
           </time>
         </p>
       </div>

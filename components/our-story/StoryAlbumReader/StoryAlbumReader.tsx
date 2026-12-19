@@ -22,7 +22,7 @@ import styles from './StoryAlbumReader.module.css';
 import { StoryBrowseButton } from './StoryBrowseButton';
 import { useReaderFocus } from './useReaderFocus';
 import { handleReaderKeys } from './handleReaderKeys';
-import { StoryBackCover } from '@/components/our-story/StoryBackCover';
+
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 import {
   type AlbumExit,
@@ -56,7 +56,6 @@ export function StoryAlbumReader({
       : null,
   );
   const [exit, setExit] = useState<AlbumExit>();
-  const [backCoverOpen, setBackCoverOpen] = useState(false);
   const [photoGroups, setPhotoGroups] = useState<Record<string, number>>({});
   const wide = useWideReader();
   const id = useId();
@@ -77,9 +76,6 @@ export function StoryAlbumReader({
   const lastPageNumber = facing ? pageNumber + 1 : pageNumber;
   const { cover, title } = album;
   const chapterPages = pages[0]?.page.desktopSpread === 'chapter';
-  const hasBackCover = !!album.endpaperTurn && index === pages.length - 1;
-  const lastBeat = (current?.page.beats.length ?? 1) - 1;
-  const atLastBeat = !!current && photoGroups[current.page.id] === lastBeat;
   const opening = reading?.opening;
 
   const { shell, openButton, rememberIndex } = useReaderFocus(
@@ -94,10 +90,6 @@ export function StoryAlbumReader({
   const gestures = usePageDrag(!!memory && !opening && !step && !exit, turn);
   useAdjacentPrints(memory, resolveLocalImage);
   function turn(direction: -1 | 1, drag?: Drag) {
-    if (backCoverOpen) {
-      if (direction === -1) setBackCoverOpen(false);
-      return;
-    }
     setReading((currentReading) => {
       if (
         !currentReading ||
@@ -126,7 +118,7 @@ export function StoryAlbumReader({
   function restartChapter(chapterId: string) {
     const target = pages.findIndex((page) => page.chapterId === chapterId);
     if (target < 0) return;
-    setBackCoverOpen(false);
+
     setPhotoGroups({});
     setReading({ index: target, step: null });
     rememberIndex(target);
@@ -134,7 +126,7 @@ export function StoryAlbumReader({
 
   function resetReading() {
     setReading(null);
-    setBackCoverOpen(false);
+
     setPhotoGroups({});
   }
 
@@ -175,54 +167,50 @@ export function StoryAlbumReader({
         {current && index !== null ? (
           <>
             <h1 className={styles.srOnly}>{title}</h1>
-            {backCoverOpen ? (
-              <StoryBackCover />
-            ) : (
-              <div
-                className={styles.book}
-                inert={!!opening}
-                data-story-book=""
-                data-memories={memory?.id}
-                {...gestures}
-                data-reader-opening={opening ? '' : undefined}
-              >
-                <StoryPageTurn
-                  drag={reading?.drag}
-                  {...renderSpread(spreads[spread], true)}
+            <div
+              className={styles.book}
+              inert={!!opening}
+              data-story-book=""
+              data-memories={memory?.id}
+              {...gestures}
+              data-reader-opening={opening ? '' : undefined}
+            >
+              <StoryPageTurn
+                drag={reading?.drag}
+                {...renderSpread(spreads[spread], true)}
+                single={!double}
+                destination={
+                  !nextSpread
+                    ? null
+                    : {
+                        direction: step === 1 ? 'forward' : 'backward',
+                        ...renderSpread(nextSpread),
+                        lifting: renderSpread(spreads[spread])[
+                          step === 1 || !double ? 'right' : 'left'
+                        ],
+                      }
+                }
+                turned={spread}
+                remaining={spreads.length - 1 - spread}
+                onFinish={finishTurn}
+              />
+              {memory && !step && (
+                <AlbumCorners
+                  spread={spread}
+                  total={spreads.length}
+                  turn={turn}
+                />
+              )}
+              {opening && (
+                <StoryReaderEntrance
+                  from={opening}
+                  title={title}
+                  cover={cover}
                   single={!double}
-                  destination={
-                    !nextSpread
-                      ? null
-                      : {
-                          direction: step === 1 ? 'forward' : 'backward',
-                          ...renderSpread(nextSpread),
-                          lifting: renderSpread(spreads[spread])[
-                            step === 1 || !double ? 'right' : 'left'
-                          ],
-                        }
-                  }
-                  turned={spread}
-                  remaining={spreads.length - 1 - spread}
                   onFinish={finishTurn}
                 />
-                {memory && !step && (
-                  <AlbumCorners
-                    spread={spread}
-                    total={spreads.length}
-                    turn={turn}
-                  />
-                )}
-                {opening && (
-                  <StoryReaderEntrance
-                    from={opening}
-                    title={title}
-                    cover={cover}
-                    single={!double}
-                    onFinish={finishTurn}
-                  />
-                )}
-              </div>
-            )}
+              )}
+            </div>
             <div className={styles.readingControls} inert={!!opening}>
               <AlbumChapterProgress
                 current={current.chapterNumber}
@@ -233,6 +221,8 @@ export function StoryAlbumReader({
               />
               <div className={styles.controlRow}>
                 <AlbumReadingRail
+                  endpaper={memory?.endpaper}
+                  toEndpaper={pages[index + 1]?.memory?.endpaper}
                   spreadPosition={current.spreadPosition}
                   pageNumber={pageNumber}
                   lastPageNumber={lastPageNumber}
@@ -247,10 +237,7 @@ export function StoryAlbumReader({
                   className={`${styles.control} ${styles.exit}`}
                   aria-keyshortcuts="Escape"
                   onClick={(event) => {
-                    const motion = getAlbumExit(
-                      event.currentTarget,
-                      backCoverOpen,
-                    );
+                    const motion = getAlbumExit(event.currentTarget, false);
                     if (motion) setExit(motion);
                     else close();
                   }}
@@ -258,25 +245,6 @@ export function StoryAlbumReader({
                   Затвори албума
                 </Button>
               </div>
-              {hasBackCover && step === null && (
-                <Button
-                  className={styles.control}
-                  onClick={() => {
-                    if (atLastBeat) setBackCoverOpen(!backCoverOpen);
-                    else
-                      setPhotoGroups((previous) => ({
-                        ...previous,
-                        [current.page.id]: lastBeat,
-                      }));
-                  }}
-                >
-                  {backCoverOpen
-                    ? 'Обратно към снимката'
-                    : atLastBeat
-                      ? 'Към задната корица'
-                      : 'Към предложението'}
-                </Button>
-              )}
             </div>
           </>
         ) : (

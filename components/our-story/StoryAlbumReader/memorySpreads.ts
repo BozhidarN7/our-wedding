@@ -2,6 +2,11 @@ import { home } from './homeSpreads';
 import { travel } from './travelSpreads';
 import { adventures } from './adventureSpreads';
 import {
+  proposalAnniversaryLines,
+  proposalChapter,
+  proposalPhotoId,
+} from '@/components/our-story/proposalChapter';
+import {
   april,
   devin,
   graduations,
@@ -31,6 +36,8 @@ export type MemorySpread = {
   date?: { label: string; dateTime: string };
   heading?: string;
   closing?: string;
+  dedication?: readonly string[];
+  endpaper?: boolean;
   caption?: string;
   captionSide?: 'right';
   left: readonly Print[];
@@ -209,11 +216,34 @@ const reunion: readonly MemorySpread[] = [
   },
 ];
 
+const [proposalPage] = proposalChapter.pages;
+const proposal: readonly MemorySpread[] = [
+  {
+    id: 'proposal',
+    chapter: 'VI',
+    date: { label: proposalPage.date, dateTime: proposalPage.dateTime },
+    dedication: proposalAnniversaryLines,
+    left: [],
+    right: [[proposalPhotoId, 'ivory', [50, 49, 90, 85, 0]]],
+  },
+  {
+    id: 'next-chapter',
+    endpaper: true,
+    closing: 'Следващата ни глава',
+    caption: 'Затваряме албума, а най-хубавото тепърва ще пишем заедно.',
+    left: [],
+    right: [],
+  },
+];
+
 export const spreadsByPage = new Map([
   ['c01', firstMemories],
   ['c02', reunion],
   ['c03', adventures],
   ['c04', travel],
   ['c05', home],
+  [proposalChapter.id, proposal],
 ]);
 export const memorySpreads = Array.from(spreadsByPage.values()).flat();
+// The standalone album keeps the original page ID. The combined preview uses the chapter ID.
+spreadsByPage.set(proposalPage.id, proposal);

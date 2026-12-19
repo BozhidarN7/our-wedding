@@ -1135,7 +1135,7 @@ it.each([false, true])(
         ).toEqual(['Преди ремонта', 'След ремонта']);
     }
     click('Напред');
-    expect(pages()).toEqual([]);
+    expect(pages()).toEqual([[], ['a06-proposal']]);
     click('Назад');
     expect(pages()).toEqual(spreads[3]);
   },
@@ -1248,19 +1248,25 @@ it('browses Chapter 6 manually and opens the same countdown from the proposal', 
   viewport(false);
   renderPreview({ album: proposalReviewAlbum, firstChapterNumber: 6 });
   click(browse);
-  for (const [index, id] of proposalRecapIds.entries()) {
-    if (index) click('Следваща снимка или група');
-    expect(assets(main())).toEqual([id]);
-  }
-  click('Към предложението');
+  const prints = () =>
+    Array.from(
+      main().querySelectorAll('[data-memory] button[data-asset]'),
+      (el) => el.getAttribute('data-asset'),
+    );
+  expect(prints()).toEqual(['a06-proposal']);
   expect(main().querySelector('time')?.dateTime).toBe('2026-07-26');
-  expect(assets(main())).toEqual(['a06-proposal']);
   expect(main().textContent).toContain('15 май 2019');
   expect(main().textContent).toContain('15 май 2027');
-  click('Към задната корица');
+  expect(screen.queryByText('Следваща снимка или група')).toBeNull();
+  click('Последна страница');
+  expect(prints()).toEqual([]);
+  expect(main().textContent).toContain('Следващата ни глава');
   expect(screen.getByRole('heading', { name: 'До нашето „Да!“' })).toBeTruthy();
-  click('Обратно към снимката');
-  expect(assets(main())).toEqual(['a06-proposal']);
+  expect(main().querySelectorAll('[role=timer]')).toHaveLength(1);
+  expect(main().querySelector('time')?.textContent).toContain('15 май 2027');
+  expect(main().querySelector('time')?.textContent).toContain('17:00');
+  click('Обратно към предложението');
+  expect(prints()).toEqual(['a06-proposal']);
 });
 
 it('preserves all 13 first-memory shots, 12 inspection positions, and the later chapter starts', () => {

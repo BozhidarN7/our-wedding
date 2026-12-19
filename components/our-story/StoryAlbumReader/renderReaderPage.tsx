@@ -8,10 +8,13 @@ import type { StoryAlbum } from '@/components/our-story/content';
 export function getReaderPages(album: StoryAlbum, firstChapterNumber: number) {
   return album.chapters.flatMap((chapter, chapterIndex) =>
     chapter.pages.flatMap((page) => {
-      const layouts =
+      const configured =
         page.desktopSpread === 'chapter'
-          ? (spreadsByPage.get(page.id) ?? [undefined])
-          : [undefined];
+          ? spreadsByPage.get(page.id)
+          : undefined;
+      const layouts = configured?.filter(
+        (layout) => !layout.endpaper || album.endpaperTurn,
+      ) ?? [undefined];
       return layouts.map((memory, index) => ({
         spreadPosition: memory
           ? { number: index + 1, total: layouts.length }

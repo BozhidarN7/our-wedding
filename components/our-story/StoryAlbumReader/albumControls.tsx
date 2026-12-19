@@ -102,6 +102,8 @@ export function AlbumPhotoGroups({
 }
 
 export function AlbumReadingRail({
+  endpaper,
+  toEndpaper,
   spreadPosition,
   pageNumber,
   lastPageNumber,
@@ -112,6 +114,8 @@ export function AlbumReadingRail({
   turning,
   turn,
 }: {
+  endpaper?: boolean;
+  toEndpaper?: boolean;
   spreadPosition?: { number: number; total: number };
   pageNumber: number;
   lastPageNumber: number;
@@ -131,7 +135,7 @@ export function AlbumReadingRail({
         aria-keyshortcuts="ArrowLeft"
         onClick={() => turn(-1)}
       >
-        <AlbumArrow back /> Назад
+        <AlbumArrow back /> {endpaper ? 'Обратно към предложението' : 'Назад'}
       </Button>
       <p className={styles.count}>
         <span aria-hidden="true">
@@ -153,15 +157,17 @@ export function AlbumReadingRail({
           от 6.
         </span>
       </p>
-      <Button
-        className={styles.control}
-        disabled={turning || lastPageNumber === totalPages}
-        focusableWhenDisabled={turning && lastPageNumber !== totalPages}
-        aria-keyshortcuts="ArrowRight"
-        onClick={() => turn(1)}
-      >
-        Напред <AlbumArrow />
-      </Button>
+      {!endpaper && (
+        <Button
+          className={styles.control}
+          disabled={turning || lastPageNumber === totalPages}
+          focusableWhenDisabled={turning && lastPageNumber !== totalPages}
+          aria-keyshortcuts="ArrowRight"
+          onClick={() => turn(1)}
+        >
+          {toEndpaper ? 'Последна страница' : 'Напред'} <AlbumArrow />
+        </Button>
+      )}
     </nav>
   );
 }

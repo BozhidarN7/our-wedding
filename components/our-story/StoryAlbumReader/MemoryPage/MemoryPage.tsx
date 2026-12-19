@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { type MemorySpread, memorySpreads } from '../memorySpreads';
 import { usePrintLift } from './usePrintLift';
 import styles from './MemoryPage.module.css';
+import { WeddingCountdown } from '@/components/invitation/WeddingCountdown';
 import type {
   StoryAlbum,
   StoryImageResolver,
@@ -51,13 +52,39 @@ export function MemoryPage({
           {date}
         </header>
       )}
+      {!right && spread.dedication && (
+        <div className={styles.dedication}>
+          {spread.dedication.map((line) => {
+            const [before, date, after] = line.split(/(\d+ май \d{4})/);
+            return (
+              <p key={line}>
+                {before}
+                <strong>{date}</strong>
+                {after}
+              </p>
+            );
+          })}
+        </div>
+      )}
+      {right && spread.endpaper && (
+        <div className={styles.mount}>
+          <WeddingCountdown mounted />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+        </div>
+      )}
       {!right && spread.heading && (
         <h3>
           {spread.heading}
           {date}
         </h3>
       )}
-      {!right && spread.closing && (
+      {!right && spread.endpaper && (
+        <h2 className={styles.closing}>{spread.closing}</h2>
+      )}
+      {!right && !spread.endpaper && spread.closing && (
         <div className={styles.closing}>{spread.closing}</div>
       )}
       {(right ? spread.right : spread.left).map(

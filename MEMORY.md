@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 6 manual ending
+
+- [Предложението](docs/our-story-prd.md#chapter-6-picture-order) uses the shared spread reader on pages 75–78. The engagement photograph turns to a mounted invitation countdown. The manual endpaper shares the ordinary page turn and close. Film, media sequence and audio remain unchanged.
+- Chrome verified Chapter 5 entry, both states, return and reopening at widths 320, 390, 550, 568, 768, 844 and 1440 with motion and reduced motion. At 390 and 1280, emulated swipes, photo focus return, chapter restart and the exact countdown passed. Reviewed one-second captures of uninterrupted Chapter 6 playback through the paper return and cinematic cover. Lint, typecheck, Next and standalone builds passed. Vitest passed 439 with one skipped. Existing Vite PostCSS source warning remains.
+- Next, review the small print, swipe and timer reading order on physical iPhone Safari with VoiceOver at `/?manual&chapter=6`. Publication approval remains open.
+
 ## Chapter 5 manual spreads
 
 - [Нашият дом](docs/our-story-prd.md#chapter-5-picture-order) uses the shared reader on pages 67–74. Four spreads show the doorway, unfinished rooms, kitchen pair and bedroom pair. Only Chapter 6 retains groups. The shared reader supports a date beneath a spread heading. Film and audio unchanged.
