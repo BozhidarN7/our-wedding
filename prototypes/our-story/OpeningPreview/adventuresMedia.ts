@@ -9,8 +9,9 @@ import {
 import { travelShots } from '@/components/our-story/travelFilm';
 import {
   adventuresFilmShots,
-  adventuresRilaStartMs,
+  firstAdventure,
   getAdventuresShotIndex,
+  layersFor,
 } from '@/components/our-story/adventuresFilm';
 import type { StoryImageResolver } from '@/components/our-story/content';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
@@ -24,7 +25,7 @@ export function subscribeToAdventuresMedia(
   media = createStoryMediaWindow(resolve),
 ) {
   const first = timeline.intervals.findIndex(
-    ({ id }) => id === adventuresFilmShots[0].beatId,
+    ({ id }) => id === firstAdventure.id,
   );
   const bridge = timeline.intervals.find(({ id }) => id === travelShots[0].id);
 
@@ -86,30 +87,24 @@ export function subscribeToAdventuresMedia(
     }
     if (interval && approach.includes(interval)) {
       media.update(
-        new Set(['a03-sea-fridge', 'a03-beach']),
-        new Set(['a03-sea-fridge']),
+        new Set([firstAdventure.assetId, 'a03-beach']),
+        new Set([firstAdventure.assetId]),
       );
       return;
     }
     if (!shot) return media.clear();
 
-    const priority = new Set([shot.primary[0]]);
-    const ids = new Set(priority);
-    if (shot.carry) ids.add(shot.carry[0]);
-    for (const upcoming of adventuresFilmShots.slice(index + 1, index + 4)) {
-      ids.add(upcoming.primary[0]);
-    }
-    if (local >= 25_500 && local < adventuresRilaStartMs) {
-      ids.add('a03-rila-facing');
-      ids.add('a03-rila-lakeward');
-    }
-    if (bridge && local >= 52_200) {
+    const ids = new Set(
+      adventuresFilmShots.slice(index, index + 5).map((s) => s.assetId),
+    );
+    for (const layer of layersFor(shot, false)) ids.add(layer.assetId);
+    const previousShot = adventuresFilmShots[index - 1];
+    if (previousShot) ids.add(previousShot.assetId);
+    if (bridge && local >= 53000) {
       ids.add(windowId);
       ids.add(parisId);
     }
-    const departed = adventuresFilmShots[index - 1];
-    if (departed && ids.size < 6) ids.add(departed.primary[0]);
-    media.update(ids, priority);
+    media.update(ids, new Set([shot.assetId]));
   }
   update(false);
   const unsubscribe = playback.subscribeFrame(update);

@@ -38,7 +38,10 @@ import {
   twoWeeks,
 } from '@/components/our-story/reunionFilm';
 import { projectTravelFilm } from '@/components/our-story/travelFilm';
-import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
+import {
+  adventuresFilmShots,
+  projectAdventuresFilm,
+} from '@/components/our-story/adventuresFilm';
 import type { StoryAlbum } from '@/components/our-story/content';
 import { homeOutgoingTurn } from '@/components/our-story/homeChapter';
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
@@ -727,16 +730,18 @@ it.each([
     3,
     adventuresReviewAlbum,
     [
-      [3800, 7800, 'a03-sand-initials'],
-      [16_200, 20_100, 'a03-musala-hands'],
-      [31_100, 34_300, 'a03-rila-facing'],
-      [34_300, 37_300, 'a03-rila-lakeward'],
-      [44_600, 47_900, 'a03-snowman'],
-      [52_200, 56_200, 'a04-snowman-2024'],
-      [56_200, 57_450, 'a04-snowman-2025'],
-      [57_450, 59_900, 'a04-snowman-2026'],
+      [0, 5000, 'a03-musala-hands'],
+      [8000, 11000, 'a03-sand-initials'],
+      [15000, 17400, 'a04-sea-heart'],
+      [17400, 20400, 'a04-sandanski'],
+      [32500, 36800, 'a04-vihren-ridges'],
+      [36800, 38500, 'a03-rila-facing'],
+      [38500, 40200, 'a03-rila-lakeward'],
+      [49300, 50800, 'a03-snowman'],
+      [53000, 54500, 'a04-snowman-2024'],
+      [55900, 59900, 'a03-snow-at-night'],
     ],
-    'a04-snowman-2026',
+    'a03-snow-at-night',
   ],
   [
     4,
@@ -807,7 +812,7 @@ it.each(isolatedChapters)(
   (number, album) => {
     viewport(false);
     const advance = renderPreview({ album });
-    const timeline = compileTimeline(album);
+    const timeline = compileTimeline(projectAdventuresFilm(album));
     const recovered: string[] = [];
     click(start);
     if (number === 1) advance(1400);
@@ -843,7 +848,7 @@ it.each(isolatedChapters)(
         );
       if (index < timeline.pages.length - 1) click('Напред');
     }
-    expect(recovered.sort()).toEqual(
+    expect([...new Set(recovered)].sort()).toEqual(
       archiveByChapter[number - 1].filter((id) => id !== 'a01-note').sort(),
     );
   },
@@ -899,8 +904,8 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
   viewport(true, false);
   const advance = renderPreview({ album: completeReviewAlbum });
-  const { timeline } = projectAdventuresFilm(
-    compileTimeline(projectTravelFilm(completeReviewAlbum)),
+  const timeline = compileTimeline(
+    projectAdventuresFilm(projectTravelFilm(completeReviewAlbum)),
   );
   const seen = new Set<string | null>();
   click(start);
@@ -962,7 +967,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
         }
       } else
         expect(assets()).toEqual([
-          interval.id === 'c03.turn' ? 'a04-snowman-2026' : 'a04-venice',
+          interval.id === 'c03.turn' ? 'a03-snow-at-night' : 'a04-venice',
         ]);
       continue;
     }
@@ -983,7 +988,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
           ).toBe(photo.assetId);
           seen.add(photo.assetId);
         }
-      } else expect(assets()).toEqual(['a04-snowman-2026']);
+      } else expect(assets()).toEqual(['a03-snow-at-night']);
       continue;
     }
     expect(side('left'), interval.id).toBeTruthy();
@@ -1633,7 +1638,7 @@ it('restores a paused boardwalk frame after inspection and holds the platform un
   expect(screen.getByRole('heading', { name: 'Отново заедно' })).toBeTruthy();
   act(() => playback.seek(91_000));
   expect(reunion()).toBeNull();
-  expect(assets(page())).toContain('a03-sea-fridge');
+  expect(assets(page())).toContain('a03-musala-hands');
   click('Отначало: Отново заедно');
   expect(assets()).toEqual(['a02-snow']);
   expect(main().dataset.storyStatus).toBe('paused');
@@ -1725,15 +1730,11 @@ it('seeks to every Adventures sub-shot, preserves an ordinary pause, and closes 
   const playback = create.mock.results[0].value;
   click(start);
   const chapter = adventures();
-  const starts = [
-    0, 2000, 3800, 7800, 10100, 11100, 12200, 13200, 16200, 20100, 22400, 23400,
-    24450, 25500, 26900, 28500, 29800, 31100, 34300, 37300, 38500, 39700, 40650,
-    41600, 42600, 44600, 47900, 49500, 50850, 52200, 56200, 57450,
-  ];
+  const starts = adventuresFilmShots.map((s) => s.startMs);
   const primary = () => page().querySelector('[data-role="primary"]');
-  const begins = compileTimeline(adventuresReviewAlbum).photoPositions.map(
-    ({ assetId }) => assetId,
-  );
+  const begins = compileTimeline(
+    projectAdventuresFilm(adventuresReviewAlbum),
+  ).photoPositions.map(({ assetId }) => assetId);
   starts.forEach((start, index) => {
     act(() => playback.seek(start));
     expect(primary()?.getAttribute('data-asset')).toBe(begins[index]);
@@ -1743,30 +1744,26 @@ it('seeks to every Adventures sub-shot, preserves an ordinary pause, and closes 
       expect(primary()?.getAttribute('data-asset')).toBe(begins[index - 1]);
     }
   });
-  act(() => playback.seek(7920));
-  const field = primary()?.parentElement;
-  expect(field?.style.getPropertyValue('--dissolve')).toBe('0.5');
+  act(() => playback.seek(24300));
+  const transform = () => primary()?.getAttribute('style');
+  const before = transform();
   click('Пауза');
   advance(500);
-  expect(field?.style.getPropertyValue('--dissolve')).toBe('0.5');
+  expect(transform()).toEqual(before);
   click('Продължи');
-  advance(120);
-  expect(field?.querySelector('[data-outgoing]')).toBeNull();
-  act(() => playback.seek(17_500));
-  const pose = field?.style.getPropertyValue('--hands-scale');
-  expect(Number(pose)).toBeCloseTo(1.03);
+  advance(200);
+  expect(transform()).not.toEqual(before);
+  act(() => playback.seek(24500));
   click('Пауза');
-  advance(1000);
-  expect(field?.style.getPropertyValue('--hands-scale')).toBe(pose);
   click('Разгледай снимките');
   for (let i = 0; i < 6; i++) click('Следваща снимка');
   expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
   click('Затвори прегледа');
-  expect(playback.getFrame()?.positionMs).toBe(26_900);
+  expect(playback.getFrame()?.positionMs).toBe(32_500);
   expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
   click('Продължи');
-  advance(1600);
-  expect(primary()?.getAttribute('data-asset')).toBe('a04-bezbog');
+  advance(4300);
+  expect(primary()?.getAttribute('data-asset')).toBe('a03-rila-facing');
 });
 
 it('turns the winter picture onto the flight window and cuts to Paris', () => {
@@ -1777,15 +1774,15 @@ it('turns the winter picture onto the flight window and cuts to Paris', () => {
   click(start);
   click('Пауза');
   for (const [at, photo, shot] of [
-    [150_899, 'a04-snowman-2026', 'W08'],
-    [150_900, 'a04-snowman-2026', 'W08'],
-    [151_499, 'a04-snowman-2026', 'W08'],
+    [150_899, 'a03-snow-at-night', 'c03.lamp.a03-snow-at-night'],
+    [150_900, 'a03-snow-at-night', 'c03.lamp.a03-snow-at-night'],
+    [151_499, 'a03-snow-at-night', 'c03.lamp.a03-snow-at-night'],
     [151_500, 'a04-window', 'c04.window'],
     [153_699, 'a04-window', 'c04.window'],
     [153_700, 'a04-paris', 'c04.paris'],
   ] as const) {
     act(() => playback.seek(at));
-    expect(travel()?.dataset.shot).toBe(shot);
+    expect(page().dataset.shot).toBe(shot);
     expect(book()?.dataset.storyTurn).toBeUndefined();
     expect(assets()).toContain(photo);
     if (shot) {
@@ -1796,7 +1793,7 @@ it('turns the winter picture onto the flight window and cuts to Paris', () => {
     }
   }
   click('Отначало: Приключения');
-  expect(adventures()?.dataset.shot).toBe('S01');
+  expect(adventures()?.dataset.group).toBe('trail');
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
@@ -1875,8 +1872,8 @@ it.each([
 
 it.each([
   [32400, 33200, 'a03-new-year', 'a02-snow'],
-  [90200, 91000, 'a02-devin-platform', 'a03-sea-fridge'],
-  [150900, 151500, 'a04-snowman-2026', 'a04-window'],
+  [90200, 91000, 'a02-devin-platform', 'a03-musala-hands'],
+  [150900, 151500, 'a03-snow-at-night', 'a04-window'],
 ] as const)(
   'returns to the bound album and turns into the next chapter at %i',
   (from, to, outgoing, incoming) => {

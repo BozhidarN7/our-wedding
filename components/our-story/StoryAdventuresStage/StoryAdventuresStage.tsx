@@ -6,13 +6,13 @@ import {
   useRef,
   useSyncExternalStore,
 } from 'react';
-import { getAdventuresCue, getAdventuresPose } from './adventuresPose';
+import { captionOpacity, frames, pose } from './adventuresPose';
 import styles from './StoryAdventuresStage.module.css';
 import {
-  type AdventuresFrame,
-  adventuresDissolve,
   adventuresFilmShots,
   getAdventuresShotIndex,
+  layersFor,
+  reflections,
 } from '@/components/our-story/adventuresFilm';
 import type { StoryCompositionScene } from '@/components/our-story/composition';
 import type {
@@ -20,8 +20,6 @@ import type {
   StoryImageResolver,
 } from '@/components/our-story/content';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
-
-const dawnIndex = getAdventuresShotIndex(adventuresDissolve.startMs);
 
 export type StoryAdventuresStageProps = {
   scene: StoryCompositionScene;
@@ -42,72 +40,63 @@ export function StoryAdventuresStage({
   inspecting,
   resolveLocalImage,
 }: StoryAdventuresStageProps) {
+  const glow = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLParagraphElement>(null);
   const position = () => (playback.getFrame()?.positionMs ?? startMs) - startMs;
-  const getMembership = () => {
-    const at = position();
-    const index = getAdventuresShotIndex(at);
-    const shot = adventuresFilmShots[index];
-    return shot?.id === 'S04' &&
-      at < adventuresDissolve.endMs &&
-      !reducedMotion &&
-      !inspecting
-      ? 'dissolve'
-      : Math.max(0, index);
-  };
-  const membership = useSyncExternalStore(
+  const membership = () => Math.max(0, getAdventuresShotIndex(position()));
+  const index = useSyncExternalStore(
     playback.subscribeFrame,
-    getMembership,
-    getMembership,
+    membership,
+    membership,
   );
-  const shot =
-    adventuresFilmShots[membership === 'dissolve' ? dawnIndex : membership];
-  const cue = inspecting
-    ? undefined
-    : getAdventuresCue(shot.startMs, shot.endMs);
-  const carry = !inspecting && shot.carry;
-  const dissolving = membership === 'dissolve';
-  const prints: {
-    plate: readonly [string, AdventuresFrame];
-    role: 'primary' | 'carry' | 'outgoing';
-  }[] = [{ plate: shot.primary, role: 'primary' }];
-  if (carry) prints.unshift({ plate: carry, role: 'carry' });
-  if (dissolving)
-    prints.unshift({
-      plate: adventuresFilmShots[dawnIndex - 1].primary,
-      role: 'outgoing',
-    });
-
+  const shot = adventuresFilmShots[index];
+  const still = reducedMotion || inspecting;
+  const prints = layersFor(shot, still);
+  const cue = !inspecting && shot.cue;
+  // Hold the light source steady as the foreground prints cross.
+  const lightSource =
+    shot.group === 'peaks'
+      ? 'a03-malyovitsa'
+      : adventuresFilmShots.find((s) => s.group === shot.group)!.assetId;
+  const atmosphere = resolveLocalImage?.(lightSource);
   useLayoutEffect(() => {
     const picture = field.current;
     if (!picture) return;
-    const subtitle = caption.current;
-    function apply() {
-      if (!picture || inspecting) return;
+    const layers = layersFor(shot, still);
+    const group = adventuresFilmShots.filter((s) => s.group === shot.group);
+    const from = group[0].startMs;
+    const to = group.at(-1)!.endMs;
+    const nodes = picture.querySelectorAll('figure');
+    const apply = () => {
       const at = (playback.getFrame()?.positionMs ?? startMs) - startMs;
-      const pose = getAdventuresPose(at, shot.id, reducedMotion, cue);
-      if (shot.id === 'M01' || shot.id === 'M02') {
-        picture.style.setProperty('--hands-scale', String(pose.handsScale));
-        picture.style.setProperty('--hands-x', pose.handsX);
-        picture.style.setProperty('--hands-y', pose.handsY);
-      }
-      if (shot.id === 'M10')
-        picture.style.setProperty('--rila-scale', String(pose.rilaScale));
-      if (dissolving)
-        picture.style.setProperty('--dissolve', String(pose.dissolve));
-      if (subtitle) {
-        subtitle.style.opacity = String(pose.opacity);
-        subtitle.style.visibility = pose.opacity === 0 ? 'hidden' : 'visible';
-      }
-    }
+      if (glow.current)
+        glow.current.style.opacity = String(
+          0.37 *
+            (still
+              ? 1
+              : Math.max(0, Math.min(1, (at - from) / 480, (to - at) / 480))),
+        );
+      nodes.forEach((node, i) => {
+        const { x, y, scale, opacity, zoom, angle } = pose(
+          at,
+          layers[i],
+          still,
+          shot,
+        );
+        node.style.transform = `translate(-50%,-50%) translate(${x}cqw,${y}cqh) scale(${scale}) rotate(${angle}deg)`;
+        node.style.opacity = String(opacity);
+        node.style.setProperty('--zoom', String(zoom));
+      });
+      if (caption.current)
+        caption.current.style.opacity = String(captionOpacity(at, shot, still));
+    };
     apply();
     const unsubscribe = playback.subscribeFrame(apply);
     return () => {
       unsubscribe();
     };
-  }, [cue, dissolving, inspecting, playback, reducedMotion, shot, startMs]);
-
+  }, [playback, shot, startMs, still]);
   return (
     <article
       className={styles.stage}
@@ -115,18 +104,28 @@ export function StoryAdventuresStage({
       data-story-adventures-stage=""
       data-story-optical-stage=""
       data-story-page={scene.interval.pageId}
-      data-beat={shot.beatId}
+      data-beat={shot.id}
+      data-group={shot.group}
       data-shot={shot.id}
-      data-cue={cue?.id}
+      data-cue={cue || undefined}
       data-inspecting={inspecting || undefined}
     >
+      {atmosphere && !inspecting && (
+        <div
+          ref={glow}
+          className={styles.glow}
+          style={{ backgroundImage: `url("${atmosphere.src}")` }}
+        />
+      )}
       <h2 className={styles.title}>{scene.chapterTitle}</h2>
-      <div
-        className={styles.field}
-        ref={field}
-        data-pair={!!carry || undefined}
-      >
-        {prints.map(({ plate: [assetId, [x, y, width, height]], role }) => {
+      <div className={styles.field} ref={field}>
+        {prints.map((layer) => {
+          const { assetId } = layer;
+          const role = shot === layer ? 'primary' : 'carry';
+          const [[x, y, width, height], [mx, my, mw, mh]] = frames(
+            layer,
+            still,
+          );
           const asset = assets.find(({ id }) => id === assetId);
           if (!asset || asset.kind === 'audio')
             throw new Error(`Missing Adventures print: ${assetId}`);
@@ -144,7 +143,8 @@ export function StoryAdventuresStage({
               data-role={role}
               data-wide={ratio >= 1 || undefined}
               data-inspected={inspecting || undefined}
-              data-outgoing={role === 'outgoing' || undefined}
+              data-paper-target=""
+              data-outgoing={layer.group !== shot.group || undefined}
               aria-hidden={role !== 'primary' || undefined}
               style={
                 {
@@ -153,6 +153,10 @@ export function StoryAdventuresStage({
                   '--desktop-w': width,
                   '--desktop-h': height,
                   '--ratio': ratio,
+                  '--mx': mx,
+                  '--my': my,
+                  '--mw': mw,
+                  '--mh': mh,
                 } as CSSProperties
               }
             >
@@ -165,16 +169,6 @@ export function StoryAdventuresStage({
                   width={image.width}
                   height={image.height}
                   decoding="async"
-                  onLoad={({ currentTarget: img }) => {
-                    const ready = () => {
-                      img.dataset.ready = '';
-                    };
-                    if (img.decode)
-                      void img.decode().then(ready, () => {
-                        img.hidden = true;
-                      });
-                    else ready();
-                  }}
                   onError={({ currentTarget }) => {
                     currentTarget.hidden = true;
                   }}
@@ -191,7 +185,7 @@ export function StoryAdventuresStage({
       </div>
       {cue && (
         <p className={styles.caption} ref={caption}>
-          {cue.text}
+          {reflections[cue]}
         </p>
       )}
     </article>

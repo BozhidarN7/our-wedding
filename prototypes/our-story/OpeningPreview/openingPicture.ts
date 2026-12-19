@@ -1,3 +1,8 @@
+import { adventuresOutgoingTurn } from '@/components/our-story/adventuresChapter';
+import {
+  firstAdventure,
+  lastAdventure,
+} from '@/components/our-story/adventuresFilm';
 import type { StoryTimeline } from '@/components/our-story/timeline';
 import { proposalMemories } from '@/components/our-story/proposalChapter';
 import { reunionFilmShots } from '@/components/our-story/reunionFilm';
@@ -28,10 +33,10 @@ const paperTurns = [
   [
     'c02.devin.platform',
     'a02-devin-platform',
-    'c03.sea.packing',
-    'a03-sea-fridge',
+    firstAdventure.id,
+    firstAdventure.assetId,
   ],
-  ['c03.winter.more-snowmen', 'a04-snowman-2026', 'c04.window', 'a04-window'],
+  [lastAdventure.id, lastAdventure.assetId, 'c04.window', 'a04-window'],
 ] as const;
 
 export function getOpeningPicture({
@@ -55,11 +60,7 @@ export function getOpeningPicture({
     (scene.interval.chapterId === 'c05' ||
       scene.interval.id === 'c04.venice' ||
       proposalMemories.get(scene.interval.id)?.phase === 'portal');
-  const travel =
-    scene &&
-    !home &&
-    (scene.interval.chapterId === 'c04' ||
-      scene.interval.id === 'c03.winter.more-snowmen');
+  const travel = scene && !home && scene.interval.chapterId === 'c04';
   const common = {
     assets: album.assets,
     playback,
@@ -199,6 +200,28 @@ function findPaperHandoff(
   scenes: ReadonlyMap<string, StoryCompositionScene>,
   timeline: StoryTimeline,
 ) {
+  if (scene.interval.id === firstAdventure.id && scene.interval.startMs === 0)
+    return {
+      incoming: scene,
+      incomingAsset: firstAdventure.assetId,
+      outgoingAsset: firstAdventure.assetId,
+      turnStart: 0,
+      turnEnd: 0,
+      turnId: 'c03.entry',
+      arriving: true,
+    };
+  if (scene.interval.id === lastAdventure.id && !scenes.has('c04.window')) {
+    const end = scene.interval.endMs;
+    return {
+      incoming: scene,
+      incomingAsset: lastAdventure.assetId,
+      outgoingAsset: lastAdventure.assetId,
+      turnId: 'c03.exit',
+      turnStart: end,
+      turnEnd: end + adventuresOutgoingTurn.durationMs,
+      arriving: false,
+    };
+  }
   for (const [
     outgoingId,
     outgoingAsset,

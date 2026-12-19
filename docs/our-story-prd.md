@@ -42,14 +42,14 @@ Let the two cakes, snowman lettering and sand initials register as memories in t
 
 **Cinematic stage:** Light the full viewport behind the photographs. Each chapter uses a grade drawn from its photographs and story, with a dark edge to frame the prints and fine, static film grain. Keep warm paper for manual reading, the cover and the authored album handoffs. Chapter 6 retains its radial field, which narrows and settles on the proposal. Atmosphere follows the picture playhead, holds on pause and takes a still grade on the same marks in reduced motion.
 
-| Chapter                                       | Lighting and movement                                                                                                                                                                                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1. Първи спомени**                          | Olive and warm paper tones from the right as the note appears. Softer rose-brown for the birthdays, then a smaller copper glow held steady through the candlelit room and table cut. Green and wine reflections balance the holiday spread.      |
-| **2. Отново заедно**                          | Cold blue light softens as the snow panels converge. The May portraits warm to rose, then plum at the proms, warm neutral at graduation and forest green in Devin. The platform photograph returns to paper.                                     |
-| **3. Приключения**                            | A low, warm coastal horizon becomes dawn, then lifts into cooler light from above the mountains. Hold the same light through both Rila views. Broaden into slate-blue snow light and settle toward brown paper tones for the turn to the flight. |
-| **4. Париж и нашата нова страст да пътуваме** | Carry the paper light into the plane-window push. Paris takes silver light from above, southern stone takes a warmer side light, and Corfu briefly opens to blue. A low canal reflection on the right carries Venice into the warm desk.         |
-| **5. Нашият дом**                             | A high, soft plaster-colored light follows the kitchen into the unfinished rooms. The blue room cools the edge before warm cream opens across the finished kitchen. Dusty rose from the bedroom settles back into the physical album.            |
-| **6. Предложението**                          | Bronze and quiet rose fill a broad radial field as the prints gather. The edge darkens through the convergence, and the light settles into a small, still pool behind the hands for the ring and date hold.                                      |
+| Chapter                                       | Lighting and movement                                                                                                                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Първи спомени**                          | Olive and warm paper tones from the right as the note appears. Softer rose-brown for the birthdays, then a smaller copper glow held steady through the candlelit room and table cut. Green and wine reflections balance the holiday spread. |
+| **2. Отново заедно**                          | Cold blue light softens as the snow panels converge. The May portraits warm to rose, then plum at the proms, warm neutral at graduation and forest green in Devin. The platform photograph returns to paper.                                |
+| **3. Приключения**                            | Open in mountain light, warm to a coastal dawn, then return to the summits. Hold the same light through both Rila views. Cool to snow light and settle into the amber of the streetlamp before the turn to the flight.                      |
+| **4. Париж и нашата нова страст да пътуваме** | Carry the paper light into the plane-window push. Paris takes silver light from above, southern stone takes a warmer side light, and Corfu briefly opens to blue. A low canal reflection on the right carries Venice into the warm desk.    |
+| **5. Нашият дом**                             | A high, soft plaster-colored light follows the kitchen into the unfinished rooms. The blue room cools the edge before warm cream opens across the finished kitchen. Dusty rose from the bedroom settles back into the physical album.       |
+| **6. Предложението**                          | Bronze and quiet rose fill a broad radial field as the prints gather. The edge darkens through the convergence, and the light settles into a small, still pool behind the hands for the ring and date hold.                                 |
 
 ### Chapter 2 picture order
 
@@ -69,6 +69,10 @@ The manual album uses eight facing spreads. Show the chapter number and title on
 | 25–26 | Valley and gorge (16.2, 16-1)             | Platform (16)                             |
 
 ### Chapter 3 picture order
+
+The [Chapter 3 cinematic plan](our-story-chapter-3-cinematic-plan.md) governs playback. Lift the Musala trail print from the page, revisit summer, match the hand heart to Sandanski, travel across the summits to the Vihren ridge, linger at the lakes and return the streetlamp portrait to paper for the turn to the flight window. Keep all 32 photographs. The trail appears twice in cinema.
+
+Manual browsing opens on Photo 32, then keeps the remaining groups in their original order. The following inventory describes the three manual themes.
 
 1. **Summer.** Introduce the first Sozopol holiday through Photos 28–31: provisions, beach, initials in the sand, then the dawn. Follow with the sea-heart and later seaside sunrises (Photos 41, 50 and 73). Close with the wooden heart in Sandanski (Photo 75), identified by place.
 2. **Mountains.** Reveal the Musala summit print (Photo 33) alongside the hand-led climb (Photo 32). Follow with Malyovitsa, Kutra and Zabcheto (Photos 42, 36 and 39), Vihren (61–62), Bezbog and Polezhan (63–64), the Rila Lakes pair (38 and 38-1) and two more lakeside memories (49 and 74), then the other trails (45, 51 and 66). Photo 42 belongs here.

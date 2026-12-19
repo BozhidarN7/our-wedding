@@ -78,9 +78,10 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
   ],
   c03: [
     // A low coastal horizon gives way to high mountain light and snow bounce.
-    light(0, 0, ['#585043', '#263e42', '#1a2125'], '34% 64%', '85% 46%', 0.7),
+    light(0, 0, ['#738976', '#394e61', '#172527'], '66% 32%', '87% 65%'),
+    light(5.5, 1, ['#585043', '#263e42', '#1a2125'], '34% 64%', '85% 46%', 0.7),
     light(
-      7.8,
+      11,
       0.24,
       ['#825a48', '#343c47', '#201c25'],
       '37% 66%',
@@ -88,7 +89,7 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       0.8,
     ),
     light(
-      16.2,
+      20.4,
       0.85,
       ['#4f6056', '#293b40', '#192423'],
       '76% 21%',
@@ -97,9 +98,9 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
     ),
     light(31.1, 0.85, ['#405859', '#364641', '#172527'], '51% 25%', '96% 64%'),
     light(
-      42.6,
+      47,
       0.65,
-      ['#465768', '#2e3b4d', '#19232f'],
+      ['#a4bdd2', '#2e3b4d', '#19232f'],
       '40% 49%',
       '70% 80%',
       0.5,

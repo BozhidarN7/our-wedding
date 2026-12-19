@@ -92,6 +92,14 @@ function group(
 
 const beats: readonly StoryBeat[] = [
   beat(
+    'mountains.musala-trail',
+    3900,
+    mountains,
+    'hero-with-support',
+    0,
+    hero('a03-musala-hands'),
+  ),
+  beat(
     'sea.packing',
     2000,
     seaside,
@@ -125,14 +133,6 @@ const beats: readonly StoryBeat[] = [
     ...beat('sea.sandanski', 3000, seaside, 'single', 0, hero('a04-sandanski')),
     date: 'Сандански',
   },
-  beat(
-    'mountains.musala-trail',
-    3900,
-    mountains,
-    'hero-with-support',
-    0,
-    hero('a03-musala-hands'),
-  ),
   beat(
     'mountains.musala-summit',
     2300,

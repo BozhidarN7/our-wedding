@@ -1,36 +1,54 @@
 import { expect, it } from 'vitest';
-import { getAdventuresCue, getAdventuresPose } from './adventuresPose';
+import { captionOpacity, pose } from './adventuresPose';
+import {
+  layersFor,
+  adventuresFilmShots as shots,
+} from '@/components/our-story/adventuresFilm';
+import { adventuresChapter } from '@/components/our-story/adventuresChapter';
 
-it.each([
-  ['S01', 0, 2000, 650, 800, 3450, 3650],
-  ['S08', 13200, 16200, 13450, 13600, 15900, 16100],
-  ['M01', 16200, 20100, 16800, 17000, 21950, 22150],
-  ['W03', 47900, 49500, 48050, 48200, 51900, 52100],
-] as const)(
-  'holds the %s caption at full opacity for its reading window',
-  (id, start, end, from, full, fade, to) => {
-    const cue = getAdventuresCue(start, end);
-    expect(cue).toBeDefined();
-    const opacity = (at: number, reduced = false) =>
-      getAdventuresPose(at, id, reduced, cue).opacity;
-    expect(opacity(from - 1)).toBe(0);
-    expect(opacity((from + full) / 2)).toBe(0.5);
-    expect(opacity(full)).toBe(1);
-    expect(opacity(fade)).toBe(1);
-    expect(opacity((fade + to) / 2)).toBe(0.5);
-    expect(opacity(to)).toBe(0);
-    expect(opacity(full - 1, true)).toBe(0);
-    expect(opacity(full, true)).toBe(1);
-    expect(opacity(fade, true)).toBe(0);
-  },
-);
+it('keeps the complete manual archive and reprises only the trail', () => {
+  const archive = adventuresChapter.pages[0].beats.flatMap(
+    (b) => b.composition.prints?.map((p) => p.assetId) ?? [],
+  );
+  expect(archive[0]).toBe('a03-musala-hands');
+  expect(new Set(shots.map((s) => s.assetId))).toEqual(new Set(archive));
+  expect(shots).toHaveLength(33);
+  expect(shots.filter((s) => s.assetId === archive[0])).toHaveLength(2);
+});
+it('travels left with both summit prints visible and rests on the ridge', () => {
+  const peaks = shots.filter((s) => s.group === 'peaks');
+  for (const [i, shot] of peaks.entries()) {
+    if (!i) continue;
+    const before = pose(shot.startMs, peaks[i - 1], false);
+    const after = pose(shot.startMs, shot, false);
+    expect(before.x).toBeLessThan(0);
+    expect(after.x).toBeGreaterThan(0);
+    expect(Math.min(before.opacity, after.opacity)).toBeGreaterThan(0.9);
+  }
+  const ridge = peaks.at(-1)!;
+  expect(pose(35000, ridge, false).x).toBe(0);
+  expect(captionOpacity(35000, ridge, false)).toBe(1);
+});
+it('settles every reduced motion shot and keeps the primary visible', () => {
+  for (const shot of shots) {
+    expect(layersFor(shot, true)).toEqual([shot]);
+    expect(pose(shot.startMs, shot, true)).toEqual({
+      x: 0,
+      y: 0,
+      scale: 1,
+      angle: 0,
+      zoom: 1,
+      opacity: 1,
+    });
+    expect(pose((shot.startMs + shot.endMs) / 2, shot, false).opacity).toBe(1);
+  }
+});
 
-it('keeps the Rila reverse locked and removes the optical moves in reduced motion', () => {
-  expect(getAdventuresPose(31_450, 'M10', false).rilaScale).toBe(1.05);
-  expect(getAdventuresPose(32_650, 'M10', false).rilaScale).toBe(1);
-  expect(getAdventuresPose(34_299, 'M10', false).rilaScale).toBe(1);
-  expect(getAdventuresPose(34_300, 'M11', false).rilaScale).toBe(1);
-  expect(getAdventuresPose(31_450, 'M10', true).rilaScale).toBe(1);
-  expect(getAdventuresPose(18_350, 'M01', true).handsScale).toBe(1);
-  expect(getAdventuresPose(7800, 'S04', true).dissolve).toBe(1);
+it('dissolves from raised hands to snow without advancing a second clock', () => {
+  const snow = shots.find((s) => s.group === 'play')!;
+  const layers = layersFor(snow, false);
+  expect(layers.map((s) => s.assetId)).toContain('a04-lakes-together');
+  expect(pose(47270, snow, false, snow).opacity).toBe(0.5);
+  expect(pose(47270, layers[0], false, snow).opacity).toBe(0.5);
+  expect(pose(47700, layers[0], false, snow).opacity).toBe(0);
 });

@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 3 private review
+
+- [The World Became Ours](docs/our-story-chapter-3-cinematic-plan.md) opens on the Musala trail in both readers. Cinema projects 33 picture marks from 32 photographs. Manual keeps 21 groups. The 59.900 s chapter starts at 91.000 s, returns the streetlamp portrait to paper and turns at 150.900 s. The airplane window lands at 151.500 s. Full runtime remains 239.260 s.
+- Chrome sampled the seven scenes and turn at 1280 × 800, 768 × 1024, 390 × 844, 844 × 390 and 320 × 568 (reduced motion). Checked pause and resume in the panorama and manual entry at 390. Lint, typecheck, Next and standalone builds passed. Vitest passed 434 with one skipped.
+- Next, review the heart cut, summit pacing and lamp return at normal speed on physical iPhone Safari. Physical devices, VoiceOver and publication approval remain open.
+
 ## Chapter 2 manual spreads
 
 - Pages 11–26 now follow the five Chapter 1 spreads using the same reader, print lift and turn. The [manual sequence](docs/our-story-prd.md#chapter-2-picture-order) covers all 23 photographs once with five captions. Chapters 3–6 keep their photo groups.
@@ -9,7 +15,7 @@
 ## Chapter 2 private review
 
 - The [cinematic plan](docs/our-story-chapter-2-cinematic-plan.md) replaces the old May and Devin layouts. The snow panels reunite at 3.650 s. Hearts, meal and forehead kiss lead into paired prom portraits and a cut between diploma folders. The gorge opens to the valley and the platform rests before the paper return. The shared projection measures the resting frame for the two Chapter 2 targets. All 23 photo positions and five captions remain available. Manual groups and audio are unchanged.
-- Standalone 57.000 s, full cut 33.200–91.000 s including the 800 ms turn, total 239.260 s. Chapter 3 opens on packing. Sand initials arrive at 94.800 s.
+- Standalone 57.000 s, full cut 33.200–91.000 s including the 800 ms turn, total 239.260 s. Chapter 3 now opens on the Musala trail. Sand initials arrive at 99.000 s.
 - Chrome sampled the two handoffs and film at 1440 × 900, 768 × 1024, 390 × 844, 320 × 568, 844 × 390 and reduced motion at 390 × 844. Uninterrupted 390 × 844 playback reached the sand initials with all 23 Chapter 2 images decoded. Also checked pause and inspection return during the split, manual browsing and Chapters 1 and 6 at 1280 × 800. Lint, typecheck, Vitest (434 passed, one skipped), Next and standalone builds passed. Vite still warns about chunk size.
 - Next, review the diagonal snow join, graduation cut and paper return at normal speed on physical iPhone Safari. Physical device performance, screen readers and publication approval remain open.
 
@@ -112,13 +118,6 @@
 - Chapter 4 runs 35.700 s alone, 36.500 s through the outgoing turn. The six-page cut is 239.260 s. The existing playback clock drives both paper returns, turns, flight and kitchen pushes, and the 820 ms Como pullback. The incoming image stays mounted at each turn landing. The kitchen holds its position while the other rooms appear. Later Chapter 5 comparisons and the finale are unchanged.
 - Lint, typecheck, 409 tests (one skipped), Next and standalone Vite builds passed. Chrome checked the two handoffs and representative poses at 1440 × 900, 390 × 844, 320 × 568, 844 × 390 and 740 × 360. Standalone checks covered all 19 prints, reduced motion, paused inspection, Escape, replay and a forced missing Paris image. A 390 × 844 uninterrupted Chrome run with cache disabled, 350 ms latency and 200 KiB/s delivered all 19 prints. Standalone entry now waits at most 1.2 s for the window decode after explicit play. The flight image was visible for 2.167 s in the rerun. The Vite bundle still warns about chunk size.
 - Next, screen the Paris/Como handclasp and Venice-to-kitchen turn privately with the couple. Use `npm run prototype:story` and open `/?chapter=4`, `/?chapter=4&manual` or the full album on loopback. The two physical turns are local exceptions to the manual-only PRD wording. Editorial approval, physical iOS Safari and Android checks, crop and publication clearance, and updated audio marks remain open.
-
-## Chapter 3 private review
-
-- **„Приключения“ is ready for private picture review.** The [Chapter 3 cinematic plan](docs/our-story-chapter-3-cinematic-plan.md) now drives a full-viewport silent cut of 32 photos. The two Rila views share an aperture and meet in a hard cut at 34.300 s. The four short Bulgarian cues are for cinema. Manual keeps the original 21 groups and full captions.
-- **Timing and architecture.** 59.900 s standalone. In the 239.260 s album, Devin cuts to the fridge at 91.000 s. The final winter frame starts at 148.450 s, returns to paper at 149.900–150.650 s and turns at 150.900 s. The plane window lands at 151.500 s and Paris enters at 153.700 s. The existing playback clock drives sub-shot seeks, inspection, the two reframes and the 240 ms dissolve. The review media window tracks up to six images.
-- **Verification.** Chromium checked all 32 primary images and inspection stops at 1440 × 900, 390 × 844, 320 × 568 and 844 × 390, including reduced motion. The checks covered the two boundary edits, direct Chapter 4 entry, pause, Escape, restart, caption placement and forced Rila image failures. An uninterrupted 390 × 844 run decoded all 32 with cache disabled, 350 ms latency and a 200 KiB/s download cap. Lint, typecheck, 398 tests (one skipped), Next and Vite builds passed. Safari, physical devices, human recognizability at playback speed, captions, final framing, score rights and publication consent remain open.
-- **Review.** Run `npm run prototype:story` and open `/?chapter=3` or `/?chapter=3&manual` on loopback. Screen the silent Rila hard cut and the plane-to-Paris handback with the couple before picture lock.
 
 ## Six-page private review
 

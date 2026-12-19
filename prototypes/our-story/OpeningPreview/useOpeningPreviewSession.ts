@@ -12,7 +12,10 @@ import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
 import { useProposalMedia } from './useProposalMedia';
 import { projectTravelFilm } from '@/components/our-story/travelFilm';
-import { projectAdventuresFilm } from '@/components/our-story/adventuresFilm';
+import {
+  firstAdventure,
+  projectAdventuresFilm,
+} from '@/components/our-story/adventuresFilm';
 import { compileStoryCompositions } from '@/components/our-story/composition';
 import type {
   StoryAlbum,
@@ -40,10 +43,11 @@ function createSession({
   resolveLocalImage,
   resolveScore,
 }: OpeningPreviewSessionOptions) {
-  const film = projectTravelFilm(album);
-  const { timeline, startMs: adventuresStartMs } = projectAdventuresFilm(
-    compileTimeline(film),
-  );
+  const film = projectAdventuresFilm(projectTravelFilm(album));
+  const timeline = compileTimeline(film);
+  const adventuresStartMs = timeline.intervals.find(
+    (i) => i.id === firstAdventure.id,
+  )?.startMs;
   const scenes = compileStoryCompositions(film, timeline);
   const media = resolveLocalImage && createStoryMediaWindow(resolveLocalImage);
   const playback = createStoryPlayback(timeline, {
