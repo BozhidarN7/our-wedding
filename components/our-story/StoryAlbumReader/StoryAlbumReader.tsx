@@ -233,6 +233,7 @@ export function StoryAlbumReader({
               />
               <div className={styles.controlRow}>
                 <AlbumReadingRail
+                  spreadPosition={current.spreadPosition}
                   pageNumber={pageNumber}
                   lastPageNumber={lastPageNumber}
                   totalPages={pages.length}

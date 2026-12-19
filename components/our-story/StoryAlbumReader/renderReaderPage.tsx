@@ -12,7 +12,10 @@ export function getReaderPages(album: StoryAlbum, firstChapterNumber: number) {
         page.desktopSpread === 'chapter'
           ? (spreadsByPage.get(page.id) ?? [undefined])
           : [undefined];
-      return layouts.map((memory) => ({
+      return layouts.map((memory, index) => ({
+        spreadPosition: memory
+          ? { number: index + 1, total: layouts.length }
+          : undefined,
         memory,
         page,
         chapterTitle: chapter.title,

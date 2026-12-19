@@ -1613,6 +1613,51 @@ it.each([true, false])(
   },
 );
 
+it.each([true, false])(
+  'turns through all 32 adventure prints once and returns from the flight window (desktop: %s)',
+  (desktop) => {
+    viewport(desktop);
+    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    click(browse);
+    click('Отначало: Приключения');
+    const printed: string[] = [];
+    for (const [index, count] of [1, 3, 3, 2, 3, 4, 4, 4, 4, 3, 1].entries()) {
+      if (index) click('Напред');
+      const pages = main().querySelectorAll('[data-memory]');
+      expect(
+        screen.getByText(`Разтвор ${index + 1} от 11. Глава 3 от 6.`),
+      ).toBeTruthy();
+      expect(
+        Array.from(pages, (page) => page.getAttribute('aria-label')),
+      ).toEqual([
+        'Страница ' + (27 + index * 2),
+        'Страница ' + (28 + index * 2),
+      ]);
+      const prints = main().querySelectorAll<HTMLButtonElement>(
+        '[data-memory] button[data-asset]:enabled',
+      );
+      expect(prints).toHaveLength(count);
+      printed.push(...Array.from(prints, (print) => print.dataset.asset!));
+      expect(screen.queryByLabelText('Следваща снимка или група')).toBeNull();
+    }
+    expect(printed[0]).toBe('a03-musala-hands');
+    expect(printed.at(-1)).toBe('a03-snow-at-night');
+    expect(printed.sort()).toEqual(
+      adventuresReviewAlbum.assets.map((asset) => asset.id).sort(),
+    );
+    click('Напред');
+    expect(main().querySelector('[data-asset="a04-window"]')).toBeTruthy();
+    click('Назад');
+    expect(
+      screen
+        .getByLabelText('Страница 48')
+        .querySelector('[data-asset="a03-snow-at-night"]'),
+    ).toBeTruthy();
+    click('Отначало: Приключения');
+    expect(screen.getByLabelText('Страница 27')).toBeTruthy();
+  },
+);
+
 it('restores a paused boardwalk frame after inspection and holds the platform until the Chapter 3 cut', () => {
   viewport(false, false);
   const album = chapterPageReview(completeReviewAlbum);

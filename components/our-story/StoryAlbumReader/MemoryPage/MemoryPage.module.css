@@ -196,3 +196,59 @@
     padding: 0.3rem;
   }
 }
+
+.page h3 {
+  position: absolute;
+  top: 10%;
+  width: 100%;
+  margin: 0;
+  font-size: clamp(1rem, 6cqw, 1.8rem);
+  line-height: 1.1;
+}
+.closing {
+  position: absolute;
+  bottom: 50%;
+  inset-inline: 8%;
+  font-size: clamp(1rem, 5.7cqw, 1.65rem);
+  line-height: 1.25;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.page .closing ~ p {
+  top: 57%;
+  transform: none;
+  font-style: italic;
+}
+.print[data-location]::after {
+  content: attr(data-location);
+  white-space: nowrap;
+  position: absolute;
+  top: calc(100% + var(--rim) + 1.5cqh);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted-ink);
+  font: italic clamp(0.8rem, 4cqw, 1.1rem) / 1.1 var(--font-heading);
+}
+.page:is(
+    [data-memory='hand-in-hand'],
+    [data-memory='lakes'],
+    [data-memory='small-joys']
+  )
+  p {
+  top: 84%;
+  transform: translateY(-50%);
+}
+@container (max-width: 290px) {
+  .page:is([data-memory='hand-in-hand'], [data-memory='lakes']) p {
+    top: 78%;
+  }
+}
+.page[data-memory='adventures'] h2 {
+  font-size: clamp(1rem, 12cqw, 3.8rem);
+}
+@container (max-width: 207px) {
+  .page:is([data-memory='first-summer'], [data-memory='small-joys']) p {
+    top: 81%;
+    transform: translateY(-50%);
+  }
+}

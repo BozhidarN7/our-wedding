@@ -47,56 +47,63 @@ export function MemoryPage({
           <h2>{title}</h2>
         </header>
       )}
-      {(right ? spread.right : spread.left).map(([id, mount, box, narrow]) => {
-        const asset = assets.find((a) => a.id === id);
-        if (!asset || asset.kind === 'audio') return null;
-        const source = resolve?.(id);
-        const ratio = source ? source.width / source.height : 1;
-        const [x, y, w, h, angle] = box;
-        const [nx, ny, nw, nh, na] = narrow ?? box;
-        return (
-          <button
-            key={id}
-            type="button"
-            data-asset={id}
-            disabled={!interactive}
-            aria-label={`Разгледай снимката: ${asset.description}`}
-            className={`${styles.print} ${styles[mount]}`}
-            style={
-              {
-                aspectRatio: ratio,
-                '--ratio': ratio,
-                '--x': x + '%',
-                '--y': y + '%',
-                '--w': w + 'cqw',
-                '--h': h + 'cqh',
-                '--a': angle + 'deg',
-                '--nx': nx + '%',
-                '--ny': ny + '%',
-                '--nw': nw + 'cqw',
-                '--nh': nh + 'cqh',
-                '--na': na + 'deg',
-              } as CSSProperties
-            }
-            onClick={(e) => lift(e.currentTarget)}
-          >
-            {source && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={source.src}
-                width={source.width}
-                height={source.height}
-                alt={asset.description}
-                draggable={false}
-                onError={(e) => {
-                  e.currentTarget.hidden = true;
-                }}
-              />
-            )}
-            <span>Архивната снимка не е налична</span>
-          </button>
-        );
-      })}
+      {!right && spread.heading && <h3>{spread.heading}</h3>}
+      {!right && spread.closing && (
+        <div className={styles.closing}>{spread.closing}</div>
+      )}
+      {(right ? spread.right : spread.left).map(
+        ([id, mount, box, narrow, location]) => {
+          const asset = assets.find((a) => a.id === id);
+          if (!asset || asset.kind === 'audio') return null;
+          const source = resolve?.(id);
+          const ratio = source ? source.width / source.height : 1;
+          const [x, y, w, h, angle] = box;
+          const [nx, ny, nw, nh, na] = narrow ?? box;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-asset={id}
+              data-location={location}
+              disabled={!interactive}
+              aria-label={`Разгледай снимката: ${asset.description}${location ? ' ' + location : ''}`}
+              className={`${styles.print} ${styles[mount]}`}
+              style={
+                {
+                  aspectRatio: ratio,
+                  '--ratio': ratio,
+                  '--x': x + '%',
+                  '--y': y + '%',
+                  '--w': w + 'cqw',
+                  '--h': h + 'cqh',
+                  '--a': angle + 'deg',
+                  '--nx': nx + '%',
+                  '--ny': ny + '%',
+                  '--nw': nw + 'cqw',
+                  '--nh': nh + 'cqh',
+                  '--na': na + 'deg',
+                } as CSSProperties
+              }
+              onClick={(e) => lift(e.currentTarget)}
+            >
+              {source && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={source.src}
+                  width={source.width}
+                  height={source.height}
+                  alt={asset.description}
+                  draggable={false}
+                  onError={(e) => {
+                    e.currentTarget.hidden = true;
+                  }}
+                />
+              )}
+              <span>Архивната снимка не е налична</span>
+            </button>
+          );
+        },
+      )}
       {showCaption && spread.caption && <p>{spread.caption}</p>}
       {right && spread.id === 'beginning' && (
         <blockquote>

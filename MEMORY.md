@@ -1,14 +1,20 @@
 # Project Memory
 
+## Chapter 3 manual spreads
+
+- [Приключения](docs/our-story-prd.md#chapter-3-picture-order) now uses the shared reader on pages 27–48. All 32 photographs appear once. The shared reader announces the spread within its chapter. Chapters 4–6 retain groups. Cinema and audio unchanged.
+- Chrome reviewed all eleven spreads at widths 320, 390, 550, 568, 768, 844 and 1440. Checked both boundaries, reduced motion and all 32 lifts with keyboard focus return at 390 and 1440. Animated turns, drag cancellation and completion, emulated swipe and lift return passed at 390 and 1280. Film samples through the flight window matched earlier captures at 390 and 1280 with minor pixel variation at 320, 768 and 844.
+- Lint, typecheck, Next and standalone builds passed. Vitest passed 436 with one skipped. Vite still warns about PostCSS source metadata. Next, check small captions, gesture reversal and focus announcements on physical iPhone Safari with VoiceOver. Publication approval remains open.
+
 ## Chapter 3 private review
 
-- [The World Became Ours](docs/our-story-chapter-3-cinematic-plan.md) opens on the Musala trail in both readers. Cinema projects 33 picture marks from 32 photographs. Manual keeps 21 groups. The 59.900 s chapter starts at 91.000 s, returns the streetlamp portrait to paper and turns at 150.900 s. The airplane window lands at 151.500 s. Full runtime remains 239.260 s.
+- [The World Became Ours](docs/our-story-chapter-3-cinematic-plan.md) opens on the Musala trail in both readers. Cinema projects 33 picture marks from 32 photographs. Manual now uses eleven spreads. The 59.900 s chapter starts at 91.000 s, returns the streetlamp portrait to paper and turns at 150.900 s. The airplane window lands at 151.500 s. Full runtime remains 239.260 s.
 - Chrome sampled the seven scenes and turn at 1280 × 800, 768 × 1024, 390 × 844, 844 × 390 and 320 × 568 (reduced motion). Checked pause and resume in the panorama and manual entry at 390. Lint, typecheck, Next and standalone builds passed. Vitest passed 434 with one skipped.
 - Next, review the heart cut, summit pacing and lamp return at normal speed on physical iPhone Safari. Physical devices, VoiceOver and publication approval remain open.
 
 ## Chapter 2 manual spreads
 
-- Pages 11–26 now follow the five Chapter 1 spreads using the same reader, print lift and turn. The [manual sequence](docs/our-story-prd.md#chapter-2-picture-order) covers all 23 photographs once with five captions. Chapters 3–6 keep their photo groups.
+- Pages 11–26 now follow the five Chapter 1 spreads using the same reader, print lift and turn. The [manual sequence](docs/our-story-prd.md#chapter-2-picture-order) covers all 23 photographs once with five captions. Chapters 4–6 keep their photo groups.
 - Chrome checked eight spreads at widths 320, 390, 430, 550, 568, 768, 844 and 1440, including reduced motion. Verified all 23 keyboard lifts, focus and return geometry at 390 and 1440, both chapter boundaries, corner clicks, drag cancellation and completion, emulated swipe and rotation. Film comparison across 42 samples per viewport matched at 390 with negligible pixel variation at 1440. Timing and audio unchanged.
 - Lint, typecheck, Next and standalone builds passed. Vitest passed 435 with one skipped. Vite reported a PostCSS source warning. Next, check the short landscape captions, drag reversal and focus return on physical iPhone Safari with VoiceOver. Publication approval remains open.
 

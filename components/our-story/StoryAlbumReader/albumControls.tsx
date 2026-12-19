@@ -102,6 +102,7 @@ export function AlbumPhotoGroups({
 }
 
 export function AlbumReadingRail({
+  spreadPosition,
   pageNumber,
   lastPageNumber,
   totalPages,
@@ -111,6 +112,7 @@ export function AlbumReadingRail({
   turning,
   turn,
 }: {
+  spreadPosition?: { number: number; total: number };
   pageNumber: number;
   lastPageNumber: number;
   totalPages: number;
@@ -139,10 +141,12 @@ export function AlbumReadingRail({
           {String(totalPages).padStart(2, '0')}
         </span>
         <span className={styles.srOnly} id={positionId}>
-          {facingChapter !== undefined
-            ? `Страници ${pageNumber}–${lastPageNumber}`
-            : `Страница ${pageNumber}`}{' '}
-          от {totalPages}.{' '}
+          {spreadPosition
+            ? `Разтвор ${spreadPosition.number}`
+            : facingChapter !== undefined
+              ? `Страници ${pageNumber}–${lastPageNumber}`
+              : `Страница ${pageNumber}`}{' '}
+          от {spreadPosition?.total ?? totalPages}.{' '}
           {facingChapter && facingChapter !== chapterNumber
             ? `Глави ${chapterNumber} и ${facingChapter}`
             : `Глава ${chapterNumber}`}{' '}
