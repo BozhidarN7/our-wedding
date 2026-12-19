@@ -9,7 +9,8 @@ const pictures = [
   ['note', 'a01-note'],
   ['birthdays.sisi', 'a01-portrait'],
   ['birthdays.sisi-cake', 'a01-cake', 'a01-portrait'],
-  ['birthdays.bozhidar', 'a02-cake', 'a01-cake'],
+  ['birthdays.sisi-balloons', 'a03-june-birthday', 'a01-cake'],
+  ['birthdays.bozhidar', 'a02-cake', 'a03-june-birthday'],
   ['birthdays.bozhidar-close', 'a02-birthday-close', 'a02-cake'],
   ['birthdays.bozhidar-portrait', 'a02-birthday-portrait', 'a02-cake'],
   ['surprises.basket', 'a03-fruit-basket', 'a02-birthday-portrait'],
@@ -135,7 +136,7 @@ test('entry warms only the note, June portrait and their next two new images wit
     'a01-note',
     'a01-portrait',
     'a01-cake',
-    'a02-cake',
+    'a03-june-birthday',
   ]);
   expect(media.images.map(({ fetchPriority }) => fetchPriority)).toEqual([
     'high',
@@ -153,15 +154,15 @@ test('entry warms only the note, June portrait and their next two new images wit
   expect(media.retained()).toEqual([
     'a01-portrait',
     'a01-cake',
+    'a03-june-birthday',
     'a02-cake',
-    'a02-birthday-close',
   ]);
 });
 
 test('warms the signature together before the basket and the first two reunion exposures for the cut', () => {
   const media = setup();
   media.start();
-  for (const [id] of pictures.slice(0, 6)) media.advanceTo(`c01.${id}`);
+  for (const [id] of pictures.slice(0, 7)) media.advanceTo(`c01.${id}`);
   expect(media.retained()).toEqual([
     'a02-cake',
     'a02-birthday-portrait',
@@ -169,7 +170,7 @@ test('warms the signature together before the basket and the first two reunion e
     'a03-candles',
     'a03-fruit-plate',
   ]);
-  for (const [id] of pictures.slice(6)) media.advanceTo(`c01.${id}`);
+  for (const [id] of pictures.slice(7)) media.advanceTo(`c01.${id}`);
   const turn = media.result.current.timeline.intervals.find(
     ({ kind, chapterId }) => kind === 'page-turn' && chapterId === 'c01',
   )!;

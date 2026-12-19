@@ -104,6 +104,7 @@ const firstMemoriesShots = [
   [1400, 'c01.note', 'a01-note'],
   [7900, 'c01.birthdays.sisi', 'a01-portrait'],
   [9500, 'c01.birthdays.sisi-cake', 'a01-cake'],
+  [10_950, 'c01.birthdays.sisi-balloons', 'a03-june-birthday'],
   [12_200, 'c01.birthdays.bozhidar', 'a02-cake'],
   [13_800, 'c01.birthdays.bozhidar-close', 'a02-birthday-close'],
   [15_200, 'c01.birthdays.bozhidar-portrait', 'a02-birthday-portrait'],
@@ -118,7 +119,7 @@ const firstMemoriesShots = [
 
 const firstMemoriesCaptions = {
   note: 'Анонимната бележка, от която започна всичко',
-  birthdays: 'Първите рождени дни, които празнувахме заедно.',
+  birthdays: 'Рождените дни, които празнувахме заедно.',
   surprises: 'Изненадвахме се с любими плодове и вечери на свещи.',
   holidays: 'Коледни подаръци и новогодишни нощи заедно.',
 };
@@ -1269,7 +1270,7 @@ it('browses Chapter 6 manually and opens the same countdown from the proposal', 
   expect(prints()).toEqual(['a06-proposal']);
 });
 
-it('preserves all 13 first-memory shots, 12 inspection positions, and the later chapter starts', () => {
+it('preserves all 14 first-memory shots, 13 inspection positions, and the later chapter starts', () => {
   const standalone = compileTimeline(chapterPageReview(openingAlbumFixture));
   expect(getTotalDuration(standalone)).toBe(32_400);
   expect(
@@ -1781,7 +1782,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
     );
   const captions = new Set<string>();
   const seen = [];
-  for (const [index, count] of [1, 3, 2, 3, 4].entries()) {
+  for (const [index, count] of [1, 4, 2, 3, 4].entries()) {
     if (index) click('Напред');
     expect(prints()).toHaveLength(count);
     seen.push(...prints());
@@ -1793,6 +1794,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
   expect(seen).toEqual([
     'a01-note',
     'a01-portrait',
+    'a03-june-birthday',
     'a01-cake',
     'a02-cake',
     'a02-birthday-close',
@@ -1830,7 +1832,7 @@ it('recovers the final mirror and resumes from the previous individually inspect
     page().querySelector('[data-inspected]')?.getAttribute('data-asset');
   expect(document.activeElement).toBe(close);
   expect(inspection.getByRole('status').textContent).toContain(
-    'Снимка 12 от 12',
+    'Снимка 13 от 13',
   );
   expect(inspected()).toBe('a03-new-year');
   expect(button('Следваща снимка').getAttribute('aria-disabled')).toBe('true');

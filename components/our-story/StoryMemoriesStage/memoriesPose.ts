@@ -18,6 +18,11 @@ const moves: Record<string, Path> = {
       [60, 64, 0.78, 1],
     ],
   },
+  'a03-june-birthday': {
+    from: [45, 49, 0.88, -1],
+    to: center,
+    duration: 720,
+  },
   'a02-cake': { from: [43, 54, 0.72, -2], to: center, duration: 1020 },
   'a02-birthday-close': { from: [50, 50, 0.97, 0], to: center, duration: 1400 },
   'a02-birthday-portrait': {
@@ -61,6 +66,10 @@ const retreat: Record<string, [Mark, Mark]> = {
   'a01-cake': [
     [76, 39, 0.63, 4],
     [77, 26, 0.55, 4],
+  ],
+  'a03-june-birthday': [
+    [69, 43, 0.74, 2],
+    [68, 32, 0.62, 2],
   ],
   'a02-cake': [
     [29, 46, 0.85, -2],

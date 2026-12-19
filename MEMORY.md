@@ -1,5 +1,10 @@
 # Project Memory
 
+## Chapter 1 birthday portraits
+
+- The [opening](docs/our-story-chapter-1-cinematic-plan.md) now has 14 items including the note. The balloon portrait follows the balcony cake at 10.950–12.200 s and appears on manual page 3. The proposal strips and 239.260 s runtime stay unchanged.
+- Chrome checked the film at 390 and 1280 px and the spread at 320, 390, 568, 768 and 1280 px. Fixed the narrow caption overlap. Lint, typecheck, both builds and 439 tests passed with one skipped. Next, review the shorter cake hold and portrait at normal speed on a phone.
+
 ## Chapter 6 manual ending
 
 - [Предложението](docs/our-story-prd.md#chapter-6-picture-order) uses the shared spread reader on pages 75–78. The engagement photograph turns to a mounted invitation countdown. The manual endpaper shares the ordinary page turn and close. Film, media sequence and audio remain unchanged.

@@ -7,57 +7,39 @@ import type {
 import { openingAlbumFixture } from '@/components/our-story/openingAlbumFixture';
 import { marchBirthdayAssets } from '@/components/our-story/reunionChapter';
 
+const extraPhoto = (id: string, description: string): StoryAsset => ({
+  id,
+  kind: 'photo',
+  approval: 'pending',
+  description,
+  placeholderLabel: 'Архивната снимка не е налична',
+});
+
 const extras = [
-  {
-    id: 'a03-fruit-plate',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Чиния с плодове, оградена от свещи.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a03-candles',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Стая, осветена от свещи.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a03-fruit-basket',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Плетена кошница с грозде, банани и други плодове.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a03-new-year',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Двамата пред огледало със златни балони над тях.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a03-small-tree',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Малка коледна елха с подаръци.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a01-first-new-year',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Първата Нова година, която посрещнахме заедно.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-  {
-    id: 'a01-christmas-gifts',
-    kind: 'photo',
-    approval: 'pending',
-    description: 'Подаръци и голям червен чувал до коледната елха.',
-    placeholderLabel: 'Архивната снимка не е налична',
-  },
-] as const satisfies readonly StoryAsset[];
+  extraPhoto(
+    'a03-june-birthday',
+    'Сиси с червена шапка пред сини балони на рождения си ден.',
+  ),
+  extraPhoto('a03-fruit-plate', 'Чиния с плодове, оградена от свещи.'),
+  extraPhoto('a03-candles', 'Стая, осветена от свещи.'),
+  extraPhoto(
+    'a03-fruit-basket',
+    'Плетена кошница с грозде, банани и други плодове.',
+  ),
+  extraPhoto(
+    'a03-new-year',
+    'Двамата пред огледало със златни балони над тях.',
+  ),
+  extraPhoto('a03-small-tree', 'Малка коледна елха с подаръци.'),
+  extraPhoto(
+    'a01-first-new-year',
+    'Първата Нова година, която посрещнахме заедно.',
+  ),
+  extraPhoto(
+    'a01-christmas-gifts',
+    'Подаръци и голям червен чувал до коледната елха.',
+  ),
+];
 
 const photo = (assetId: string, frame: NonNullable<StoryPrint['frame']>) => ({
   assetId,
@@ -105,7 +87,7 @@ function shot(
 }
 
 const note = 'Анонимната бележка, от която започна всичко';
-const birthdays = 'Първите рождени дни, които празнувахме заедно.';
+const birthdays = 'Рождените дни, които празнувахме заедно.';
 const surprises = 'Изненадвахме се с любими плодове и вечери на свещи.';
 const holidays = 'Коледни подаръци и новогодишни нощи заедно.';
 
@@ -138,7 +120,7 @@ const firstMemories: readonly StoryBeat[] = [
   },
   shot(
     'birthdays.sisi-cake',
-    2700,
+    1450,
     birthdays,
     [
       held('a01-portrait', [48, 52, 86, 62]),
@@ -147,10 +129,23 @@ const firstMemories: readonly StoryBeat[] = [
     1,
   ),
   shot(
+    'birthdays.sisi-balloons',
+    1250,
+    birthdays,
+    [
+      held('a01-cake', [55, 52, 84, 58]),
+      photo('a03-june-birthday', [50, 48, 92, 94]),
+    ],
+    1,
+  ),
+  shot(
     'birthdays.bozhidar',
     1600,
     null,
-    [photo('a02-cake', [51, 48, 92, 90]), held('a01-cake', [55, 52, 84, 58])],
+    [
+      photo('a02-cake', [51, 48, 92, 90]),
+      held('a03-june-birthday', [55, 52, 84, 58]),
+    ],
     1,
   ),
   shot(
