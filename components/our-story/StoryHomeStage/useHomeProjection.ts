@@ -118,6 +118,10 @@ export function useHomeProjection(
         shell.toggleAttribute('data-album-light', desk >= 0.55);
       }
       const props = {
+        '--settle':
+          id === 'c04.alpine-heart' && !selected && !reducedMotion
+            ? 1 + 0.045 * (1 - ramp(position - startMs, 0, 3100))
+            : 1,
         '--paper': paper,
         '--turn': angle + 'deg',
         '--shade': Math.sin((angle * Math.PI) / 180) * 0.22,

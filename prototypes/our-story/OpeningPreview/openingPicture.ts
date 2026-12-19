@@ -58,7 +58,7 @@ export function getOpeningPicture({
   const home =
     scene &&
     (scene.interval.chapterId === 'c05' ||
-      scene.interval.id === 'c04.venice' ||
+      scene.interval.id === 'c04.alpine-heart' ||
       proposalMemories.get(scene.interval.id)?.phase === 'portal');
   const travel = scene && !home && scene.interval.chapterId === 'c04';
   const common = {
@@ -118,7 +118,6 @@ export function getOpeningPicture({
           selected: common.inspecting ? inspection?.assetId : undefined,
           turn:
             !handoff && interval?.id === 'c03.turn' ? interval.id : undefined,
-          sharedPaper: !!handoff,
         } satisfies StoryTravelStageProps)
       : undefined;
   const bookScene = stillScene ?? scene;
@@ -200,6 +199,16 @@ function findPaperHandoff(
   scenes: ReadonlyMap<string, StoryCompositionScene>,
   timeline: StoryTimeline,
 ) {
+  if (scene.interval.id === 'c04.window' && scene.interval.startMs === 0)
+    return {
+      incoming: scene,
+      incomingAsset: 'a04-window',
+      outgoingAsset: 'a04-window',
+      turnStart: 0,
+      turnEnd: 0,
+      turnId: 'c04.entry',
+      arriving: true,
+    };
   if (scene.interval.id === firstAdventure.id && scene.interval.startMs === 0)
     return {
       incoming: scene,

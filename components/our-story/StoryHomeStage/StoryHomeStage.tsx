@@ -51,7 +51,7 @@ export function StoryHomeStage({
 }: StoryHomeStageProps) {
   const root = useRef<HTMLElement>(null);
   const { id, startMs, chapterId, pageId } = scene.interval;
-  const venice = chapterId === 'c04';
+  const heart = chapterId === 'c04';
 
   const membership = () =>
     homeShot(
@@ -78,12 +78,12 @@ export function StoryHomeStage({
           : scene.prints[0].assetId);
   const under =
     turn && !reducedMotion && !selected
-      ? (handoff?.incomingAsset ?? (venice ? before.assetId : 'a01-portrait'))
+      ? (handoff?.incomingAsset ?? (heart ? before.assetId : 'a01-portrait'))
       : undefined;
   const layers = selected ? [primary] : homeLayers(layer, primary, under);
   const caption = handoff
     ? undefined
-    : venice && !selected
+    : heart && !selected
       ? travelCues.at(-1)![2]
       : chapterId === 'c06' && !selected
         ? undefined
@@ -134,7 +134,14 @@ export function StoryHomeStage({
             <small>{prior.printLabel}</small>
           </div>
         )}
-        <div className={styles.letter} data-caption={picture.caption} />
+        <div
+          className={styles.letter}
+          data-caption={
+            picture.interval.id === 'c04.alpine-heart'
+              ? travelCues.at(-1)![2]
+              : picture.caption
+          }
+        />
       </div>
     );
   }

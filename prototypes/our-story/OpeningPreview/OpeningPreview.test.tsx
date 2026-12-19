@@ -747,13 +747,13 @@ it.each([
     4,
     travelReviewAlbum,
     [
-      [0, 2200, 'a04-window'],
-      [2200, 6200, 'a04-paris'],
-      [6200, 7400, 'a04-clouds'],
-      [7400, 8750, 'a04-naples'],
-      [30850, 35700, 'a04-venice'],
+      [0, 3400, 'a04-window'],
+      [3400, 5200, 'a04-clouds'],
+      [5200, 9000, 'a04-paris'],
+      [9000, 10200, 'a04-naples'],
+      [30850, 35700, 'a04-alpine-heart'],
     ],
-    'a04-venice',
+    'a04-alpine-heart',
   ],
   [
     5,
@@ -812,7 +812,9 @@ it.each(isolatedChapters)(
   (number, album) => {
     viewport(false);
     const advance = renderPreview({ album });
-    const timeline = compileTimeline(projectAdventuresFilm(album));
+    const timeline = compileTimeline(
+      projectAdventuresFilm(projectTravelFilm(album)),
+    );
     const recovered: string[] = [];
     click(start);
     if (number === 1) advance(1400);
@@ -944,7 +946,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
         interval.kind === 'beat'
           ? interval.id
           : interval.chapterId === 'c04'
-            ? 'c04.venice'
+            ? 'c04.alpine-heart'
             : 'c05.bedroom-comparison',
       );
       if (interval.id === 'c05.unfinished-rooms') {
@@ -967,7 +969,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
         }
       } else
         expect(assets()).toEqual([
-          interval.id === 'c03.turn' ? 'a03-snow-at-night' : 'a04-venice',
+          interval.id === 'c03.turn' ? 'a03-snow-at-night' : 'a04-alpine-heart',
         ]);
       continue;
     }
@@ -1071,12 +1073,12 @@ it('turns from the actual travel chapter into home and back with pause preserved
   const advance = renderPreview({ album: reviewThroughHome });
   click(start);
   advance(177_099);
-  expect(page().dataset.beat).toBe('c04.venice');
+  expect(page().dataset.beat).toBe('c04.alpine-heart');
   expect(page().querySelector('p')?.style.visibility).toBe('hidden');
   advance(800);
   expect(main().dataset.storyInterval).toBe('c04.turn');
   expect(home()?.dataset.turn).toBe('c04.turn');
-  expect(assets(page())).toContain('a04-venice');
+  expect(assets(page())).toContain('a04-alpine-heart');
   expect(within(page()).queryByText('Нашият дом')).toBeNull();
   advance(1);
   expect(page().dataset.beat).toBe('c05.kitchen-before');
@@ -1823,8 +1825,8 @@ it('turns the winter picture onto the flight window and cuts to Paris', () => {
     [150_900, 'a03-snow-at-night', 'c03.lamp.a03-snow-at-night'],
     [151_499, 'a03-snow-at-night', 'c03.lamp.a03-snow-at-night'],
     [151_500, 'a04-window', 'c04.window'],
-    [153_699, 'a04-window', 'c04.window'],
-    [153_700, 'a04-paris', 'c04.paris'],
+    [154_899, 'a04-window', 'c04.window'],
+    [154_900, 'a04-clouds', 'c04.clouds'],
   ] as const) {
     act(() => playback.seek(at));
     expect(page().dataset.shot).toBe(shot);
@@ -1842,7 +1844,7 @@ it('turns the winter picture onto the flight window and cuts to Paris', () => {
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
-it('restores a paused Como crop and a turning Venice leaf after browsing another print', () => {
+it('restores a paused Como crop and a turning alpine leaf after browsing another print', () => {
   viewport(false, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   renderPreview({
@@ -1853,7 +1855,8 @@ it('restores a paused Como crop and a turning Venice leaf after browsing another
   click(start);
   click('Пауза');
   for (const [at, property] of [
-    [176690, '--close'],
+    [153650, '--approach'],
+    [177390, '--drift'],
     [187570, '--turn'],
   ] as const) {
     act(() => playback.seek(at));
@@ -1861,7 +1864,8 @@ it('restores a paused Como crop and a turning Venice leaf after browsing another
     expect(parseFloat(pose)).toBeGreaterThan(0);
     click('Разгледай снимките');
     expect(page().querySelector('[data-inspected]')).toBeTruthy();
-    expect(page().style.getPropertyValue('--paper')).toBe('0');
+    if (property === '--turn')
+      expect(page().style.getPropertyValue('--paper')).toBe('0');
     expect(parseFloat(page().style.getPropertyValue(property))).toBe(0);
     click('Предишна снимка');
     click('Затвори прегледа');
@@ -1979,7 +1983,7 @@ it('waits for the flight window only on explicit standalone entry and bounds a s
     expect(requests).toEqual([]);
     click(start);
     expect(main().dataset.storyStatus).toBe('preparing');
-    expect(requests).toEqual(['/a04-window.webp', '/a04-paris.webp']);
+    expect(requests).toEqual(['/a04-window.webp', '/a04-clouds.webp']);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1200);
     });
@@ -1989,7 +1993,7 @@ it('waits for the flight window only on explicit standalone entry and bounds a s
   }
 });
 
-it('returns from Venice to the bound album and flips into home in the Chapter 4 preview', () => {
+it('returns from the alpine heart to the bound album and flips into home in the Chapter 4 preview', () => {
   viewport(true, false);
   const advance = renderPreview({
     album: chapterPageReview(travelToHomeReview),
@@ -1997,8 +2001,8 @@ it('returns from Venice to the bound album and flips into home in the Chapter 4 
   });
   click(start);
   advance(33999);
-  const venice = page().querySelector('[data-asset=a04-venice]');
-  expect(venice).toBeTruthy();
+  const heart = page().querySelector('[data-asset=a04-alpine-heart]');
+  expect(heart).toBeTruthy();
   expect(main().hasAttribute('data-album-light')).toBe(false);
   advance(1351);
   expect(main().hasAttribute('data-album-light')).toBe(true);
@@ -2012,7 +2016,7 @@ it('returns from Venice to the bound album and flips into home in the Chapter 4 
   expect(page().querySelector('h1')?.textContent).toContain('Париж');
   advance(750);
   expect(main().dataset.storyInterval).toBe('c04.turn');
-  expect(page().querySelector('[data-asset=a04-venice]')).toBe(venice);
+  expect(page().querySelector('[data-asset=a04-alpine-heart]')).toBe(heart);
   expect(parseFloat(page().style.getPropertyValue('--turn'))).toBeGreaterThan(
     70,
   );

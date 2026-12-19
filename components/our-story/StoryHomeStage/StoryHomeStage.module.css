@@ -633,3 +633,12 @@
 .stage[data-cinematic-handoff] > header {
   visibility: hidden;
 }
+.stage[data-beat='c04.alpine-heart']:not([data-inspecting]) > header {
+  visibility: hidden;
+}
+.stage[data-beat='c04.alpine-heart']:not([data-inspecting]) p {
+  text-align: center;
+}
+.stage:not([data-inspecting]) [data-print='a04-alpine-heart'] figure {
+  scale: var(--settle, 1);
+}

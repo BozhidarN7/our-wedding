@@ -66,7 +66,7 @@ export function homePose(id: string, elapsed: number, still: boolean) {
   const at = elapsed + (offset ?? 0);
   const move = (start: number, end: number) => ease(at, start, end, still);
   if (offset === undefined) {
-    if (id === 'c04.venice') {
+    if (id === 'c04.alpine-heart') {
       const [from, to] = travelCues.at(-1)!;
       return {
         ...travelPose(id, elapsed, still),

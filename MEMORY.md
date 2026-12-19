@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 4 private review
+
+- [A Window to Our World](docs/our-story-chapter-4-cinematic-plan.md) uses the shared paper lift, a traced cabin mask, forward travel passages, the Zadar pair and four Bulgarian reflections. Cinema moves clouds before Paris and the wooden heart after Venice. Manual order, audio and Chapter 5's internal sequence remain unchanged. The film runs 35.700 s from 151.500 s, returns to paper at local 34.000 s and turns for 800 ms into the kitchen. Total 239.260 s.
+- Chrome sampled the chapter at 1280 × 800, 768 × 1024, 390 × 844, 844 × 390 and reduced motion at 320 × 568. Checked 80 frames through the window at 390, uninterrupted playback into the kitchen, chapter navigation, replay and pause/inspection return. Lint, typecheck, Next and standalone builds passed. Vitest passed 436 with one skipped. Vite still warns about PostCSS source metadata.
+- Next, review the window and the Paris and Croatia reading time on physical iPhone Safari using `/?chapter=4`. Check the 432 × 960 sky on a large display. Editorial and publication approval remain open.
+
 ## Chapter 3 manual spreads
 
 - [Приключения](docs/our-story-prd.md#chapter-3-picture-order) now uses the shared reader on pages 27–48. All 32 photographs appear once. The shared reader announces the spread within its chapter. Chapters 4–6 retain groups. Cinema and audio unchanged.
@@ -116,14 +122,6 @@
 - The Chapter 1 cinematic plan is implemented in the local preview. Thirteen contained archival appearances, including the green note, share one chapter page. The existing clock controls the caption windows and the stationary room print's 1.045× reframe before the still table cut. Short landscape uses a smaller move; reduced motion cuts between stills. The Chapter 2 cut supersedes the earlier snow underleaf. The final mirror holds still from 32.400 to 33.200 s, then April snow opens the full stage.
 - The cut retains 32.400 s standalone, Chapter 2 at 33.200 s, the full album at 239.260 s and the optional picture cue at 7.900 s. The preview has no score. One inspection position per photograph and untimed note reading remain available. Explicit entry warms the local images in a bounded window; missing or pending prints keep labeled fallbacks. Nothing was published.
 - Chromium checked desktop, 390 × 844 portrait, 320 × 568 portrait including reduced motion, 844 × 390 landscape and the 740 × 360 note fallback. Uninterrupted portrait playback decoded all 13 images and completed silently. Lint, typecheck, tests (388 passed, one skipped), Next and Vite builds passed. Safari, physical devices, real screen readers, throttled delivery and the couple's picture approval remain open.
-
-## Chapter 4 private review
-
-- The [Chapter 4 cinematic plan](docs/our-story-chapter-4-cinematic-plan.md) is implemented in the private preview. The film projects 19 inspection positions from the canonical travel page before timeline compilation. Nine short Bulgarian cues are cinema-only. The full captions remain in manual browsing and inspection.
-- The default cinematic `/?chapter=4` preview now includes Chapter 5. At 34.000 s the camera pulls away from Venice into the reader’s warm desk, cloth binding and printed pages. At 35.700 s the leaf flips to the kitchen and „Нашият дом“ lands at 36.500 s. The same transition plays in the full album. Chrome verified the revised return, flip and landing at 968 × 990, 1440 × 900, 390 × 844, 320 × 568 and 844 × 390. Use `/?chapter=4&solo` to stop on Venice. Manual `/?chapter=4&manual` is unchanged.
-- Chapter 4 runs 35.700 s alone, 36.500 s through the outgoing turn. The six-page cut is 239.260 s. The existing playback clock drives both paper returns, turns, flight and kitchen pushes, and the 820 ms Como pullback. The incoming image stays mounted at each turn landing. The kitchen holds its position while the other rooms appear. Later Chapter 5 comparisons and the finale are unchanged.
-- Lint, typecheck, 409 tests (one skipped), Next and standalone Vite builds passed. Chrome checked the two handoffs and representative poses at 1440 × 900, 390 × 844, 320 × 568, 844 × 390 and 740 × 360. Standalone checks covered all 19 prints, reduced motion, paused inspection, Escape, replay and a forced missing Paris image. A 390 × 844 uninterrupted Chrome run with cache disabled, 350 ms latency and 200 KiB/s delivered all 19 prints. Standalone entry now waits at most 1.2 s for the window decode after explicit play. The flight image was visible for 2.167 s in the rerun. The Vite bundle still warns about chunk size.
-- Next, screen the Paris/Como handclasp and Venice-to-kitchen turn privately with the couple. Use `npm run prototype:story` and open `/?chapter=4`, `/?chapter=4&manual` or the full album on loopback. The two physical turns are local exceptions to the manual-only PRD wording. Editorial approval, physical iOS Safari and Android checks, crop and publication clearance, and updated audio marks remain open.
 
 ## Six-page private review
 

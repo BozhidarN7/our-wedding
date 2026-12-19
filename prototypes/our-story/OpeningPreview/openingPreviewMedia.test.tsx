@@ -297,13 +297,13 @@ test('warms the Adventures aperture, both Rila plates and the travel edit in a r
   media.seek('c03.snow.a04-snowman-2024');
   expect(media.retained()).toHaveLength(7);
   expect(media.retained()).toEqual(
-    expect.arrayContaining(['a04-window', 'a04-paris']),
+    expect.arrayContaining(['a04-window', 'a04-clouds']),
   );
   expect(media.requested().indexOf('a04-window')).toBeLessThan(
-    media.requested().indexOf('a04-paris'),
+    media.requested().indexOf('a04-clouds'),
   );
   media.seek('c04.window');
-  expect(media.retained()).toEqual(['a04-window', 'a04-paris']);
+  expect(media.retained()).toEqual(['a04-window', 'a04-clouds']);
   media.seek('c01.note');
   expect(media.retained()).toEqual(['a01-note', 'a01-portrait']);
   media.unmount();
@@ -326,11 +326,12 @@ test('retains the current travel print, short overlap and two successors, then o
   media.seek('c04.como');
   expect(media.retained()).toEqual([
     'a04-como',
+    'a04-lugano',
     'a04-zagreb',
-    'a04-alpine-heart',
+    'a04-bled',
   ]);
   media.seek('c04.turn');
-  expect(media.retained()).toEqual(['a04-venice', 'a05-kitchen-before']);
+  expect(media.retained()).toEqual(['a04-alpine-heart', 'a05-kitchen-before']);
   media.unmount();
   expect(media.retained()).toEqual([]);
 });

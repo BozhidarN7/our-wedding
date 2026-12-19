@@ -127,7 +127,7 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       0.55,
     ),
     light(
-      7.4,
+      9,
       0.65,
       ['#775643', '#51413d', '#2b2226'],
       '22% 33%',
@@ -135,7 +135,7 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       0.8,
     ),
     light(
-      13.5,
+      14.1,
       0.5,
       ['#38606a', '#354850', '#172730'],
       '45% 28%',
@@ -143,15 +143,16 @@ const lighting: Readonly<Record<string, readonly LightCue[]>> = {
       -0.7,
     ),
     light(
-      19.2,
+      17.3,
       0.85,
       ['#6b4c46', '#49404e', '#29242f'],
       '33% 62%',
       '85% 53%',
       0.7,
     ),
+    light(20.15, 0.7, ['#376760', '#294747', '#182e30'], '62% 38%', '32% 75%'),
     light(
-      24.4,
+      22.1,
       0.65,
       ['#4a5967', '#424347', '#242932'],
       '56% 24%',

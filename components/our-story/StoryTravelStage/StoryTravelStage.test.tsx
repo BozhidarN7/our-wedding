@@ -22,28 +22,39 @@ describe('travel film', () => {
     });
     const timeline = compileTimeline(film);
     expect(timeline.photoPositions.map((p) => p.positionMs)).toEqual([
-      0, 2200, 6200, 7400, 8750, 10150, 11550, 13500, 15750, 17900, 19200,
-      20350, 21800, 23050, 24400, 27000, 28150, 29500, 30850,
+      0, 3400, 5200, 9000, 10200, 11500, 12700, 14100, 15700, 17300, 18300,
+      20150, 22100, 23400, 25100, 26900, 28100, 29400, 30850,
     ]);
     expect(new Set(timeline.photoPositions.map((p) => p.assetId)).size).toBe(
       19,
     );
+    expect(timeline.photoPositions.slice(0, 3).map((p) => p.assetId)).toEqual([
+      'a04-window',
+      'a04-clouds',
+      'a04-paris',
+    ]);
+    expect(timeline.photoPositions.slice(-3).map((p) => p.assetId)).toEqual([
+      'a04-bled',
+      'a04-venice',
+      'a04-alpine-heart',
+    ]);
+    expect(travelChapter.pages[0].beats[16].id).toBe('c04.alpine-heart');
     expect(travelShots.at(-1)?.endMs).toBe(35700);
     expect(travelChapter.pages[0].beats[0].durationMs).toBe(2300);
   });
   it('clears the caption lane through Como and the last second of Venice', () => {
-    expect(travelCues).toHaveLength(9);
+    expect(travelCues).toHaveLength(4);
     for (const [from, to] of travelCues) {
       expect(readable(from - 60, from, to, false)).toBeCloseTo(0.5);
       expect(readable(from - 60, from, to, true)).toBe(0);
       expect(readable(from, from, to, true)).toBe(1);
-      for (const at of [24400, 25600, 26999, 32970, 34000])
+      for (const at of [24400, 25600, 26999, 30400, 34000])
         expect(readable(at, from, to, false)).toBe(0);
     }
   });
   it.each([
     ['c03.winter.more-snowmen', 2700, 3450, 3700, 600],
-    ['c04.venice', 3150, 4500, 4850, 800],
+    ['c04.alpine-heart', 3150, 4500, 4850, 800],
   ] as const)(
     'settles %s before the turn',
     (id, start, end, turn, duration) => {

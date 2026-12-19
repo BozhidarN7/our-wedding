@@ -2,43 +2,41 @@ import type { StoryAlbum } from './content';
 import { travelChapter } from './travelChapter';
 
 const marks = [
-  ['window', 0, 'T'],
-  ['paris', 2200, 'T'],
-  ['clouds', 6200, 'T'],
-  ['naples', 7400, 'T'],
-  ['vesuvius', 8750, 'W'],
-  ['pompeii', 10150, 'W', 180],
-  ['rome', 11550, 'T'],
-  ['corfu', 13500, 'X'],
-  ['barcelona', 15750, 'T'],
-  ['zadar-together', 17900, 'W'],
-  ['zadar-sunset', 19200, 'W'],
-  ['plitvice', 20350, 'W'],
-  ['milan', 21800, 'T'],
-  ['lugano', 23050, 'W', 160],
-  ['como', 24400, 'W'],
-  ['zagreb', 27000, 'T'],
-  ['alpine-heart', 28150, 'W'],
-  ['bled', 29500, 'X'],
-  ['venice', 30850, 'T'],
+  ['window', 0],
+  ['clouds', 3400],
+  ['paris', 5200, 650],
+  ['naples', 9000, 420],
+  ['vesuvius', 10200],
+  ['pompeii', 11500, 490],
+  ['rome', 12700, 480],
+  ['corfu', 14100, 480],
+  ['barcelona', 15700, 510],
+  ['zadar-sunset', 17300, 480],
+  ['zadar-together', 18300, 700],
+  ['plitvice', 20150, 650],
+  ['milan', 22100, 450],
+  ['lugano', 23400, 480],
+  ['como', 25100, 500],
+  ['zagreb', 26900, 440],
+  ['bled', 28100, 470],
+  ['venice', 29400, 490],
+  ['alpine-heart', 30850],
 ] as const;
 
-export const travelShots = marks.map(
-  ([name, startMs, frame, overlap = 0], i) => {
-    const beat = travelChapter.pages[0].beats[i];
-    const endMs = marks[i + 1]?.[1] ?? 35700;
-    if (beat.id !== 'c04.' + name || endMs <= startMs + overlap)
-      throw new Error('Invalid travel mark ' + name);
-    return {
-      id: beat.id,
-      assetId: beat.composition.prints![0].assetId,
-      startMs,
-      endMs,
-      frame,
-      overlap,
-    };
-  },
-);
+export const travelShots = marks.map(([name, startMs, overlap = 0], i) => {
+  const beat = travelChapter.pages[0].beats.find((b) => b.id === 'c04.' + name);
+  const endMs = marks[i + 1]?.[1] ?? 35700;
+  if (!beat || endMs <= startMs + overlap)
+    throw new Error('Invalid travel mark ' + name);
+  return {
+    id: beat.id,
+    assetId: beat.composition.prints![0].assetId,
+    startMs,
+    endMs,
+
+    overlap,
+  };
+});
 
 export function projectTravelFilm(album: StoryAlbum): StoryAlbum {
   return {
@@ -53,13 +51,13 @@ export function projectTravelFilm(album: StoryAlbum): StoryAlbum {
                 throw new Error('Incomplete travel film');
               return {
                 ...page,
-                beats: page.beats.map((beat, i) => {
-                  const shot = travelShots[i];
+                beats: travelShots.map((shot) => {
+                  const beat = page.beats.find((b) => b.id === shot.id);
                   if (
-                    shot.id !== beat.id ||
+                    !beat ||
                     beat.composition.prints?.[0]?.assetId !== shot.assetId
                   )
-                    throw new Error('Unexpected travel print ' + beat.id);
+                    throw new Error('Unexpected travel print ' + shot.id);
                   return {
                     ...beat,
                     durationMs: shot.endMs - shot.startMs,
@@ -75,15 +73,18 @@ export function projectTravelFilm(album: StoryAlbum): StoryAlbum {
 }
 
 export const travelCues = [
-  [1300, 3400, 'Първият ми полет — с теб.'],
-  [7550, 10850, 'Побрахме залива в сърце от пръсти.'],
-  [11700, 13350, 'Нашето малко „ние“ в Рим.'],
-  [13950, 15600, 'Онова синьо на Корфу.'],
-  [15970, 17750, 'В Барселона погледнахме нагоре.'],
-  [18050, 21550, 'Хърватия ни остана в очите.'],
-  [21950, 24150, 'Все намирахме път един към друг.'],
-  [27150, 30600, 'Още нещо, което исках да видя с теб.'],
-  [31050, 32850, 'Още завои по пътя ни.'],
+  [3020, 5040, 'Първият ми полет — с теб.'],
+  [
+    5600,
+    8830,
+    'В първия ми полет към Париж открих колко по-широк е светът, когато го гледам с теб.',
+  ],
+  [
+    17600,
+    21900,
+    'От последната светлина в Задар до тихото зелено на Плитвице, Хърватия ни остана в очите.',
+  ],
+  [31100, 33750, 'Но имаше едно място, което искахме да създадем сами.'],
 ] as const;
 
 export function readable(at: number, from: number, to: number, still: boolean) {
@@ -91,7 +92,7 @@ export function readable(at: number, from: number, to: number, still: boolean) {
   return Math.max(0, Math.min(1, 1 + (at - from) / 120, 1 + (to - at) / 120));
 }
 
-function progress(at: number, from: number, to: number, still = false) {
+export function progress(at: number, from: number, to: number, still = false) {
   if (still) return Number(at >= to);
   const t = Math.max(0, Math.min(1, (at - from) / (to - from)));
   return t * t * (3 - 2 * t);
@@ -108,8 +109,8 @@ export function leafAngle(turn: number, still: boolean) {
 // Each gateway uses its own picture start as zero, including the origin's turn.
 export function travelPose(id: string, at: number, still: boolean) {
   const winter = id === 'c03.winter.more-snowmen';
-  const venice = id === 'c04.venice';
-  const turn = venice ? at - 4850 : winter ? at - 3700 : 0;
+  const heart = id === 'c04.alpine-heart';
+  const turn = heart ? at - 4850 : winter ? at - 3700 : 0;
   const angle = still
     ? 0
     : winter
@@ -117,14 +118,8 @@ export function travelPose(id: string, at: number, still: boolean) {
       : leafAngle(turn, still);
   const paper = winter
     ? progress(at, 2700, 3450, still)
-    : venice
+    : heart
       ? progress(at, 3150, 4500, still)
-      : id === 'c04.window'
-        ? 1 - progress(at, 420, 1620, still)
-        : 0;
-  return {
-    paper,
-    angle,
-    close: id === 'c04.como' && !still ? 1 - progress(at, 380, 1200) : 0,
-  };
+      : 0;
+  return { paper, angle };
 }

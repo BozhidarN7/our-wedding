@@ -36,7 +36,7 @@ export function subscribeToAdventuresMedia(
       : timeline.intervals
           .slice(Math.max(0, first - 3), first)
           .filter(({ chapterId }) => chapterId === 'c02');
-  const [windowId, parisId] = ['a04-window', 'a04-paris'];
+  const [windowId, cloudsId] = ['a04-window', 'a04-clouds'];
   if (first < 0 && !bridge && !home) return;
   const proposal = timeline.chapters.some(({ id }) => id === 'c06');
   const homeWindow = new Map([
@@ -78,7 +78,10 @@ export function subscribeToAdventuresMedia(
       const i = current ? travel : travelShots.length - 1;
       const priority = new Set([travelShots[i].assetId]);
       const ids = new Set(priority);
-      if (overlap) ids.add(travelShots[i - 1].assetId);
+      if (overlap || current?.id === 'c04.zadar-together')
+        ids.add(travelShots[i - 1].assetId);
+      if (current?.id === 'c04.plitvice' && overlap)
+        ids.add('a04-zadar-sunset');
       for (const next of travelShots.slice(i + 1, i + (travel === 0 ? 2 : 3)))
         ids.add(next.assetId);
       if (home && i >= travelShots.length - 2) ids.add('a05-kitchen-before');
@@ -102,7 +105,7 @@ export function subscribeToAdventuresMedia(
     if (previousShot) ids.add(previousShot.assetId);
     if (bridge && local >= 53000) {
       ids.add(windowId);
-      ids.add(parisId);
+      ids.add(cloudsId);
     }
     media.update(ids, new Set([shot.assetId]));
   }
