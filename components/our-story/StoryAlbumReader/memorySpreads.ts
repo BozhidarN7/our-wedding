@@ -1,3 +1,4 @@
+import { home } from './homeSpreads';
 import { travel } from './travelSpreads';
 import { adventures } from './adventureSpreads';
 import {
@@ -213,5 +214,6 @@ export const spreadsByPage = new Map([
   ['c02', reunion],
   ['c03', adventures],
   ['c04', travel],
+  ['c05', home],
 ]);
 export const memorySpreads = Array.from(spreadsByPage.values()).flat();

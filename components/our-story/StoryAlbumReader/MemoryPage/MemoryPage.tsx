@@ -31,6 +31,9 @@ export function MemoryPage({
   const number = memorySpreads.indexOf(spread) * 2 + (right ? 2 : 1);
   const { dialog, lift, animate } = usePrintLift();
   const showCaption = right === (spread.captionSide === 'right');
+  const date = spread.date && (
+    <time dateTime={spread.date.dateTime}>{spread.date.label}</time>
+  );
   return (
     <article
       className={styles.page}
@@ -45,12 +48,15 @@ export function MemoryPage({
         <header>
           <small>Глава {spread.chapter}</small>
           <h2>{title}</h2>
-          {spread.date && (
-            <time dateTime={spread.date.dateTime}>{spread.date.label}</time>
-          )}
+          {date}
         </header>
       )}
-      {!right && spread.heading && <h3>{spread.heading}</h3>}
+      {!right && spread.heading && (
+        <h3>
+          {spread.heading}
+          {date}
+        </h3>
+      )}
       {!right && spread.closing && (
         <div className={styles.closing}>{spread.closing}</div>
       )}

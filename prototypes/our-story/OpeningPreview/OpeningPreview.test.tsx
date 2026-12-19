@@ -1046,7 +1046,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
 });
 
 it.each([false, true])(
-  'turns through the travel archive from the window to the heart and into the kitchen (desktop: %s)',
+  'turns through the travel archive from the window to the heart and into the pink bedroom (desktop: %s)',
   (desktop) => {
     viewport(desktop);
     const title = travelReviewAlbum.chapters[0].title;
@@ -1083,11 +1083,61 @@ it.each([false, true])(
     }
     expect(seen.sort()).toEqual([...archiveByChapter[3]].sort());
     click('Напред');
-    expect(assets(main())).toContain('a05-kitchen-before');
+    expect(prints()).toEqual(['a05-bedroom-before']);
     click('Назад');
     expect(prints()).toEqual(['a04-alpine-heart']);
     click(`Отначало: ${title}`);
     expect(prints()).toEqual(['a04-window']);
+  },
+);
+
+it.each([false, true])(
+  'reads the four home spreads through to the proposal and back (desktop: %s)',
+  (desktop) => {
+    viewport(desktop);
+    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    click(browse);
+    click('Отначало: Нашият дом');
+    const pages = () =>
+      Array.from(main().querySelectorAll('[data-memory]'), (page) =>
+        Array.from(
+          page.querySelectorAll('button[data-asset]:enabled'),
+          (print) => print.getAttribute('data-asset'),
+        ),
+      );
+    expect(screen.getByText('Септември 2023')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Сиси, още сред голите стени „вкъщи“ вече означаваше „при теб“.',
+      ),
+    ).toBeTruthy();
+    const spreads = [
+      [[], ['a05-bedroom-before']],
+      [['a05-bedroom-before', 'a05-blue-room'], ['a05-kitchen-before']],
+      [['a05-kitchen-before'], ['a05-kitchen-after']],
+      [['a05-bedroom-before'], ['a05-bedroom-ready']],
+    ];
+    for (const [index, prints] of spreads.entries()) {
+      if (index) click('Напред');
+      expect(pages()).toEqual(prints);
+      expect(
+        screen.getByText(`Разтвор ${index + 1} от 4. Глава 5 от 6.`),
+      ).toBeTruthy();
+      expect(
+        screen.getByLabelText('Страница ' + (67 + index * 2)),
+      ).toBeTruthy();
+      if (index === 2) expect(screen.getByText('Декември 2023')).toBeTruthy();
+      if (index >= 2)
+        expect(
+          Array.from(main().querySelectorAll('[data-location]'), (el) =>
+            el.getAttribute('data-location'),
+          ),
+        ).toEqual(['Преди ремонта', 'След ремонта']);
+    }
+    click('Напред');
+    expect(pages()).toEqual([]);
+    click('Назад');
+    expect(pages()).toEqual(spreads[3]);
   },
 );
 

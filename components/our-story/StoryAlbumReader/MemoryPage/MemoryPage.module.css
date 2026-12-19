@@ -295,3 +295,12 @@
     font-size: 0.72rem;
   }
 }
+
+.page h3 time {
+  margin-top: 1cqh;
+  font: normal clamp(0.8rem, 4cqw, 1rem) / 1.2 var(--font-heading);
+}
+
+.page[data-memory='home'] header h2 {
+  font-size: min(12cqw, 8cqh);
+}

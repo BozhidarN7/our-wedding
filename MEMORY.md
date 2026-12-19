@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 5 manual spreads
+
+- [Нашият дом](docs/our-story-prd.md#chapter-5-picture-order) uses the shared reader on pages 67–74. Four spreads show the doorway, unfinished rooms, kitchen pair and bedroom pair. Only Chapter 6 retains groups. The shared reader supports a date beneath a spread heading. Film and audio unchanged.
+- Chrome verified navigation and image decoding at widths 320, 390, 550, 568, 768, 844 and 1440. Checked all eight lifts and focus return at 390 and 1440. Animated turns, emulated swipe, keyboard, reopening and the film return into Chapter 6 passed at 390, 768 and 1280. Lint, typecheck, Next and standalone builds passed. Vitest passed 439 with one skipped. Vite still warns about PostCSS source metadata.
+- Next, review small captions and focus return on physical iPhone Safari with VoiceOver at `/?manual&chapter=5`. Publication approval remains open.
+
 ## Chapter 5 doorway cut
 
 - [Нашият дом](docs/our-story-chapter-5-cinematic-plan.md) opens on the pink doorway in cinema. The aperture leads to the ladder, then the kitchen widens and the bedroom settles into a portrait. The dedication begins at 11.500 s. The print returns at 13.900–14.950 s before the 800 ms turn. Manual groups, audio and 239.260 s runtime remain unchanged.
