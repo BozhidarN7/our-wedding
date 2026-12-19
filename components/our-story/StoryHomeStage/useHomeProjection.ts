@@ -125,9 +125,14 @@ export function useHomeProjection(
         '--paper': paper,
         '--turn': angle + 'deg',
         '--shade': Math.sin((angle * Math.PI) / 180) * 0.22,
-        '--witness': 'witness' in pose ? pose.witness : 0,
-        '--door': 'doorway' in pose ? pose.doorway : 1,
-        '--blue': 'blue' in pose ? pose.blue : 1,
+        ...('camera' in pose && pose.camera && !selected
+          ? Object.fromEntries(
+              Object.entries(pose.camera).map(([name, value]) => [
+                '--' + name,
+                value,
+              ]),
+            )
+          : {}),
       };
       for (const [key, value] of Object.entries(props)) {
         if (node.style.getPropertyValue(key) !== String(value))

@@ -331,23 +331,23 @@ test('retains the current travel print, short overlap and two successors, then o
     'a04-bled',
   ]);
   media.seek('c04.turn');
-  expect(media.retained()).toEqual(['a04-alpine-heart', 'a05-kitchen-before']);
+  expect(media.retained()).toEqual(['a04-alpine-heart', 'a05-bedroom-before']);
   media.unmount();
   expect(media.retained()).toEqual([]);
 });
 
-test('holds the kitchen through landing, warms comparisons and retains only the two turning prints', () => {
+test('holds the doorway through landing, warms comparisons and retains only the two turning prints', () => {
   const media = setup();
   media.start();
   media.seek('c04.turn');
   media.seek('c05.kitchen-before');
   expect(media.retained()).toEqual([
-    'a05-kitchen-before',
     'a05-bedroom-before',
     'a05-blue-room',
+    'a05-kitchen-before',
   ]);
   expect(
-    media.requested().filter((id) => id === 'a05-kitchen-before'),
+    media.requested().filter((id) => id === 'a05-bedroom-before'),
   ).toHaveLength(1);
   media.seek('c05.unfinished-rooms');
   expect(media.retained()).toContain('a05-kitchen-after');

@@ -8,9 +8,10 @@ import {
   after,
   before,
   door,
+  homeFocus,
   homeLayers,
   homeShot,
-  ready,
+  homeTraces,
 } from '@/components/our-story/homeFilm';
 import { travelCues } from '@/components/our-story/travelFilm';
 import type {
@@ -64,21 +65,18 @@ export function StoryHomeStage({
     membership,
     membership,
   );
-  const compare = !selected && (layer === 'kitchens' || layer === 'bedroom');
   const primary =
     selected ??
     (handoff
       ? handoff.arriving
         ? handoff.incomingAsset
         : handoff.outgoingAsset
-      : layer === 'solo' || layer === 'bedroom'
-        ? ready.assetId
-        : chapterId === 'c05'
-          ? before.assetId
-          : scene.prints[0].assetId);
+      : layer
+        ? homeFocus(layer)
+        : scene.prints[0].assetId);
   const under =
     turn && !reducedMotion && !selected
-      ? (handoff?.incomingAsset ?? (heart ? before.assetId : 'a01-portrait'))
+      ? (handoff?.incomingAsset ?? (heart ? door.assetId : 'a01-portrait'))
       : undefined;
   const layers = selected ? [primary] : homeLayers(layer, primary, under);
   const caption = handoff
@@ -89,7 +87,7 @@ export function StoryHomeStage({
         ? undefined
         : scene.caption;
   const date =
-    selected || id === 'c05.kitchen-before' || layer === 'kitchens'
+    selected || (chapterId === 'c05' && id !== 'c05.bedroom-comparison')
       ? scene.date
       : undefined;
   useHomeProjection(
@@ -139,7 +137,9 @@ export function StoryHomeStage({
           data-caption={
             picture.interval.id === 'c04.alpine-heart'
               ? travelCues.at(-1)![2]
-              : picture.caption
+              : picture.interval.chapterId === 'c05' && !bedroom
+                ? undefined
+                : picture.caption
           }
         />
       </div>
@@ -160,7 +160,7 @@ export function StoryHomeStage({
       data-matte="charcoal"
       data-turn={turn}
       data-inspecting={selected || undefined}
-      data-pair={compare || undefined}
+      data-home-film={layer && !selected ? '' : undefined}
     >
       <header>
         <h1>{scene.chapterTitle}</h1>
@@ -197,8 +197,12 @@ export function StoryHomeStage({
             const incoming = assetId === under;
             const hero = assetId === primary;
             const sheet = hero || incoming;
-            const label =
-              compare && 'printLabel' in asset ? asset.printLabel : null;
+            const lines =
+              layer &&
+              !selected &&
+              (assetId === before.assetId ||
+                ((layer === 'pink' || layer === 'bedroom') &&
+                  assetId === door.assetId));
             return (
               <div
                 key={assetId}
@@ -255,7 +259,22 @@ export function StoryHomeStage({
                   >
                     Архивната снимка не е налична
                   </span>
-                  {label && <figcaption>{label}</figcaption>}
+                  {lines && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 400 300"
+                      preserveAspectRatio="none"
+                    >
+                      {homeTraces(assetId).map((d) => (
+                        <path
+                          key={d}
+                          d={d}
+                          pathLength="1"
+                          vectorEffect="non-scaling-stroke"
+                        />
+                      ))}
+                    </svg>
+                  )}
                   {hero &&
                     layer === 'solo' &&
                     !selected &&

@@ -48,7 +48,7 @@ Let the two cakes, snowman lettering and sand initials register as memories in t
 | **2. Отново заедно**                          | Cold blue light softens as the snow panels converge. The May portraits warm to rose, then plum at the proms, warm neutral at graduation and forest green in Devin. The platform photograph returns to paper.                                |
 | **3. Приключения**                            | Open in mountain light, warm to a coastal dawn, then return to the summits. Hold the same light through both Rila views. Cool to snow light and settle into the amber of the streetlamp before the turn to the flight.                      |
 | **4. Париж и нашата нова страст да пътуваме** | Carry the paper light into the plane-window push. Paris takes silver light from above, southern stone takes a warmer side light, and Corfu briefly opens to blue. Warm light carries the alpine heart back to the desk.                     |
-| **5. Нашият дом**                             | A high, soft plaster-colored light follows the kitchen into the unfinished rooms. The blue room cools the edge before warm cream opens across the finished kitchen. Dusty rose from the bedroom settles back into the physical album.       |
+| **5. Нашият дом**                             | Cool plaster light follows the doorway into the blue room and unfinished kitchen. The blue room cools the edge before warm cream opens across the finished kitchen. Dusty rose from the bedroom settles back into the physical album.       |
 | **6. Предложението**                          | Bronze and quiet rose fill a broad radial field as the prints gather. The edge darkens through the convergence, and the light settles into a small, still pool behind the hands for the ring and date hold.                                 |
 
 ### Chapter 2 picture order
@@ -88,7 +88,7 @@ Manual pages 27–48 show each of the 32 prints once at its original aspect rati
 
 ### Chapter 4 picture order
 
-**Cinema.** Follow [A Window to Our World](our-story-chapter-4-cinematic-plan.md). Move through the photographed window into the clouds before Paris. Match the Naples and Vesuvius hearts, move forward through the cities, and hold the Zadar portrait over sunset before Plitvice. After Venice, return to the wooden heart as a reflection. Settle that print on paper and turn to the dated kitchen. Keep all 19 photographs individually recoverable. Use settled cuts for reduced motion.
+**Cinema.** Follow [A Window to Our World](our-story-chapter-4-cinematic-plan.md). Move through the photographed window into the clouds before Paris. Match the Naples and Vesuvius hearts, move forward through the cities, and hold the Zadar portrait over sunset before Plitvice. After Venice, return to the wooden heart as a reflection. Settle that print on paper and turn to the dated pink doorway. Keep all 19 photographs individually recoverable. Use settled cuts for reduced motion.
 
 **Manual album.** Pages 49–66 use nine facing spreads. Keep all 19 prints individually liftable at their natural proportions. Pair one Bulgarian reflection with each spread and keep place labels beside their prints.
 
@@ -103,6 +103,10 @@ Manual pages 27–48 show each of the 32 prints once at its original aspect rati
 9. Close with „Толкова много места по света...“ and „Но имаше едно място, което искахме да създадем сами.“ opposite the Slovenian wooden heart (82). Turn to the kitchen before renovation.
 
 ### Chapter 5 picture order
+
+**Cinema.** Follow [Through the Doorway and The Architectural Transformation](our-story-chapter-5-cinematic-plan.md). Open on the unfinished pink bedroom in September 2023. Cross its actual doorway into the blue room, then move to the old kitchen. Reveal each finished room through a moving plane of light, widening for the kitchen and narrowing for the bedroom. Reserve the dedication for the finished bedroom. Return to the album and turn to the proposal portrait.
+
+**Manual reader.**
 
 1. **Before.** Open on the unfinished kitchen (Photo 52), dated September 2023. Keep it in view as the two unfinished rooms (Photos 53 and 54) join it in a progressive scrapbook reveal.
 2. **Before and after.** Cut to the kitchen pair (52 and 55), where the different camera angles need clear, separate prints. Date the finished kitchen to December 2023. Follow with the pink bedroom pair (53 and 56). Keep both photographs in each comparison visible at phone and desktop widths.

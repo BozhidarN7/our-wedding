@@ -1,8 +1,14 @@
 # Project Memory
 
+## Chapter 5 doorway cut
+
+- [Нашият дом](docs/our-story-chapter-5-cinematic-plan.md) opens on the pink doorway in cinema. The aperture leads to the ladder, then the kitchen widens and the bedroom settles into a portrait. The dedication begins at 11.500 s. The print returns at 13.900–14.950 s before the 800 ms turn. Manual groups, audio and 239.260 s runtime remain unchanged.
+- Chrome ran through the proposal opening at 1280 × 800, 768 × 1024, 390 × 844, 844 × 390 and reduced motion at 320 × 568. Reviewed half-second samples. Verified pause, resume, chapter restart and forward/back at 390 and 1280. Lint, typecheck, Next and standalone builds passed. Vitest passed 437 with one skipped. Vite still warns about PostCSS source metadata.
+- Next, review the aperture and dedication reading time on physical iPhone Safari at `/?chapter=5`. Publication approval remains open.
+
 ## Chapter 4 manual spreads
 
-- [Travel](docs/our-story-prd.md#chapter-4-picture-order) uses the shared reader on pages 49–66. Nine spreads show all 19 prints once, from the airplane window to the wooden heart. Chapter 5 opens on the kitchen. Chapters 5–6 retain groups. Film and audio code unchanged.
+- [Travel](docs/our-story-prd.md#chapter-4-picture-order) uses the shared reader on pages 49–66. Nine spreads show all 19 prints once, from the airplane window to the wooden heart. Manual Chapter 5 opens on the kitchen. Chapters 5–6 retain groups. Film and audio code unchanged.
 - Chrome reviewed all nine spreads at widths 320, 390, 550, 568, 768, 844 and 1440. Fixed caption clearance above page numbers. Checked both boundaries, reduced motion, all 19 lifts with keyboard focus and geometry return at 390 and 1440, animated turns, corner drags, emulated swipe and switching modes through the cover at 390 and 1280. Film sampled through the kitchen at five sizes with small pixel differences from earlier captures.
 - Lint, typecheck, Next and standalone builds passed. Vitest passed 436 with one skipped. Vite still warns about PostCSS source metadata. Next, check small location labels, drag reversal and focus return on physical iPhone Safari with VoiceOver. Publication approval remains open.
 
@@ -155,7 +161,7 @@
 - **Local review:** `npm run prototype:story` serves Chapters 1–4 at `http://127.0.0.1:4173/`. The cover offers manual or cinematic entry, `/?manual` enters the manual-only cover, `/?chapter=1` through `/?chapter=4` isolate each chapter, and `/?compositions` remains a synthetic proof. The local cut is silent, and actual review derivatives stay in the ignored, loopback-only media directory.
 - **Verification:** Chromium at 390 × 844 reached all 13 pages in order in both modes. The manual photo-group controls exposed all 82 items. At 1440 × 900 all eight manual spreads were populated, and uninterrupted cinema showed 13 pages and all 82 items in 135.809 s with no empty settled side. Browser checks also covered no early cake reveal, pause/resume from the selected beat, backward seeking, and at 320 × 568 the reduced-motion note and keyboard turn, direct inspection of the final cake, and focus return. Lint, typecheck, both builds, 163 focused tests and 364 full-suite tests (one skipped) passed. Physical devices, Safari, screen readers and cleared audio were not verified.
 
-## Chapter 5 private review
+## Chapter 5 private review (superseded cut)
 
 - The [Chapter 5 cinematic plan](docs/our-story-chapter-5-cinematic-plan.md) is implemented locally. The unfinished kitchen holds across the 6.400 s cut. The address holds at full strength from 8.540 to 13.260 s. The bedroom returns to paper at 13.900–14.950 s. Standalone runs 15.300 s, through the turn 16.100 s, full film 239.260 s.
 - At the couple’s request the Chapter 4 and 5 endings return to the reader’s warm desk, bound cover, page stacks and printed text. The bedroom spread restores both labeled photographs, the bedroom heading and the letter. The moving sheet carries Chapter 6’s printed introduction on its reverse and uncovers the first portrait. The same image stays mounted into the next cinematic push. The manual reader, audio and film clock are unchanged. Inspection restores the frozen Chapter 5 frame.

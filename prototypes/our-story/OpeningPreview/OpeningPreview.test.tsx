@@ -759,10 +759,12 @@ it.each([
     5,
     homeReviewAlbum,
     [
-      [0, 3000, 'a05-kitchen-before'],
-      [4300, 6400, 'a05-blue-room'],
-      [6400, 11_000, 'a05-kitchen-after'],
-      [11_000, 15_300, 'a05-bedroom-ready'],
+      [0, 2450, 'a05-bedroom-before'],
+      [2450, 4260, 'a05-blue-room'],
+      [4260, 6900, 'a05-kitchen-before'],
+      [6900, 8950, 'a05-kitchen-after'],
+      [8950, 10600, 'a05-bedroom-before'],
+      [10600, 15300, 'a05-bedroom-ready'],
     ],
     'a05-bedroom-ready',
   ],
@@ -1895,7 +1897,7 @@ it('restores a paused Como crop and a turning alpine leaf after browsing another
   }
 });
 
-it('keeps the kitchen print resident on the room reveal and omits the underleaf with reduced motion', () => {
+it('cuts between single rooms and omits the underleaf with reduced motion', () => {
   viewport(false, true);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   renderPreview({ album: chapterPageReview(completeReviewAlbum) });
@@ -1904,19 +1906,16 @@ it('keeps the kitchen print resident on the room reveal and omits the underleaf 
   act(() => playback.seek(187700));
   expect(page().querySelector('[data-role=under]')).toBeNull();
   act(() => playback.seek(188000));
-  const kitchen = page().querySelector('[data-asset=a05-kitchen-before]');
-  expect(kitchen).toBeTruthy();
-  expect(assets()).toEqual(['a05-kitchen-before']);
+  expect(assets()).toEqual(['a05-bedroom-before']);
   act(() => playback.seek(191000));
-  expect(page().querySelector('[data-asset=a05-kitchen-before]')).toBe(kitchen);
-  expect(assets()).toHaveLength(2);
+  expect(assets()).toEqual(['a05-blue-room']);
   act(() => playback.seek(192300));
-  expect(assets()).toHaveLength(3);
+  expect(assets()).toEqual(['a05-kitchen-before']);
 });
 
 it.each([
   [203300, 204100, 'a01-portrait'],
-  [187200, 188000, 'a05-kitchen-before'],
+  [187200, 188000, 'a05-bedroom-before'],
 ] as const)(
   'keeps the incoming image mounted as the leaf lands at %i',
   (from, to, assetId) => {
@@ -2051,39 +2050,33 @@ it('returns from the alpine heart to the bound album and flips into home in the 
   expect(main().hasAttribute('data-album-light')).toBe(false);
 });
 
-it('holds one kitchen across the cut, delays the address and returns the same bedroom to paper', () => {
+it('crosses the doorway, keeps the kitchen across beats, delays the address and returns the same bedroom to paper', () => {
   viewport(false, false);
   const advance = renderPreview({ album: homeReviewAlbum });
   click(start);
   const print = (id: string) =>
     page().querySelector('[data-asset="' + id + '"]');
   const address = () => page().querySelector('p')!.style.opacity;
-  const kitchen = print('a05-kitchen-before');
   expect(address()).toBe('0');
-  advance(6399);
-  expect(assets()).toEqual([
-    'a05-kitchen-before',
-    'a05-bedroom-before',
-    'a05-blue-room',
-  ]);
-  expect(page().style.getPropertyValue('--witness')).toBe('1');
+  expect(page().querySelector('[data-caption]')).toBeNull();
+  advance(2300);
+  expect(assets()).toEqual(['a05-bedroom-before', 'a05-blue-room']);
+  expect(
+    parseFloat(page().style.getPropertyValue('--aperture')),
+  ).toBeGreaterThan(0);
+  advance(4099);
+  const kitchen = print('a05-kitchen-before');
+  expect(kitchen).toBeTruthy();
   advance(1);
   expect(assets()).toEqual(['a05-kitchen-before', 'a05-kitchen-after']);
   expect(print('a05-kitchen-before')).toBe(kitchen);
-  expect(page().style.getPropertyValue('--witness')).toBe('1');
   expect(page().querySelector('time')?.dateTime).toBe('2023-12');
-  advance(1960);
-  expect(page().querySelector('time')?.style.visibility).toBe('hidden');
+  advance(4600);
   expect(address()).toBe('0');
-  advance(180);
-  expect(address()).toBe('1');
-  advance(2460);
   const bed = print('a05-bedroom-ready');
   expect(bed).toBeTruthy();
-  expect(address()).toBe('1');
-  expect(page().querySelector('time')).toBeNull();
   advance(2600);
-  expect(address()).toBe('0');
+  expect(address()).toBe('1');
   expect(assets()).toEqual(['a05-bedroom-ready']);
   advance(825);
   expect(page().style.getPropertyValue('--paper')).toBe('0.5');
@@ -2092,7 +2085,7 @@ it('holds one kitchen across the cut, delays the address and returns the same be
   expect(page().style.getPropertyValue('--paper')).toBe('1');
   expect(main().dataset.storyStatus).toBe('completed');
   click('Отначало');
-  expect(assets()).toEqual(['a05-kitchen-before']);
+  expect(assets()).toEqual(['a05-bedroom-before']);
 });
 
 it('recovers the exact frozen home return and hinge after inspection and backward seeks', () => {

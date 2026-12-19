@@ -24,15 +24,51 @@ export const [door, blue] = rooms.composition.prints;
 export const after = comparison.composition.prints[1];
 export const ready = bedroom.composition.prints[1];
 
-export function homeShot(id: string, elapsed: number, still: boolean) {
-  const at = (homeOffsets.get(id) ?? 0) + elapsed;
-  if (id === bedroom.id) return at >= 13600 ? 'solo' : 'bedroom';
-  if (id === comparison.id) return 'kitchens';
-  if (id === rooms.id) {
-    if (at >= (still ? 4300 : 4120)) return 'blue';
-    if (still || at >= 3180) return 'door';
-  }
-  return 'hold';
+export function homeTraces(assetId: string) {
+  return assetId === before.assetId
+    ? [
+        'M0 43 L53 57 56 73 145 88 164 86 191 92 394 61',
+        'M191 92 L191 160 M0 138 L189 135 380 136',
+        'M117 213 L176 194 185 196 M297 202 L369 214',
+      ]
+    : ['M0 65 L255 74 400 8', 'M255 74 L260 278 210 288'];
+}
+
+const shots = {
+  threshold: [door],
+  crossing: [door, blue],
+  ladder: [blue],
+  passage: [blue, before],
+  original: [before],
+  kitchen: [before, after],
+  finished: [after],
+  pink: [door],
+  bedroom: [door, ready],
+  solo: [ready],
+};
+
+export function homeShot(
+  id: string,
+  elapsed: number,
+  still: boolean,
+): keyof typeof shots | undefined {
+  const offset = homeOffsets.get(id);
+  if (offset === undefined) return;
+  const at = offset + elapsed;
+  if (at < (still ? 2450 : 1850)) return 'threshold';
+  if (!still && at < 2860) return 'crossing';
+  if (at < (still ? 4260 : 3890)) return 'ladder';
+  if (!still && at < 4620) return 'passage';
+  if (at < (still ? 6900 : 6000)) return 'original';
+  if (!still && at < 7620) return 'kitchen';
+  if (at < 8950) return 'finished';
+  if (at < (still ? 10600 : 9620)) return 'pink';
+  if (!still && at < 11450) return 'bedroom';
+  return 'solo';
+}
+
+export function homeFocus(shot: keyof typeof shots) {
+  return (shot === 'crossing' ? door : shots[shot].at(-1)!).assetId;
 }
 
 export function homeLayers(
@@ -41,18 +77,31 @@ export function homeLayers(
   under?: string,
 ) {
   if (under) return [under, primary];
-  switch (shot) {
-    case 'blue':
-      return [primary, door.assetId, blue.assetId];
-    case 'door':
-      return [primary, door.assetId];
-    case 'kitchens':
-      return [primary, after.assetId];
-    case 'bedroom':
-      return [door.assetId, primary];
-    default:
-      return [primary];
-  }
+  return shot ? shots[shot].map((print) => print.assetId) : [primary];
+}
+
+function homeCamera(at: number, still: boolean) {
+  const move = (a: number, b: number) => ease(at, a, b, still);
+  const intimate = at >= 8950;
+  const plane = intimate ? move(9620, 11450) : move(6000, 7620);
+  return {
+    reach: still ? 0 : move(1100, 2860),
+    aperture: move(1850, 2860),
+    glide: still ? 1 : move(2000, 4620),
+    passage: move(3890, 4620),
+    approach: still ? 1 : move(3890, 5480),
+    trace: still ? 0 : intimate ? move(9060, 9700) : move(5000, 6200),
+    drawing: still ? 0 : 1 - (intimate ? move(9610, 9950) : move(6000, 6340)),
+    plane,
+    light: still ? 0 : Math.sin(Math.PI * plane),
+    settleRoom: still
+      ? 0
+      : intimate
+        ? 1 - move(10500, 12500)
+        : 1 - move(7200, 8950),
+    heading: 1 - move(5000, 5750) + move(6900, 7400),
+    warmth: 0.72 * move(5500, 7100) + 0.28 * move(9210, 11500),
+  };
 }
 
 function ease(at: number, start: number, end: number, still: boolean) {
@@ -78,12 +127,11 @@ export function homePose(id: string, elapsed: number, still: boolean) {
   return {
     paper: 1 - move(420, 1270) + move(13900, 14950),
     angle: leafAngle(at - homeEnd, still),
-    witness: still ? Number(at >= widening) : move(widening, 3480),
-    doorway: still ? Number(at >= widening) : move(3180, 3440),
-    blue: move(4120, 4300),
-    date: at < cut ? 1 - move(2880, widening) : 1 - move(8240, 8360),
-    line: still
-      ? Number(at >= 8540 && at < 13260)
-      : move(8380, 8540) * (1 - move(13260, 13440)),
+    camera: homeCamera(at, still),
+    date:
+      at < cut
+        ? 1 - move(3200, 3780)
+        : move(6740, 7350) * (1 - move(8470, 8900)),
+    line: move(11500, 12050) * (1 - move(14000, 14450)),
   };
 }

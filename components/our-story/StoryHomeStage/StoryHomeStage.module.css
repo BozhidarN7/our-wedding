@@ -249,57 +249,6 @@
 .layer figure img:not([hidden]) + span {
   display: none;
 }
-.layer figcaption {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 0;
-  white-space: nowrap;
-  font: 600 0.8125rem/1.2 var(--font-body);
-}
-.layer[data-print='a05-kitchen-before'] {
-  --x: calc(53cqw - 28cqw * var(--witness));
-  --y: calc(49cqh + 4cqh * var(--witness));
-  --w: calc(65cqw - 25cqw * var(--witness));
-  --h: calc(98cqh - 11cqh * var(--witness));
-}
-.layer[data-print='a05-bedroom-before'] {
-  --x: 66cqw;
-  --y: 25cqh;
-  --w: 38cqw;
-  --h: min(44cqh, calc(48cqh - 10px));
-}
-.layer[data-print='a05-blue-room'] {
-  --x: 79cqw;
-  --y: 69cqh;
-  --w: 30cqw;
-  --h: min(40cqh, calc(44cqh - 10px));
-}
-.stage:not([data-pair], [data-inspecting])
-  [data-print='a05-bedroom-before']
-  figure {
-  clip-path: inset(0 calc(100% - var(--door) * 100%) 0 0);
-}
-.layer[data-print='a05-blue-room'] figure {
-  clip-path: inset(calc(100% - var(--blue) * 100%) 0 0);
-}
-.layer[data-print='a05-kitchen-after'] {
-  --x: 69cqw;
-  --y: 50cqh;
-  --w: min(58cqw, calc(88cqw - min(40cqw, 65.36cqh) - 20px));
-  --h: 88cqh;
-}
-.stage[data-pair] [data-print='a05-bedroom-before'] {
-  --x: 29cqw;
-  --y: 44cqh;
-  --w: 42cqw;
-  --h: 63cqh;
-}
-.layer[data-print='a05-bedroom-ready'] {
-  --x: 70cqw;
-  --y: 51cqh;
-  --w: min(46cqw, calc(82cqw - min(42cqw, 84cqh) - 20px));
-  --h: min(96cqh, calc(102cqh - 42px));
-}
 .layer[data-print='a01-portrait'] {
   --x: calc(34vw - 5vw);
   --y: calc(44dvh - 5.1rem);
@@ -379,42 +328,6 @@
     --mount-y: calc(50cqh - var(--height) * 0.02);
     --print: min(calc(0.4 * var(--leaf)), calc(0.32 * var(--height)));
   }
-  .layer[data-print='a05-kitchen-before'] {
-    --x: calc(50cqw - 19cqw * var(--witness));
-    --y: calc(48cqh - 25cqh * var(--witness));
-    --w: calc(96cqw - 51cqw * var(--witness));
-    --h: calc(92cqh - (92cqh - min(43cqh, 46cqh - 42px)) * var(--witness));
-  }
-  .layer[data-print='a05-bedroom-before'] {
-    --x: 76cqw;
-    --y: 25cqh;
-    --w: min(42cqw, calc(45cqw - 20px));
-    --h: 39cqh;
-  }
-  .layer[data-print='a05-blue-room'] {
-    --x: 59cqw;
-    --y: 70cqh;
-    --w: 62cqw;
-    --h: min(49cqh, calc(51cqh - 20px));
-  }
-  .layer[data-print='a05-kitchen-after'] {
-    --x: 53cqw;
-    --y: 71cqh;
-    --w: 94cqw;
-    --h: min(46cqh, calc(96cqh - min(43cqh, 46cqh - 42px, 60cqw) - 60px));
-  }
-  .stage[data-pair] [data-print='a05-bedroom-before'] {
-    --x: 68cqw;
-    --y: 21cqh;
-    --w: 59cqw;
-    --h: min(36cqh, calc(42cqh - 42px));
-  }
-  .layer[data-print='a05-bedroom-ready'] {
-    --x: 45cqw;
-    --y: 67cqh;
-    --w: 72cqw;
-    --h: min(53cqh, calc(92cqh - min(36cqh, 42cqh - 42px, 44.25cqw) - 60px));
-  }
   .layer[data-print='a01-portrait'] {
     --x: calc(39vw - 12px);
     --y: calc(38dvh - 4.4rem);
@@ -444,36 +357,6 @@
   .stage p {
     font-size: 1.125rem;
   }
-  .layer[data-print='a05-kitchen-before'] {
-    --x: calc(52cqw - 26cqw * var(--witness));
-    --y: calc(49cqh + 2cqh * var(--witness));
-    --w: calc(62cqw - 22cqw * var(--witness));
-    --h: calc(98cqh - (98cqh - min(94cqh, 102cqh - 42px)) * var(--witness));
-  }
-  .layer[data-print='a05-bedroom-before'] {
-    --x: 64cqw;
-    --y: 24cqh;
-    --w: 33cqw;
-    --h: calc(44cqh - 10px);
-  }
-  .layer[data-print='a05-blue-room'] {
-    --y: 68cqh;
-    --h: calc(44cqh - 10px);
-  }
-  .layer[data-print='a05-kitchen-after'] {
-    --x: 68cqw;
-    --w: 57cqw;
-    --h: min(93cqh, calc(100cqh - 42px));
-  }
-  .stage[data-pair] [data-print='a05-bedroom-before'] {
-    --y: 49cqh;
-    --w: 45cqw;
-    --h: min(77cqh, calc(98cqh - 42px));
-  }
-  .layer[data-print='a05-bedroom-ready'] {
-    --x: 71cqw;
-    --w: 44cqw;
-  }
   .layer[data-print='a01-portrait'] {
     --x: calc(34vw - 12px);
     --y: calc(44dvh - 36px);
@@ -494,18 +377,6 @@
   }
   .stage p {
     font-size: 1.125rem;
-  }
-  .layer[data-print='a05-kitchen-before'] {
-    --y: calc(48cqh - 22cqh * var(--witness));
-    --h: calc(92cqh - 54cqh * var(--witness));
-  }
-  .layer[data-print='a05-kitchen-after'] {
-    --y: 74cqh;
-    --h: calc(58cqh - 60px);
-  }
-  .layer[data-print='a05-bedroom-ready'] {
-    --y: 71cqh;
-    --h: min(53cqh, calc(100cqh - min(36cqh, 42cqh - 42px, 44.25cqw) - 60px));
   }
 }
 .stage[data-inspecting] {
@@ -598,16 +469,7 @@
 .inscription [data-date] {
   grid-row: 2;
 }
-@media (min-width: 48rem) and (min-height: 651px) and (max-aspect-ratio: 1/1) {
-  .stage[data-pair] [data-print='a05-bedroom-before'] {
-    --x: 23cqw;
-    --w: 37cqw;
-  }
-  .layer[data-print='a05-bedroom-ready'] {
-    --x: 69cqw;
-    --w: 48cqw;
-  }
-}
+
 @media (max-width: 47.99rem) and (min-height: 481px),
   (max-width: 47.99rem) and (orientation: portrait) {
   .binding {
@@ -641,4 +503,208 @@
 }
 .stage:not([data-inspecting]) [data-print='a04-alpine-heart'] figure {
   scale: var(--settle, 1);
+}
+
+.stage[data-home-film] {
+  position: relative;
+  isolation: isolate;
+}
+.stage[data-home-film]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: calc(1 - var(--paper));
+  background:
+    linear-gradient(113deg, transparent 15%, #fff5dc1c 32%, transparent 58%)
+      calc(100% - var(--warmth) * 100%) 0 / 160% 100%,
+    repeating-linear-gradient(105deg, #ffffff03 0 1px, transparent 1px 4px),
+    radial-gradient(
+      ellipse at 42% 25%,
+      color-mix(in srgb, #65717a, #fae7cd calc(100% * var(--warmth))),
+      color-mix(in srgb, #232a31, #b78582 calc(100% * var(--warmth)))
+    );
+}
+.stage[data-home-film] > header h1 {
+  color: inherit;
+}
+.stage[data-home-film] > header {
+  opacity: calc((1 - var(--paper)) * var(--heading));
+}
+.stage[data-home-film]:is(
+    [data-beat='c05.kitchen-comparison'],
+    [data-beat='c05.bedroom-comparison']
+  )
+  > header {
+  color: #351c25;
+}
+.stage[data-home-film] p {
+  text-align: center;
+  color: #381e28;
+}
+.stage[data-home-film] .layer {
+  --wide: min(100cqw, 128cqh);
+  --tall: min(96cqw, 72cqh);
+  --w: 100cqw;
+  --h: 96cqh;
+}
+.stage[data-home-film] figure {
+  --zoom: 1;
+  transform: translate(-50%, -50%) scale(var(--zoom));
+  box-shadow:
+    0 0 0 calc(5px * var(--paper)) #fffdfb,
+    0 12px 32px rgb(34 20 17 / 23%);
+}
+.stage:is([data-shot='threshold'], [data-shot='crossing'])[data-home-film]
+  [data-print='a05-bedroom-before'] {
+  --zoomDoor: calc(1 + 0.38 * var(--reach));
+  --x: calc(50cqw + var(--wide) * 0.11 * var(--reach));
+  --y: calc(50cqh - var(--wide) * 0.115 * var(--reach));
+}
+.stage:is([data-shot='threshold'], [data-shot='crossing'])[data-home-film]
+  [data-print='a05-bedroom-before']
+  figure {
+  --zoom: var(--zoomDoor);
+  opacity: clamp(0, calc((1 - var(--aperture)) * 2), 1);
+}
+.stage[data-home-film] [data-print='a05-blue-room'] figure {
+  --zoom: calc(1.07 - 0.07 * var(--glide));
+  transform-origin: 75% 38%;
+  translate: 0 calc(2cqh * (1 - var(--glide)));
+}
+.stage[data-shot='crossing'][data-home-film] [data-print='a05-blue-room'] {
+  /* Opening corners measured on the 400 by 300 print, projected through the same push. */
+  --d: calc(var(--wide) * (1 + 0.38 * var(--reach)));
+  --dx: calc(50cqw + var(--wide) * 0.11 * var(--reach));
+  --dy: calc(50cqh - var(--wide) * 0.115 * var(--reach));
+  --rest: calc(1 - var(--aperture));
+  --far: calc(100% * var(--aperture));
+  clip-path: polygon(
+    calc((var(--dx) - 0.1925 * var(--d)) * var(--rest))
+      calc((var(--dy) - 0.075 * var(--d)) * var(--rest)),
+    calc((var(--dx) + 0.015 * var(--d)) * var(--rest) + var(--far))
+      calc((var(--dy) - 0.08 * var(--d)) * var(--rest)),
+    calc((var(--dx) + 0.0275 * var(--d)) * var(--rest) + var(--far))
+      calc((var(--dy) + 0.345 * var(--d)) * var(--rest) + var(--far)),
+    calc((var(--dx) - 0.175 * var(--d)) * var(--rest))
+      calc((var(--dy) + 0.375 * var(--d)) * var(--rest) + var(--far))
+  );
+  opacity: min(1, calc(10 * var(--aperture)));
+}
+.stage[data-shot='passage'][data-home-film]
+  [data-print='a05-blue-room']
+  figure {
+  translate: calc(-12% * var(--passage)) calc(2cqh * (1 - var(--glide)));
+  opacity: calc(1 - var(--passage));
+}
+.stage[data-shot='passage'][data-home-film]
+  [data-print='a05-kitchen-before']
+  figure {
+  clip-path: inset(0 0 0 calc(100% - 100% * var(--passage)));
+}
+.stage[data-home-film] [data-print='a05-kitchen-before'] figure {
+  --zoom: calc(1.04 - 0.04 * var(--approach));
+  transform-origin: 20% 43%;
+}
+.stage[data-home-film] figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #fff3ca;
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--trace));
+  opacity: var(--drawing);
+  fill: none;
+}
+.stage[data-home-film][data-shot='pink'] svg,
+.stage[data-home-film][data-shot='bedroom'] svg {
+  stroke-width: 0.9;
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom']) figure {
+  --mix: var(--plane);
+  width: calc(var(--tall) * (1 - var(--mix)) + var(--wide) * var(--mix));
+  height: calc(
+    var(--tall) * 1.33333 * (1 - var(--mix)) + var(--wide) * 0.75 * var(--mix)
+  );
+  overflow: clip;
+}
+.stage[data-home-film][data-shot='bedroom'] figure {
+  --mix: calc(1 - var(--plane));
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom'])
+  figure
+  img {
+  object-fit: cover;
+}
+.stage[data-home-film] [data-print='a05-kitchen-before'] img {
+  object-position: 30% 54%;
+}
+.stage[data-home-film] [data-print='a05-bedroom-before'] img {
+  object-position: 58% 50%;
+}
+.stage[data-home-film]
+  :is([data-print='a05-kitchen-after'], [data-print='a05-bedroom-ready'])
+  figure {
+  overflow: clip;
+}
+.stage[data-home-film]
+  :is([data-print='a05-kitchen-after'], [data-print='a05-bedroom-ready'])
+  img {
+  transform: scale(calc(1 + 0.045 * var(--settleRoom)));
+  transform-origin: 66% 38%;
+}
+.stage[data-home-film][data-shot='kitchen']
+  [data-print='a05-kitchen-after']
+  figure {
+  --edge: calc(136% * var(--plane) - 18%);
+  clip-path: polygon(
+    0 0,
+    calc(var(--edge) + 18%) 0,
+    var(--edge) 53%,
+    calc(var(--edge) - 10%) 100%,
+    0 100%
+  );
+}
+.stage[data-home-film][data-shot='bedroom']
+  [data-print='a05-bedroom-ready']
+  figure {
+  --edge: calc(115% - 130% * var(--plane));
+  clip-path: polygon(
+    0 calc(var(--edge) + 12%),
+    100% calc(var(--edge) - 12%),
+    100% 100%,
+    0 100%
+  );
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom'])
+  figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--light);
+  background: linear-gradient(
+      105deg,
+      transparent 32%,
+      #ffe4a8aa 49%,
+      #fff6dc 50%,
+      #ffdf9a77 51%,
+      transparent 65%
+    )
+    calc(100% - var(--plane) * 100%) 0 / 250% 100%;
+}
+.stage[data-home-film][data-shot='bedroom'] figure::after {
+  background: linear-gradient(
+      166deg,
+      transparent 26%,
+      #ffebd4aa 50%,
+      transparent 72%
+    )
+    0 calc(var(--plane) * 100%) / 100% 250%;
+}
+.stage[data-home-film][data-shot='solo']
+  [data-print='a05-bedroom-ready']
+  figure {
+  overflow: visible;
 }

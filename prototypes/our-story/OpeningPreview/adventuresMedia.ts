@@ -40,7 +40,7 @@ export function subscribeToAdventuresMedia(
   if (first < 0 && !bridge && !home) return;
   const proposal = timeline.chapters.some(({ id }) => id === 'c06');
   const homeWindow = new Map([
-    ['c05.kitchen-before', [before, door, blue]],
+    ['c05.kitchen-before', [door, blue, before]],
     ['c05.unfinished-rooms', [before, door, blue, after]],
     ['c05.kitchen-comparison', [after, before, door, ready]],
     ['c05.bedroom-comparison', [ready, door]],
@@ -84,7 +84,7 @@ export function subscribeToAdventuresMedia(
         ids.add('a04-zadar-sunset');
       for (const next of travelShots.slice(i + 1, i + (travel === 0 ? 2 : 3)))
         ids.add(next.assetId);
-      if (home && i >= travelShots.length - 2) ids.add('a05-kitchen-before');
+      if (home && i >= travelShots.length - 2) ids.add(door.assetId);
       media.update(ids, priority);
       return;
     }
@@ -125,7 +125,7 @@ export function prepareFilmEntry(
   if (!media || !resolve) return;
   const ids =
     firstBeat === 'c05.kitchen-before'
-      ? [before.assetId]
+      ? [door.assetId, blue.assetId, before.assetId]
       : firstBeat === travelShots[0].id
         ? travelShots.slice(0, 2).map((s) => s.assetId)
         : [];
