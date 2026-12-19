@@ -252,3 +252,46 @@
     transform: translateY(-50%);
   }
 }
+
+.page header:has(time) {
+  bottom: 45%;
+}
+.page header:has(time) h2 {
+  font-size: min(8.5cqw, 8cqh);
+}
+.page time {
+  display: block;
+  margin-top: 3cqh;
+  color: var(--muted-ink);
+}
+.page header:has(time) ~ p {
+  top: 62%;
+  font-style: italic;
+}
+.page[data-memory='paris'] h3 {
+  top: 5%;
+  padding-inline: 5%;
+  box-sizing: border-box;
+  text-wrap: balance;
+}
+.page:is(
+    [data-memory='paris'],
+    [data-memory='bay'],
+    [data-memory='ruins'],
+    [data-memory='coast'],
+    [data-memory='croatia'],
+    [data-memory='milan'],
+    [data-memory='venice']
+  )
+  p {
+  top: auto;
+  bottom: 10%;
+  transform: none;
+  font-size: clamp(0.78rem, min(4.2cqw, 4.1cqh), 1.18rem);
+  line-height: 1.24;
+}
+@container (max-width: 207px) {
+  .page[data-memory='paris'] .print[data-location]::after {
+    font-size: 0.72rem;
+  }
+}

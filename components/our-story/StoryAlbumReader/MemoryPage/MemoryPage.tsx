@@ -45,6 +45,9 @@ export function MemoryPage({
         <header>
           <small>Глава {spread.chapter}</small>
           <h2>{title}</h2>
+          {spread.date && (
+            <time dateTime={spread.date.dateTime}>{spread.date.label}</time>
+          )}
         </header>
       )}
       {!right && spread.heading && <h3>{spread.heading}</h3>}

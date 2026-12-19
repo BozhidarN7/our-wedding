@@ -1,3 +1,4 @@
+import { travel } from './travelSpreads';
 import { adventures } from './adventureSpreads';
 import {
   april,
@@ -26,6 +27,7 @@ type Print = readonly [
 export type MemorySpread = {
   id: string;
   chapter?: string;
+  date?: { label: string; dateTime: string };
   heading?: string;
   closing?: string;
   caption?: string;
@@ -210,5 +212,6 @@ export const spreadsByPage = new Map([
   ['c01', firstMemories],
   ['c02', reunion],
   ['c03', adventures],
+  ['c04', travel],
 ]);
 export const memorySpreads = Array.from(spreadsByPage.values()).flat();

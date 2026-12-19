@@ -1,5 +1,11 @@
 # Project Memory
 
+## Chapter 4 manual spreads
+
+- [Travel](docs/our-story-prd.md#chapter-4-picture-order) uses the shared reader on pages 49–66. Nine spreads show all 19 prints once, from the airplane window to the wooden heart. Chapter 5 opens on the kitchen. Chapters 5–6 retain groups. Film and audio code unchanged.
+- Chrome reviewed all nine spreads at widths 320, 390, 550, 568, 768, 844 and 1440. Fixed caption clearance above page numbers. Checked both boundaries, reduced motion, all 19 lifts with keyboard focus and geometry return at 390 and 1440, animated turns, corner drags, emulated swipe and switching modes through the cover at 390 and 1280. Film sampled through the kitchen at five sizes with small pixel differences from earlier captures.
+- Lint, typecheck, Next and standalone builds passed. Vitest passed 436 with one skipped. Vite still warns about PostCSS source metadata. Next, check small location labels, drag reversal and focus return on physical iPhone Safari with VoiceOver. Publication approval remains open.
+
 ## Chapter 4 private review
 
 - [A Window to Our World](docs/our-story-chapter-4-cinematic-plan.md) uses the shared paper lift, a traced cabin mask, forward travel passages, the Zadar pair and four Bulgarian reflections. Cinema moves clouds before Paris and the wooden heart after Venice. Manual order, audio and Chapter 5's internal sequence remain unchanged. The film runs 35.700 s from 151.500 s, returns to paper at local 34.000 s and turns for 800 ms into the kitchen. Total 239.260 s.

@@ -1044,27 +1044,48 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
 });
 
 it.each([false, true])(
-  'browses and restarts the nine captioned travel screens on one chapter page (desktop: %s)',
+  'turns through the travel archive from the window to the heart and into the kitchen (desktop: %s)',
   (desktop) => {
     viewport(desktop);
     const title = travelReviewAlbum.chapters[0].title;
-    renderPreview({ album: travelReviewAlbum, firstChapterNumber: 4 });
+    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
     click(browse);
-    const heading = screen.getByRole('heading', { name: title });
-    const captions = new Set<string>();
-    for (const [index, asset] of archiveByChapter[3].entries()) {
-      if (index) click('Следваща снимка или група');
-      expect(assets(main())).toEqual([asset]);
-      expect(screen.getByRole('heading', { name: title })).toBe(heading);
-      const caption = main().querySelector('article > p');
-      expect(caption?.textContent).toBeTruthy();
-      captions.add(caption!.textContent!);
-    }
-    expect(captions.size).toBe(9);
-    expect(button('Назад').disabled).toBe(true);
-    expect(button('Напред').disabled).toBe(true);
     click(`Отначало: ${title}`);
-    expect(assets(main())).toEqual(['a04-window']);
+    const prints = () =>
+      Array.from(
+        main().querySelectorAll('[data-memory] button[data-asset]:enabled'),
+        (el) => el.getAttribute('data-asset'),
+      );
+    const seen = [];
+    for (const [index, names] of [
+      ['window'],
+      ['clouds', 'paris'],
+      ['naples', 'vesuvius'],
+      ['pompeii', 'rome'],
+      ['corfu', 'barcelona'],
+      ['zadar-sunset', 'zadar-together', 'plitvice'],
+      ['milan', 'lugano', 'como'],
+      ['zagreb', 'bled', 'venice'],
+      ['alpine-heart'],
+    ].entries()) {
+      if (index) click('Напред');
+      expect(
+        screen.getByText(`Разтвор ${index + 1} от 9. Глава 4 от 6.`),
+      ).toBeTruthy();
+      expect(
+        screen.getByLabelText('Страница ' + (49 + index * 2)),
+      ).toBeTruthy();
+      expect(screen.queryByLabelText('Следваща снимка или група')).toBeNull();
+      expect(prints()).toEqual(names.map((name) => 'a04-' + name));
+      seen.push(...prints());
+    }
+    expect(seen.sort()).toEqual([...archiveByChapter[3]].sort());
+    click('Напред');
+    expect(assets(main())).toContain('a05-kitchen-before');
+    click('Назад');
+    expect(prints()).toEqual(['a04-alpine-heart']);
+    click(`Отначало: ${title}`);
+    expect(prints()).toEqual(['a04-window']);
   },
 );
 
