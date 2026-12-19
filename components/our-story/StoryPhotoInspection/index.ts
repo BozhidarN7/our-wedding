@@ -1,1 +1,0 @@
-export { StoryPhotoInspection } from './StoryPhotoInspection';

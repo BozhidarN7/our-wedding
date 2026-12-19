@@ -1,5 +1,11 @@
 # Project Memory
 
+## Cinematic controls simplification
+
+- Removed the paused cinematic photo browsing CTA and its inspection panel from both previews, including the reserved layout space and inspection keyboard handling. The manual album is the guest-facing route for lifting individual prints. Authored picture marks, cinematic timing, and chapter navigation remain intact. Updated the [PRD](docs/our-story-prd.md#5-functional-requirements).
+- The local browser verified cinematic pause/resume, a Chapter 5 shortcut and backward chapter navigation, then opened individual manual prints in all six chapters. Three prints on the same home spread loaded individually and returned to their original mounts and focus with Escape. Close-button return and manual page and chapter navigation also passed. Lint, typecheck, Next and standalone builds passed. Vitest passed 439 tests with one skipped. The existing Vite PostCSS warning remains.
+- Next, confirm the simplified controls and manual print lift on a physical iPhone in Safari. Publication approval remains open.
+
 ## Chapter 1 birthday portraits
 
 - The [opening](docs/our-story-chapter-1-cinematic-plan.md) now has 14 items including the note. The balloon portrait follows the balcony cake at 10.950–12.200 s and appears on manual page 3. The proposal strips and 239.260 s runtime stay unchanged.

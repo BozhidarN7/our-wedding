@@ -69,17 +69,6 @@
   text-align: center;
 }
 
-@media (min-width: 34rem) and (max-height: 30rem) and (orientation: landscape) {
-  [data-story-status='inspecting']
-    .desk:not(
-      :has(:is([data-story-reunion-stage], [data-story-optical-stage]))
-    ) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
-    padding-block-start: var(--space-4);
-  }
-}
-
 @media (max-width: 47.99rem) {
   .desk:has([data-chapter-page]) {
     gap: var(--space-3);
@@ -126,10 +115,6 @@
 
   .desk:has([data-first-chapter]) .cinemaControls > nav p {
     display: none;
-  }
-
-  .desk:has([data-first-chapter]) .cinemaControls > section {
-    flex-basis: 100%;
   }
 }
 
@@ -184,23 +169,6 @@
 .desk:has([data-story-proposal-stage]) .cinemaControls button:focus-visible {
   outline: 2px solid #fff3e7;
   outline-offset: -2px;
-}
-
-.desk:has([data-story-proposal-stage]) .cinemaControls > section {
-  order: 2;
-  padding-block: 0;
-  border: 0;
-}
-
-[data-story-status='inspecting']
-  .desk:has([data-story-proposal-stage])
-  .cinemaControls
-  > section {
-  order: -2;
-  inline-size: min(100%, 32rem);
-  margin-inline: max(0px, calc((100% - 32rem) / 2));
-  padding: 0.35rem;
-  background: var(--control-surface);
 }
 
 .desk:has([data-story-proposal-stage]) .musicHint {
@@ -332,21 +300,6 @@
   outline-offset: -2px;
 }
 
-.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
-  .cinemaControls
-  > section {
-  padding: 0;
-  border: 0;
-}
-
-[data-story-status='inspecting']
-  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
-  .cinemaControls
-  > section {
-  order: -3;
-  flex-basis: 100%;
-}
-
 @media (max-width: 39rem) {
   .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
     .cinemaControls {
@@ -361,20 +314,6 @@
     justify-content: center;
     min-block-size: var(--control-size);
     padding-inline: 0.6rem;
-  }
-
-  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
-    .cinemaControls:has(> section [aria-expanded='false'])
-    > :is(ol, ul) {
-    padding-inline-end: 9rem;
-  }
-
-  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
-    .cinemaControls
-    > section:not(:has([aria-expanded='true'])) {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: max(0.35rem, env(safe-area-inset-right));
   }
 
   .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
@@ -436,37 +375,9 @@
 
   .desk:has([data-story-optical-stage])
     .cinemaControls
-    > section:not(:has([aria-expanded='true'])) {
-    position: static;
-    grid-area: 3 / 1;
-    justify-self: end;
-  }
-
-  .desk:has([data-story-optical-stage])
-    .cinemaControls
     > [aria-keyshortcuts='Escape'] {
     grid-area: 3 / 2;
     justify-self: start;
-  }
-
-  .desk:has([data-story-optical-stage])
-    .cinemaControls:has([data-story-inspection-reserved])
-    > [aria-keyshortcuts='Escape'] {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-
-  .desk:has([data-story-optical-stage])
-    .cinemaControls:has(> section [aria-expanded='true']) {
-    & > section {
-      grid-area: 3 / 1 / 4 / -1;
-      inline-size: min(100%, 28rem);
-    }
-
-    & > [aria-keyshortcuts='Escape'] {
-      grid-area: 4 / 1 / 5 / -1;
-      justify-self: center;
-    }
   }
 
   .desk:has([data-story-optical-stage]) .cinemaControls .musicHint {
@@ -486,47 +397,6 @@
   }
 }
 
-@media (max-width: 39rem), (max-height: 480px) {
-  .desk:has(
-      :is([data-story-travel-stage], [data-story-home-stage])[data-inspecting]
-    )
-    .cinemaControls
-    > section {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 0.25rem;
-    & > div {
-      display: contents;
-    }
-    & [role='status'] {
-      margin: 0;
-      text-align: center;
-    }
-    & [role='status'] span {
-      position: absolute;
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    & > div > div {
-      grid-column: 1/-1;
-    }
-  }
-}
-@media (min-width: 40rem) and (max-height: 480px) {
-  .desk:has(
-      :is([data-story-travel-stage], [data-story-home-stage])[data-inspecting]
-    )
-    .cinemaControls
-    > section {
-    grid-template-columns: auto auto 1fr;
-    & > div > div {
-      grid-column: 3;
-    }
-  }
-}
-
 :global([data-story-opening]):has([data-story-home-stage]) .desk {
   grid-template-rows: minmax(min-content, 1fr) auto;
 }
@@ -535,13 +405,6 @@
   grid-template-columns: none;
   grid-auto-columns: minmax(44px, 1fr);
   padding-inline: 0;
-}
-@media (max-width: 39rem) {
-  .desk:has([data-story-home-stage])
-    .cinemaControls:has(> section [aria-expanded='false'])
-    > ol:has([data-jump]) {
-    padding-inline: 0;
-  }
 }
 
 @media (min-width: 45rem) and (max-height: 480px) and (orientation: landscape) {
@@ -594,13 +457,6 @@
   inline-size: min(100%, 18rem);
   margin: 0;
   padding: 0;
-}
-
-:is(#story-controls-layout, .desk) .cinemaControls > section {
-  position: static;
-  order: 2;
-  grid-area: auto;
-  margin-inline: 0;
 }
 
 :is(#story-controls-layout, .desk) .cinemaControls > div:has(> nav) {

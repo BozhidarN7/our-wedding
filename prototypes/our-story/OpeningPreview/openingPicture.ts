@@ -134,8 +134,6 @@ export function getOpeningPicture({
   const heldEdit =
     interval?.kind === 'page-turn' &&
     (adventures || interval.toPageId === 'c03');
-  const selectedPhoto =
-    inspection && album.assets.find(({ id }) => id === inspection.assetId);
   const chapterId = interval?.chapterId;
   const pictureStart = timeline.pages.find(
     (page) => page.chapterId === chapterId,
@@ -187,10 +185,6 @@ export function getOpeningPicture({
           : !chapterPages && interval?.kind === 'page-turn'
             ? 'Обръщането е на пауза'
             : undefined,
-    photoDescription:
-      selectedPhoto && selectedPhoto.kind !== 'audio'
-        ? selectedPhoto.description
-        : undefined,
   };
 }
 

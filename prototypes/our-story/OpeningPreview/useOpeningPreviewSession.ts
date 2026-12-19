@@ -57,8 +57,6 @@ function createSession({
       media,
       resolveLocalImage,
     ),
-    preserveInspectionPosition: (chapterId) =>
-      chapterId === 'c02' || chapterId === 'c04' || chapterId === 'c05',
   });
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),

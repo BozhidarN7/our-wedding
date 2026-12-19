@@ -6,7 +6,6 @@ export function handlePreviewKeys(
   event: KeyboardEvent<HTMLElement>,
   playback: StoryPlayback,
   close: () => void,
-  focusPlay: () => void,
 ) {
   if (
     event.defaultPrevented ||
@@ -19,10 +18,7 @@ export function handlePreviewKeys(
     return;
 
   if (event.key === 'Escape') {
-    if (playback.getSnapshot().status === 'inspecting') {
-      playback.closeInspection();
-      focusPlay();
-    } else close();
+    close();
   } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     if (!event.repeat) {
       if (event.key === 'ArrowLeft') playback.previousPage();

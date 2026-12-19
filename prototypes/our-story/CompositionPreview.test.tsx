@@ -17,8 +17,6 @@ const beatStart = (id: string) =>
   timeline.intervals.find((interval) => interval.id === id)!.startMs;
 const button = (name: string) => screen.getByRole('button', { name });
 const page = () => screen.getByRole('article');
-const selectedPhoto = () =>
-  page().querySelector('[data-inspected]')?.getAttribute('data-asset');
 const position = () =>
   (screen.getByRole('slider') as HTMLInputElement).valueAsNumber;
 
@@ -56,7 +54,7 @@ function renderOnBeat(
   };
 }
 
-it('freezes the live composition before browsing, then closes and resumes from the recovered montage shot', () => {
+it('freezes the live composition and resumes from the exact position', () => {
   const advance = renderOnBeat('proof-montage.first');
   advance(1225);
   fireEvent.click(button('Пауза'));
@@ -67,71 +65,33 @@ it('freezes the live composition before browsing, then closes and resumes from t
   expect(page().getAttribute('style')).toBe(frozenStyle);
   expect(position()).toBe(beatStart('proof-montage.match') + 225);
 
-  const trigger = button('Разгледай снимките');
-  trigger.focus();
-  fireEvent.click(trigger);
-  expect(selectedPhoto()).toBe('chart-2');
-  expect(document.activeElement).toBe(button('Затвори прегледа'));
-  const previous = button('Предишна снимка');
-  previous.focus();
-  fireEvent.keyDown(previous, { key: 'ArrowLeft' });
-  expect(selectedPhoto()).toBe('chart-1');
-  expect(previous.getAttribute('aria-disabled')).toBe('true');
-  expect(document.activeElement).toBe(previous);
-  fireEvent.keyDown(previous, { key: 'Escape' });
-  expect(document.activeElement).toBe(trigger);
-  expect(selectedPhoto()).toBeUndefined();
-  expect(page().hasAttribute('data-settled')).toBe(true);
-  expect(position()).toBe(beatStart('proof-montage.first'));
-
+  expect(
+    screen.queryByRole('button', { name: 'Разгледай снимките' }),
+  ).toBeNull();
   fireEvent.click(button('Продължи'));
   expect(page().hasAttribute('data-settled')).toBe(false);
-  expect(position()).toBe(beatStart('proof-montage.first'));
-  advance(1000);
-  expect(page().dataset.beat).toBe('proof-montage.match');
+  advance(100);
+  expect(position()).toBe(beatStart('proof-montage.match') + 325);
 });
 
-it('exposes named controls, selects distinct grouped photos at one position, and keeps page navigation available', async () => {
+it('exposes named playback and page controls to the agent during pause', async () => {
   const agent = createAgent();
   renderOnBeat('proof-scrapbook.full', 250);
   fireEvent.click(button('Пауза'));
   vi.restoreAllMocks();
-  expect(
-    agent
-      .snapshot()
-      .some(
-        ({ label, actions }) =>
-          label === 'Разгледай снимките' && actions.includes('press'),
-      ),
-  ).toBe(true);
+  const labels = agent.snapshot().map(({ label }) => label);
+  expect(labels).toContain('Продължи');
+  expect(labels).not.toContain('Разгледай снимките');
   await act(async () => {
     const result = await agent.act({
-      steps: [{ ref: 'Разгледай снимките', action: 'press' }],
+      steps: [{ ref: 'Следваща страница', action: 'press' }],
     });
     expect(result.ok).toBe(true);
   });
-  expect(selectedPhoto()).toBe('chart-3');
-  expect(screen.getByRole('status').textContent).toContain('Снимка 3 от 4');
-  const groupedPosition = position();
-  const next = button('Следваща снимка');
-  fireEvent.click(next);
-  expect(selectedPhoto()).toBe('chart-4');
-  expect(position()).toBe(groupedPosition);
-  expect(screen.getByRole('status').textContent).toContain('Тестова карта Г');
-  expect(next.getAttribute('aria-disabled')).toBe('true');
-  fireEvent.click(next);
-  expect(selectedPhoto()).toBe('chart-4');
-
-  const nextPage = button('Следваща страница');
-  fireEvent.click(nextPage);
-  expect(document.activeElement).toBe(nextPage);
   expect(page().dataset.beat).toBe('proof-montage.first');
-  expect(screen.queryByRole('button', { name: 'Затвори прегледа' })).toBeNull();
   expect(button('Продължи')).toBeTruthy();
   fireEvent.click(button('Предишна страница'));
   expect(page().dataset.beat).toBe('proof-scrapbook.one');
-  fireEvent.click(button('Разгледай снимките'));
-  expect(selectedPhoto()).toBe('chart-1');
 });
 
 it('lands on a readable page at its authored start after a paused manual turn', () => {

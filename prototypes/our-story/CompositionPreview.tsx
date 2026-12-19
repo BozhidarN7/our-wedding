@@ -9,7 +9,6 @@ import { compileStoryCompositions } from '@/components/our-story/composition';
 import { createStoryPlayback } from '@/components/our-story/playbackController';
 import { createStoryMusic } from '@/components/our-story/storyMusic';
 import { StoryPageComposition } from '@/components/our-story/StoryPageComposition';
-import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
   compileTimeline,
   getAdjacentPages,
@@ -55,8 +54,10 @@ export function CompositionPreview({ resolveScore }: CompositionPreviewProps) {
       ),
     };
   });
-  const { inspection, interval, showSettledBeat, status } =
-    useSyncExternalStore(playback.subscribe, playback.getSnapshot);
+  const { interval, showSettledBeat, status } = useSyncExternalStore(
+    playback.subscribe,
+    playback.getSnapshot,
+  );
   const slider = useRef<HTMLInputElement>(null);
   const outgoing =
     interval?.kind === 'page-turn' &&
@@ -76,9 +77,6 @@ export function CompositionPreview({ resolveScore }: CompositionPreviewProps) {
         ? 'Отначало'
         : 'Продължи';
   const adjacent = getAdjacentPages(timeline, scene.interval.pageId);
-  const selectedPrint = scene.prints.find(
-    ({ assetId }) => assetId === inspection?.assetId,
-  );
 
   useEffect(() => {
     const stop = playback.subscribeFrame(() => {
@@ -126,8 +124,6 @@ export function CompositionPreview({ resolveScore }: CompositionPreviewProps) {
           scene={scene}
           positionMs={outgoing ? scene.interval.endMs : initialPosition}
           playback={playback}
-          selectedPhotoId={selectedPrint?.assetId}
-          inspecting={status === 'inspecting'}
           showSettledBeat={showSettledBeat}
           resolveImage={resolvePreviewImage}
         />
@@ -164,10 +160,6 @@ export function CompositionPreview({ resolveScore }: CompositionPreviewProps) {
             Следваща страница
           </Button>
         </nav>
-        <StoryPhotoInspection
-          playback={playback}
-          description={selectedPrint?.asset.description}
-        />
         {resolveScore && (
           <div className={styles.music}>
             <Button

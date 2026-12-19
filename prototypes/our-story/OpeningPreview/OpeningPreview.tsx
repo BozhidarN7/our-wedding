@@ -25,7 +25,6 @@ import readerStyles from '@/components/our-story/StoryAlbumReader/StoryAlbumRead
 import { StoryAdventuresStage } from '@/components/our-story/StoryAdventuresStage';
 import { StoryAtmosphere } from '@/components/our-story/StoryAtmosphere';
 import { StoryCinematicBook } from '@/components/our-story/StoryCinematicBook';
-import { StoryPhotoInspection } from '@/components/our-story/StoryPhotoInspection';
 import {
   getAdjacentPages,
   getTotalDuration,
@@ -58,7 +57,6 @@ export function OpeningPreview({
     homeStage,
     paperStage: handoff,
     pausedMessage,
-    photoDescription,
   } = useOpeningPreviewSession({ album, ...options });
   const chapterCount = album.chapters.length;
   const previewLabel =
@@ -139,10 +137,7 @@ export function OpeningPreview({
       data-story-status={status}
       data-story-interval={interval?.id}
       onKeyDown={(event) => {
-        if (active && !exit)
-          handlePreviewKeys(event, playback, close, () =>
-            playButton.current?.focus({ preventScroll: true }),
-          );
+        if (active && !exit) handlePreviewKeys(event, playback, close);
       }}
     >
       {atmosphere && <StoryAtmosphere {...atmosphere} />}
@@ -169,12 +164,6 @@ export function OpeningPreview({
           <div
             className={`${readerStyles.readingControls} ${styles.cinemaControls}`}
           >
-            <StoryPhotoInspection
-              playback={playback}
-              description={photoDescription}
-              revealControlsOnOpen
-              reserveTriggerSpace={immersive}
-            />
             <AlbumChapterProgress
               current={firstChapterNumber + Math.max(0, chapterIndex)}
               chapters={chapterPages ? album.chapters : undefined}

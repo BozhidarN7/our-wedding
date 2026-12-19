@@ -633,46 +633,22 @@ it('pauses mid-turn, resumes the unspent time, and preserves play intent on page
   ).toBeNull();
 });
 
-it('recovers the final page from completion and resumes from the inspected portrait', () => {
+it('replays from completion without offering photo inspection', () => {
   viewport(false);
   const advance = renderPreview();
   click(start);
   advance(22_300);
   expect(page().dataset.beat).toBe(cake);
-
-  click('Разгледай снимките');
-  const close = button('Затвори прегледа');
-  const inspection = within(
-    screen.getByRole('region', { name: 'Преглед на снимките' }),
-  );
-  const selected = () =>
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset');
-  expect(document.activeElement).toBe(close);
-  expect(inspection.getByRole('status').textContent).toContain('Снимка 2 от 2');
-  expect(selected()).toBe('a01-cake');
-  expect(button('Следваща снимка').getAttribute('aria-disabled')).toBe('true');
-
-  fireEvent.keyDown(close, { key: 'ArrowLeft' });
-  advance(60_000);
-  expect(inspection.getByRole('status').textContent).toContain('Снимка 1 от 2');
-  expect(selected()).toBe('a01-portrait');
-  expect(assets(page())).toEqual(['a01-portrait']);
-  expect(button('Предишна снимка').getAttribute('aria-disabled')).toBe('true');
-  click('Следваща снимка');
-  expect(inspection.getByRole('status').textContent).toContain(
-    'готовата торта',
-  );
-  click('Предишна снимка');
-  fireEvent.keyDown(close, { key: 'Escape' });
-  expect(document.activeElement).toBe(button('Разгледай снимките'));
-  expect(selected()).toBeUndefined();
-  expect(assets(page())).toEqual(['a01-portrait']);
-
-  click('Продължи');
-  advance(4999);
-  expect(page().dataset.beat).toBe(portrait);
-  advance(1);
-  expect(page().dataset.beat).toBe(cake);
+  expect(
+    screen.queryByRole('button', { name: 'Разгледай снимките' }),
+  ).toBeNull();
+  click('Отначало');
+  expect(button('Пауза')).toBeTruthy();
+  click('Пауза');
+  expect(button('Продължи')).toBeTruthy();
+  expect(
+    screen.queryByRole('region', { name: 'Преглед на снимките' }),
+  ).toBeNull();
   click('Затвори албума');
   expect(document.activeElement).toBe(button(start));
 });
@@ -811,51 +787,29 @@ it.each([
 );
 
 it.each(isolatedChapters)(
-  'recovers every Chapter %i photograph individually from the paused player',
+  'keeps Chapter %i pause and page navigation available without photo controls',
   (number, album) => {
     viewport(false);
     const advance = renderPreview({ album });
-    const timeline = compileTimeline(
-      projectAdventuresFilm(projectTravelFilm(album)),
-    );
-    const recovered: string[] = [];
     click(start);
     if (number === 1) advance(1400);
-    for (const [index, { id }] of timeline.pages.entries()) {
-      click('Пауза');
-      const positions = timeline.photoPositions.filter(
-        ({ pageId }) => pageId === id,
-      );
-      if (positions.length) {
-        const selected = () =>
-          page().querySelector('[data-inspected]')?.getAttribute('data-asset');
-        click('Разгледай снимките');
-        const currentIndex = positions.findIndex(
-          ({ assetId }) => assetId === selected(),
-        );
-        expect(currentIndex).toBeGreaterThanOrEqual(0);
-        for (let previous = currentIndex; previous > 0; previous--)
-          click('Предишна снимка');
-        for (const [photoIndex, { assetId, beatId }] of positions.entries()) {
-          if (photoIndex) click('Следваща снимка');
-          expect(selected()).toBe(assetId);
-          expect(page().dataset.beat).toBe(beatId);
-          recovered.push(assetId);
-        }
-        click('Затвори прегледа');
-      }
-      click('Продължи');
-      if (positions.length)
-        expect(page().dataset.beat).toBe(
-          number === 2 || number === 4 || number === 5
-            ? positions[0].beatId
-            : positions.at(-1)?.beatId,
-        );
-      if (index < timeline.pages.length - 1) click('Напред');
+    click('Пауза');
+    expect(button('Продължи')).toBeTruthy();
+    expect(button('Назад')).toBeTruthy();
+    expect(button('Напред')).toBeTruthy();
+    for (const name of [
+      'Разгледай снимките',
+      'Предишна снимка',
+      'Следваща снимка',
+      'Затвори прегледа',
+    ]) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
     }
-    expect([...new Set(recovered)].sort()).toEqual(
-      archiveByChapter[number - 1].filter((id) => id !== 'a01-note').sort(),
-    );
+    const beat = page().dataset.beat;
+    advance(5000);
+    expect(page().dataset.beat).toBe(beat);
+    click('Продължи');
+    expect(button('Пауза')).toBeTruthy();
   },
 );
 
@@ -1225,7 +1179,7 @@ it('turns from home through all 40 unique reprises, then holds the proposal and 
   expect(book().dataset.storyFinished).toBeUndefined();
 });
 
-it('holds four recap stills in reduced motion and can inspect the fast frames', () => {
+it('holds four recap stills in reduced motion and freezes the current still', () => {
   viewport(false, true);
   const advance = renderPreview({
     album: proposalReviewAlbum,
@@ -1237,12 +1191,10 @@ it('holds four recap stills in reduced motion and can inspect the fast frames', 
   advance(8000);
   expect(assets(page())).toEqual([proposalRecapIds[10]]);
   click('Пауза');
-  click('Разгледай снимките');
-  expect(
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset'),
-  ).toBe(proposalRecapIds[11]);
-  click('Следваща снимка');
-  expect(assets(page())).toEqual([proposalRecapIds[12]]);
+  advance(5000);
+  expect(assets(page())).toEqual([proposalRecapIds[10]]);
+  click('Продължи');
+  expect(button('Пауза')).toBeTruthy();
 });
 
 it('browses Chapter 6 manually and opens the same countdown from the proposal', () => {
@@ -1740,7 +1692,7 @@ it.each([true, false])(
   },
 );
 
-it('restores a paused boardwalk frame after inspection and holds the platform until the Chapter 3 cut', () => {
+it('preserves a paused boardwalk frame and holds the platform until the Chapter 3 cut', () => {
   viewport(false, false);
   const album = chapterPageReview(completeReviewAlbum);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
@@ -1753,11 +1705,7 @@ it('restores a paused boardwalk frame after inspection and holds the platform un
   expect(pose).toContain('scale(');
   click('Пауза');
   expect(boardwalk()?.style.transform).toBe(pose);
-  click('Разгледай снимките');
-  expect(boardwalk()?.style.transform).toBe('none');
-  click('Следваща снимка');
-  expect(assets()).toEqual(['a03-devin-ridge']);
-  click('Затвори прегледа');
+  advance(5000);
   expect(playback.getFrame()?.positionMs).toBe(73_000);
   expect(boardwalk()?.style.transform).toBe(pose);
   act(() => playback.seek(90_999));
@@ -1816,39 +1764,24 @@ it('turns five complete spreads, returns from April and restarts at the note', (
   expect(prints()).toEqual(['a01-note']);
 });
 
-it('recovers the final mirror and resumes from the previous individually inspectable shot', () => {
+it('holds the final mirror until replay', () => {
   viewport(false);
   const advance = renderPreview({
     album: chapterPageReview(openingAlbumFixture),
   });
   click(start);
   advance(32_400);
-  click('Разгледай снимките');
-  const close = button('Затвори прегледа');
-  const inspection = within(
-    screen.getByRole('region', { name: 'Преглед на снимките' }),
-  );
-  const inspected = () =>
-    page().querySelector('[data-inspected]')?.getAttribute('data-asset');
-  expect(document.activeElement).toBe(close);
-  expect(inspection.getByRole('status').textContent).toContain(
-    'Снимка 13 от 13',
-  );
-  expect(inspected()).toBe('a03-new-year');
-  expect(button('Следваща снимка').getAttribute('aria-disabled')).toBe('true');
-  fireEvent.keyDown(close, { key: 'ArrowLeft' });
-  expect(inspected()).toBe('a01-first-new-year');
-  fireEvent.keyDown(close, { key: 'Escape' });
-  expect(document.activeElement).toBe(button('Разгледай снимките'));
-  expect(inspected()).toBeUndefined();
-  click('Продължи');
-  advance(1299);
-  expect(page().dataset.beat).toBe('c01.holidays.first-new-year');
-  advance(1);
-  expect(page().dataset.beat).toBe('c01.holidays.new-year');
+  expect(assets(page())).toEqual(['a03-new-year']);
+  expect(
+    screen.queryByRole('button', { name: 'Разгледай снимките' }),
+  ).toBeNull();
+  advance(5000);
+  expect(assets(page())).toEqual(['a03-new-year']);
+  click('Отначало');
+  expect(button('Пауза')).toBeTruthy();
 });
 
-it('seeks to every Adventures sub-shot, preserves an ordinary pause, and closes inspection on the chosen shot', () => {
+it('seeks to every Adventures sub-shot, preserves an ordinary pause', () => {
   viewport(false, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   const advance = renderPreview({
@@ -1883,15 +1816,11 @@ it('seeks to every Adventures sub-shot, preserves an ordinary pause, and closes 
   expect(transform()).not.toEqual(before);
   act(() => playback.seek(24500));
   click('Пауза');
-  click('Разгледай снимките');
-  for (let i = 0; i < 6; i++) click('Следваща снимка');
-  expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
-  click('Затвори прегледа');
-  expect(playback.getFrame()?.positionMs).toBe(32_500);
-  expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
+  advance(5000);
+  expect(playback.getFrame()?.positionMs).toBe(24_500);
   click('Продължи');
-  advance(4300);
-  expect(primary()?.getAttribute('data-asset')).toBe('a03-rila-facing');
+  advance(8000);
+  expect(primary()?.getAttribute('data-asset')).toBe('a04-vihren-ridges');
 });
 
 it('turns the winter picture onto the flight window and cuts to Paris', () => {
@@ -1925,10 +1854,10 @@ it('turns the winter picture onto the flight window and cuts to Paris', () => {
   expect(main().dataset.storyStatus).toBe('paused');
 });
 
-it('restores a paused Como crop and a turning alpine leaf after browsing another print', () => {
+it('preserves a paused Como crop and a turning alpine leaf', () => {
   viewport(false, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
-  renderPreview({
+  const advance = renderPreview({
     album: chapterPageReview(completeReviewAlbum),
     resolveLocalImage,
   });
@@ -1943,13 +1872,7 @@ it('restores a paused Como crop and a turning alpine leaf after browsing another
     act(() => playback.seek(at));
     const pose = page().style.getPropertyValue(property);
     expect(parseFloat(pose)).toBeGreaterThan(0);
-    click('Разгледай снимките');
-    expect(page().querySelector('[data-inspected]')).toBeTruthy();
-    if (property === '--turn')
-      expect(page().style.getPropertyValue('--paper')).toBe('0');
-    expect(parseFloat(page().style.getPropertyValue(property))).toBe(0);
-    click('Предишна снимка');
-    click('Затвори прегледа');
+    advance(5000);
     expect(playback.getFrame().positionMs).toBe(at);
     expect(page().style.getPropertyValue(property)).toBe(pose);
   }
@@ -2146,20 +2069,19 @@ it('crosses the doorway, keeps the kitchen across beats, delays the address and 
   expect(assets()).toEqual(['a05-bedroom-before']);
 });
 
-it('recovers the exact frozen home return and hinge after inspection and backward seeks', () => {
+it('recovers the exact frozen home return and hinge after backward seeks', () => {
   viewport(true, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
-  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  const advance = renderPreview({
+    album: chapterPageReview(completeReviewAlbum),
+  });
   const playback = create.mock.results[0].value;
   click(start);
   click('Пауза');
   for (const at of [203700, 202425, 191330, 188845]) {
     act(() => playback.seek(at));
     const pose = page().style.cssText;
-    click('Разгледай снимките');
-    click('Следваща снимка');
-    expect(assets()).toHaveLength(1);
-    click('Затвори прегледа');
+    advance(5000);
     expect(playback.getFrame().positionMs).toBe(at);
     expect(page().style.cssText).toBe(pose);
   }
@@ -2255,9 +2177,7 @@ it('reconstructs the snow split, title and intact print on the same paused clock
   expect(title()).toBe('0');
   act(() => playback.seek(2100));
   expect(print().style.getPropertyValue('--gap')).toBe('1');
-  click('Разгледай снимките');
-  expect(print().hasAttribute('data-split')).toBe(false);
-  click('Затвори прегледа');
+  advance(5000);
   expect(print().hasAttribute('data-split')).toBe(true);
 });
 
