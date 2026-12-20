@@ -34,6 +34,7 @@ import { StoryReaderEntrance } from '@/components/our-story/StoryReaderEntrance'
 type StoryAlbumReaderProps = {
   album: StoryAlbum;
   previewLabel?: string;
+  invitationHref?: string;
   firstChapterNumber?: number;
   initiallyOpen?: boolean;
   initialCoverBounds?: DOMRectReadOnly;
@@ -44,6 +45,7 @@ type StoryAlbumReaderProps = {
 export function StoryAlbumReader({
   album,
   previewLabel,
+  invitationHref,
   firstChapterNumber = 1,
   initiallyOpen = false,
   initialCoverBounds,
@@ -161,6 +163,7 @@ export function StoryAlbumReader({
       <header className={styles.masthead}>
         <p>{cover?.names ?? title}</p>
         {previewLabel && <p>{previewLabel}</p>}
+        {invitationHref && <a href={invitationHref}>Обратно към поканата</a>}
       </header>
 
       <div className={styles.desk} inert={!!exit && !!reading}>

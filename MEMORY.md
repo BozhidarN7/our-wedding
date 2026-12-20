@@ -1,5 +1,11 @@
 # Project Memory
 
+## Our Story production image delivery — milestone 5
+
+- Integrated the [authorized Next.js album](docs/our-story-production-image-delivery.md#milestone-5--authorized-nextjs-album-integration). The static invitation reveals an entry after the session check. Protected HTML supplies manifest-derived display/film URLs. The existing readers build into two authenticated runtime artifacts outside public assets, included in the Next server file trace. The session guard precedes both HTML and runtime delivery. The active reader returns to Bulgarian feedback on session loss.
+- Lint, typecheck, Next and standalone builds passed. Vitest passed 503 tests (one skipped). Scanned 57 public/static files with no matching sampled private content markers. Loopback HTTPS Chrome at 1280 × 800 and 390 × 844 verified authorized entry, rapid chapter navigation, cinema and manual, phone replay and reduced motion, keyboard print lift/focus, failure fallback and session-loss return. Normal-motion phone requested all 53 strip variants and reduced motion requested none. The existing Vite PostCSS warning remains.
+- Next milestone is the separately authorized production fixture rehearsal, including live access and caching, continuous cold mobile playback and direct Chapter 6 entry, physical iPhone Safari, approved derivatives and explicit publication consent. No cloud changes or actual media publication occurred.
+
 ## Our Story production image delivery — milestone 4
 
 - Implemented the [authorized media endpoint and private revalidation](docs/our-story-production-image-delivery.md#milestone-4--authenticated-media-and-private-revalidation) at `/our-story/media/<assetId>/<variant>/<sha256>`. The shared session guard precedes manifest resolution and conditional evaluation. Matching trusted ETags return 304 without S3; fresh GET streams verified WebP and HEAD checks metadata only. The packed manifest stays in server configuration and the S3 client uses the dedicated production OIDC role. The CLI writes a 13,380-byte compressed fixture manifest value. Installed approved `@aws-sdk/client-s3` 3.1178.0.

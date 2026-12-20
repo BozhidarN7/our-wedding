@@ -14,7 +14,10 @@
     "format": "npm run prettier:fix && npm run lint",
     "ts:check": "next typegen && tsc --noEmit",
     "prepare": "husky",
-    "story:storage": "node tools/our-story/storage.mjs"
+    "story:storage": "node tools/our-story/storage.mjs",
+    "story:runtime": "vite build --config prototypes/our-story/production.vite.config.mts",
+    "predev": "npm run story:runtime",
+    "prebuild": "npm run story:runtime"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1178.0",

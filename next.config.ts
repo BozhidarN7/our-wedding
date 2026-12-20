@@ -1,7 +1,12 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingIncludes: {
+    '/our-story/runtime/*': [
+      './build/our-story-runtime/story.js',
+      './build/our-story-runtime/story.css',
+    ],
+  },
   experimental: {
     agentFeedback: true,
   },

@@ -33,11 +33,13 @@ import {
 type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
   album?: OpeningPreviewSessionOptions['album'];
   firstChapterNumber?: number;
+  guestLabel?: string;
 };
 
 export function OpeningPreview({
   album = cinematicOpeningFixture,
   firstChapterNumber = 1,
+  guestLabel,
   ...options
 }: OpeningPreviewProps) {
   const {
@@ -60,9 +62,10 @@ export function OpeningPreview({
   } = useOpeningPreviewSession({ album, ...options });
   const chapterCount = album.chapters.length;
   const previewLabel =
-    chapterCount === 1
+    guestLabel ??
+    (chapterCount === 1
       ? `Глава ${firstChapterNumber} · Локален преглед`
-      : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`;
+      : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`);
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
   const [browsing, setBrowsing] = useState<DOMRectReadOnly | null>();
   const [exit, setExit] = useState<AlbumExit>();
@@ -98,6 +101,7 @@ export function OpeningPreview({
       <StoryAlbumReader
         album={album}
         previewLabel={previewLabel}
+        invitationHref={guestLabel ? '/' : undefined}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={options.resolveLocalImage}
         initiallyOpen
@@ -144,6 +148,8 @@ export function OpeningPreview({
       <header className={readerStyles.masthead}>
         <p>{album.cover.names}</p>
         <p>{previewLabel}</p>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- shared standalone reader uses document navigation */}
+        {guestLabel && <a href="/">Обратно към поканата</a>}
       </header>
       <StoryCoverEntrance book={book} previewLabel={previewLabel} />
       <div className={`${readerStyles.desk} ${styles.desk}`} inert={!!exit}>
