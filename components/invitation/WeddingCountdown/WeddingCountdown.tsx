@@ -12,14 +12,23 @@ const weddingTime = new Intl.DateTimeFormat('bg-BG', {
   hourCycle: 'h23',
 }).format(deadline);
 
-export function WeddingCountdown() {
+const albumDate = new Intl.DateTimeFormat('bg-BG', {
+  timeZone: invitation.timeZone,
+  dateStyle: 'long',
+})
+  .format(deadline)
+  .replace(/\sг\.$/, '');
+
+type WeddingCountdownProps = { className?: string; mounted?: boolean };
+
+export function WeddingCountdown({
+  className,
+  mounted,
+}: WeddingCountdownProps) {
   const headingId = useId();
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
-    if (hidden) return;
-
     let timeout: number;
     function tick() {
       const ms = Math.max(0, deadline - Date.now());
@@ -39,7 +48,7 @@ export function WeddingCountdown() {
       window.clearTimeout(timeout);
       document.removeEventListener('visibilitychange', syncWhenVisible);
     };
-  }, [hidden]);
+  }, []);
 
   const days = remaining === null ? null : Math.floor(remaining / 86400);
   const beats = [
@@ -49,7 +58,12 @@ export function WeddingCountdown() {
   ] as const;
 
   return (
-    <section className={styles.countdown} aria-labelledby={headingId}>
+    <section
+      className={[styles.countdown, mounted && styles.mounted, className]
+        .filter(Boolean)
+        .join(' ')}
+      aria-labelledby={headingId}
+    >
       <p className={styles.eyebrow}>В ритъма на очакването</p>
       <h3 id={headingId}>До нашето „Да!“</h3>
 
@@ -59,7 +73,7 @@ export function WeddingCountdown() {
           viewBox="0 0 400 220"
           fill="none"
           aria-hidden="true"
-          data-beat={!hidden && remaining ? remaining % 2 : undefined}
+          data-beat={remaining ? remaining % 2 : undefined}
         >
           <ellipse
             className={styles.outer}
@@ -109,13 +123,7 @@ export function WeddingCountdown() {
           </g>
         </svg>
 
-        {hidden ? (
-          <p className={styles.inscription}>
-            Пазим ви
-            <br />
-            един танц.
-          </p>
-        ) : remaining === 0 ? (
+        {remaining === 0 ? (
           <p className={styles.inscription} role="status">
             Време е<br />
             за нашето „Да!“
@@ -150,22 +158,9 @@ export function WeddingCountdown() {
       <div className={styles.footer}>
         <p>
           <time dateTime={invitation.startsAt}>
-            На {invitation.date} в {weddingTime} ч.
-          </time>{' '}
-          <span>(българско време)</span>
+            {mounted ? albumDate : 'На ' + invitation.date} в {weddingTime} ч.
+          </time>
         </p>
-        {remaining !== 0 && (
-          <button
-            className={styles.toggle}
-            type="button"
-            onClick={() => {
-              if (hidden) setRemaining(null);
-              setHidden(!hidden);
-            }}
-          >
-            {hidden ? 'Покажи отброяването' : 'Скрий отброяването'}
-          </button>
-        )}
       </div>
     </section>
   );

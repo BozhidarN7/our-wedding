@@ -1,5 +1,6 @@
 import { type MusicTrack, openMusicAudio } from './musicAudio';
 import { type MusicChapter, watchMusicChapter } from './musicChapter';
+import { claimAudio } from '@/components/shared/audioOwnership';
 
 export type MusicStatus =
   'idle' | 'loading' | 'playing' | 'paused' | 'finished' | 'error';
@@ -23,6 +24,7 @@ export function createInvitationMusic() {
   let ready = false;
   let revision = 0;
   let settlePress: (() => void) | undefined;
+  let releaseAudio: (() => void) | undefined;
 
   function publish(next: MusicStatus) {
     if (status === next) return;
@@ -41,6 +43,8 @@ export function createInvitationMusic() {
     session = desired = audible = undefined;
     ready = false;
     settle();
+    releaseAudio?.();
+    releaseAudio = undefined;
     if (!retired) return;
     document.removeEventListener('visibilitychange', visibilityChanged);
     window.removeEventListener('pagehide', reset);
@@ -67,6 +71,8 @@ export function createInvitationMusic() {
     if (audible === desired) desired = { ...desired, offset };
     audible = undefined;
     settle();
+    releaseAudio?.();
+    releaseAudio = undefined;
     publish('paused');
   }
 
@@ -122,6 +128,8 @@ export function createInvitationMusic() {
           if (cue.track !== 'coda') choose(startCue('coda'));
           else {
             ready = false;
+            releaseAudio?.();
+            releaseAudio = undefined;
             publish('finished');
           }
         },
@@ -174,6 +182,7 @@ export function createInvitationMusic() {
       settlePress = resolve;
     });
     try {
+      releaseAudio = claimAudio(pause);
       const active = (session ??= openSession());
       const chapter = active.chapter.read();
       if (resuming) advance(chapter, true);

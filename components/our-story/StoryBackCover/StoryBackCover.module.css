@@ -1,0 +1,36 @@
+.cover {
+  display: grid;
+  align-items: center;
+  inline-size: min(100%, 28rem);
+  margin-inline: auto;
+  padding: clamp(0.65rem, 3vw, 1.15rem);
+  border-radius: var(--radius-small);
+  background: var(--album-cloth);
+  box-shadow: -0.25rem 0.6rem 1.4rem -0.45rem var(--album-shadow-color);
+}
+
+.imprint {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  border: 1px solid var(--paper-edge);
+  background: var(--page);
+  color: var(--color-deep-rose);
+  text-align: center;
+}
+
+.imprint > p {
+  max-inline-size: 30ch;
+  font: 500 clamp(1.05rem, 2.7vw, 1.4rem) / 1.15 var(--font-heading);
+  text-wrap: balance;
+}
+
+.imprint .countdown {
+  margin-block-start: 0;
+  padding-block-start: var(--space-3);
+}
+
+.imprint .countdown h3 {
+  font-size: clamp(1.65rem, 5vw, 2.65rem);
+}

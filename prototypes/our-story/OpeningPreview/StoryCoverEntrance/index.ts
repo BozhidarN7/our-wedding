@@ -1,0 +1,1 @@
+export { StoryCoverEntrance } from './StoryCoverEntrance';

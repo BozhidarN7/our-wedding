@@ -1,0 +1,710 @@
+.stage {
+  --paper: 0;
+  --album-scale: calc(1 + 0.26 * (1 - var(--paper)));
+  --spread: min(100cqw, 58rem, 165cqh);
+  --left: calc((100cqw - var(--spread)) / 2);
+  --appear: clamp(0, calc((var(--paper) - 0.12) * 1.8), 1);
+  --ink: #552f3a;
+  --muted-ink: #765b60;
+  --color-warm-white: #fffdfb;
+  --page: #faf5ee;
+  --paper-edge: #d6c6b3;
+  --leaf-radius: 0.14rem 0.16rem 0.3rem 0.14rem;
+  --left-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
+  --stack-depth: 0.65rem;
+  --height: min(88cqh, 36rem, calc(var(--spread) * 0.81));
+  --leaf: calc(var(--spread) / 2);
+  --hinge: 50cqw;
+  --center: clamp(46cqh, 42cqh + 2rem, 50cqh);
+  --top: calc(var(--center) - var(--height) / 2);
+  --mount-x: calc(var(--hinge) + var(--leaf) / 2);
+  --mount-y: var(--center);
+  --tilt: 0deg;
+  display: grid;
+  width: 100%;
+  min-height: 20rem;
+  grid-template-rows: 4.5rem minmax(0, 1fr) 4rem;
+  padding: max(0.6rem, env(safe-area-inset-top))
+    max(5%, env(safe-area-inset-right)) 0 max(5%, env(safe-area-inset-left));
+  color: #fffdfb;
+  overflow: clip;
+}
+.stage h1 {
+  margin: 0;
+  font: 500 clamp(1.5rem, 3vw, 2rem) / 1.08 var(--font-heading);
+}
+.stage time {
+  font: 500 1rem/1.5 var(--font-body);
+}
+.stage p {
+  align-self: center;
+  text-wrap: balance;
+  margin: 0;
+  font: 500 clamp(1.25rem, 2vw, 1.5625rem) / 1.13 var(--font-heading);
+}
+.field {
+  position: relative;
+  container-type: size;
+  perspective: max(4200px, 500vw);
+}
+.book,
+.layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.book {
+  transform: rotateX(calc(var(--tilt) * var(--paper)));
+}
+.layer {
+  --x: 50cqw;
+  --y: 50cqh;
+  --w: 96cqw;
+  --h: 96cqh;
+  --film: min(var(--w), calc(var(--h) * var(--ratio)));
+  --print: min(
+    calc(0.73 * var(--leaf)),
+    calc(0.71 * var(--height) * var(--ratio))
+  );
+  --flat: calc(1 - var(--paper));
+  --cx: calc(var(--x) * var(--flat) + var(--mount-x) * var(--paper));
+  --cy: calc(var(--y) * var(--flat) + var(--mount-y) * var(--paper));
+  --width: calc(var(--film) * var(--flat) + var(--print) * var(--paper));
+}
+.layer[data-sheet]:not([data-under]) {
+  transform-origin: var(--hinge) var(--center);
+  transform: rotateY(calc(-1 * var(--turn, 0deg)));
+}
+
+.stage > header {
+  opacity: clamp(0, calc(1 - 3 * var(--paper)), 1);
+}
+.binding {
+  position: absolute;
+  inset: var(--top) var(--left) auto;
+  height: var(--height);
+  opacity: var(--appear);
+  transform-origin: 75% 50%;
+  transform: scale(var(--album-scale));
+}
+.binding [data-album-binding] {
+  position: absolute;
+  inset: -0.32rem -0.52rem -1.16rem;
+  inline-size: auto;
+  padding: 0;
+  --album-cloth:
+    repeating-linear-gradient(90deg, #2e142127 0 1px, transparent 1px 3px),
+    #754554;
+  --cloth: #54313e;
+}
+.stacks {
+  position: absolute;
+  inset: 0.26rem 0.46rem 1.1rem;
+}
+.binding .facing {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+.book .paper,
+.book .back {
+  position: absolute;
+  left: var(--hinge);
+  top: var(--top);
+  width: var(--leaf);
+  height: var(--height);
+}
+.paper,
+.layer figure,
+.back {
+  backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg) translateZ(0.2px);
+}
+.paper {
+  transform-origin: 50% 50%;
+  transform: scale(var(--album-scale));
+  opacity: var(--appear);
+}
+.inscription {
+  display: grid;
+  align-content: center;
+  gap: clamp(0.65rem, 3cqh, 2rem);
+  padding: 8%;
+  color: var(--ink);
+  opacity: clamp(0, calc((var(--paper) - 0.64) * 3), 1);
+}
+.inscription strong {
+  font: 500 clamp(1.45rem, min(4cqw, 6.8cqh), 2.85rem) / 1.04
+    var(--font-heading);
+  text-wrap: balance;
+}
+.inscription strong::after {
+  content: attr(data-title);
+}
+.inscription [data-date]::after {
+  content: attr(data-date);
+}
+.letter {
+  font: 500 clamp(1.125rem, min(2.4cqw, 4.2cqh), 1.6rem) / 1.23
+    var(--font-heading);
+  text-wrap: balance;
+}
+.letter::after {
+  content: attr(data-caption);
+}
+.paper .inscription {
+  display: none;
+}
+.inscription[data-bedroom] {
+  padding: 7% 9%;
+  gap: min(2.8cqh, 1.65rem);
+}
+.inscription[data-bedroom] .letter {
+  font: 400 clamp(1rem, 2.4cqw, 1.15rem) / 1.55 var(--font-body);
+  color: #424642;
+}
+.before {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  rotate: -3deg;
+}
+.before img,
+.before span {
+  width: min(100%, calc(var(--height) * 0.51));
+  height: auto;
+  aspect-ratio: 4/3;
+  box-shadow:
+    0 0 0 4px #fffdfb,
+    0 6px 12px #3c261942;
+}
+.before span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.before img:not([hidden]) + span {
+  display: none;
+}
+.before small,
+.after {
+  color: var(--ink);
+  font: 500 0.78rem/1.35 var(--font-body);
+}
+.after {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  width: 100%;
+  text-align: center;
+  opacity: clamp(0, calc((var(--paper) - 0.64) * 3), 1);
+}
+.layer[data-under]::after {
+  content: '';
+  position: absolute;
+  left: var(--hinge);
+  top: var(--top);
+  width: var(--leaf);
+  height: var(--height);
+  background: rgb(58 32 26 / var(--shade));
+}
+.layer figure {
+  position: absolute;
+  margin: 0;
+  left: var(--cx);
+  top: var(--cy);
+  width: var(--width);
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -50%);
+  background: #413a39;
+  box-shadow:
+    0 0 0 calc(5px * var(--paper)) #fffdfb,
+    0 calc(5px * var(--paper)) 12px rgb(60 38 25 / calc(0.24 * var(--paper)));
+}
+.layer figure img,
+.layer figure span {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.layer figure img {
+  object-fit: contain;
+  display: block;
+}
+.layer figure img:not([data-ready]) {
+  visibility: hidden;
+}
+.layer figure img[hidden] {
+  display: none;
+}
+.layer figure span {
+  display: grid;
+  place-items: center;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font: 600 clamp(0.625rem, 2cqh, 0.95rem) / 1.1 var(--font-body);
+}
+.layer figure img:not([hidden]) + span {
+  display: none;
+}
+.layer[data-print='a01-portrait'] {
+  --x: calc(34vw - 5vw);
+  --y: calc(44dvh - 5.1rem);
+  --w: 50vw;
+  --h: min(69dvh, 96cqh);
+}
+@media (max-width: 47.99rem) and (min-height: 481px),
+  (max-width: 47.99rem) and (orientation: portrait) {
+  .stage {
+    --center: 50cqh;
+    --spread: min(94cqw, 32rem);
+    --leaf: var(--spread);
+    --hinge: var(--left);
+    --height: min(91cqh, calc(var(--spread) * 1.48));
+    --mount-y: calc(50cqh + var(--height) * 0.02);
+    --tilt: 0deg;
+    grid-template-rows: 3.8rem minmax(0, 1fr) 4.5rem;
+    padding-inline: max(12px, env(safe-area-inset-left))
+      max(12px, env(safe-area-inset-right));
+  }
+  .stage h1 {
+    font-size: clamp(1.3125rem, 6.6vw, 1.625rem);
+  }
+  .stage p {
+    font-size: clamp(1.125rem, 5.2vw, 1.375rem);
+  }
+  .facing,
+  .back .inscription,
+  .stacks > div:first-child {
+    display: none;
+  }
+  .stacks > div:last-child {
+    inset-inline-start: 0;
+  }
+  .layer {
+    --print: min(
+      calc(0.72 * var(--leaf)),
+      calc(0.55 * var(--height) * var(--ratio))
+    );
+  }
+  .paper .inscription {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    padding: 4% 5%;
+    position: relative;
+  }
+  .inscription > div:first-child {
+    justify-items: center;
+    gap: 0.12rem;
+  }
+  .inscription strong {
+    font-size: clamp(1.1rem, 5cqw, 1.55rem);
+  }
+  .inscription [data-date] {
+    font-size: 0.68rem;
+  }
+  .inscription .letter,
+  .inscription[data-bedroom] .letter {
+    font: 500 clamp(0.95rem, 4cqw, 1.25rem) / 1.1 var(--font-heading);
+  }
+  .before {
+    position: absolute;
+    left: 5%;
+    top: 48%;
+    transform: translateY(-42%);
+    width: 40%;
+  }
+  .before small,
+  .after {
+    font-size: 0.68rem;
+  }
+  .layer[data-print='a05-bedroom-ready'] {
+    --mount-x: calc(50cqw + var(--leaf) * 0.24);
+    --mount-y: calc(50cqh - var(--height) * 0.02);
+    --print: min(calc(0.4 * var(--leaf)), calc(0.32 * var(--height)));
+  }
+  .layer[data-print='a01-portrait'] {
+    --x: calc(39vw - 12px);
+    --y: calc(38dvh - 4.4rem);
+    --w: 71vw;
+    --h: min(49dvh, 96cqh);
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .stage {
+    --spread: min(84cqw, 235cqh);
+    --height: 88cqh;
+    --tilt: 2deg;
+    min-height: 15rem;
+    grid-template-rows: 2rem minmax(0, 1fr) 2rem;
+    padding: max(4px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right)) 0
+      max(12px, env(safe-area-inset-left));
+  }
+  .stage header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .stage h1 {
+    font-size: 1.3125rem;
+  }
+  .stage p {
+    font-size: 1.125rem;
+  }
+  .layer[data-print='a01-portrait'] {
+    --x: calc(34vw - 12px);
+    --y: calc(44dvh - 36px);
+    --h: min(69dvh, 85cqh);
+  }
+}
+.stage[data-inspecting] .layer {
+  --x: 50cqw;
+  --y: 50cqh;
+  --w: 100cqw;
+  --h: 100cqh;
+}
+
+@media (max-height: 650px) and (orientation: portrait) {
+  .stage {
+    grid-template-rows: 3.25rem minmax(0, 1fr) 3.25rem;
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+  .stage p {
+    font-size: 1.125rem;
+  }
+}
+.stage[data-inspecting] {
+  grid-template-rows: auto minmax(10rem, 1fr) auto;
+  overflow: visible;
+}
+.stage[data-inspecting] p {
+  font-size: 1.125rem;
+}
+.stage[data-inspecting] [data-print] figure {
+  clip-path: none;
+}
+
+.stage:not([data-inspecting]) [data-print='a01-portrait'] figure {
+  transform: translate(-50%, -50%) rotate(calc(-2deg * var(--flat)));
+  box-shadow:
+    0 0 0 calc(5px * var(--paper) + clamp(3px, 0.55vw, 7px) * var(--flat))
+      color-mix(in srgb, #fffdfb calc(100% * var(--paper)), #f3e8d9),
+    0 5px 12px rgb(60 38 25 / calc(0.24 * var(--paper)));
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .layer[data-print='a01-portrait'] {
+    --y: calc(38dvh - 3.25rem - 4px);
+  }
+}
+@media (max-width: 34rem) and (orientation: landscape) {
+  .stage {
+    grid-template-rows: 3.25rem minmax(0, 1fr) 3.5rem;
+  }
+  .stage header {
+    display: block;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage:not([data-inspecting]) [data-print='a01-portrait'] figure {
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (max-height: 650px) and (orientation: portrait) {
+  .layer {
+    --print: min(
+      calc(0.7 * var(--leaf)),
+      calc(0.46 * var(--height) * var(--ratio))
+    );
+  }
+  .paper .inscription {
+    padding: 2% 4%;
+  }
+  .inscription strong {
+    font-size: 1rem;
+  }
+  .inscription .letter,
+  .inscription[data-bedroom] .letter {
+    font-size: 0.9rem;
+  }
+  .after {
+    top: calc(100% + 0.4rem);
+  }
+}
+@media (max-height: 650px) and (orientation: landscape) {
+  .inscription,
+  .inscription[data-bedroom] {
+    padding: 4%;
+    gap: 0.3rem;
+  }
+  .inscription strong {
+    font-size: 1.2rem;
+  }
+  .inscription .letter,
+  .inscription[data-bedroom] .letter {
+    font: 500 0.95rem/1.07 var(--font-heading);
+  }
+  .inscription [data-date] {
+    font-size: 0.6rem;
+  }
+  .inscription[data-bedroom] .before img,
+  .before span {
+    width: min(90%, calc(var(--height) * 0.4));
+  }
+  .before small,
+  .after {
+    font-size: 0.65rem;
+  }
+  .after {
+    top: calc(100% + 0.4rem);
+  }
+}
+
+.inscription [data-date] {
+  grid-row: 2;
+}
+
+@media (max-width: 47.99rem) and (min-height: 481px),
+  (max-width: 47.99rem) and (orientation: portrait) {
+  .binding {
+    transform-origin: 50% 50%;
+  }
+}
+
+.stage[data-cinematic-handoff] {
+  position: fixed;
+  inset: 0 0 max(4.5rem, env(safe-area-inset-bottom));
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--handoff-opacity, 0);
+}
+
+.stage[data-cinematic-handoff] .layer {
+  --x: var(--film-x, 50cqw);
+  --y: var(--film-y, 50cqh);
+  --w: var(--film-w, 96cqw);
+  --h: var(--film-h, 96cqh);
+}
+
+.stage[data-cinematic-handoff] > header {
+  visibility: hidden;
+}
+.stage[data-beat='c04.alpine-heart']:not([data-inspecting]) > header {
+  visibility: hidden;
+}
+.stage[data-beat='c04.alpine-heart']:not([data-inspecting]) p {
+  text-align: center;
+}
+.stage:not([data-inspecting]) [data-print='a04-alpine-heart'] figure {
+  scale: var(--settle, 1);
+}
+
+.stage[data-home-film] {
+  position: relative;
+  isolation: isolate;
+}
+.stage[data-home-film]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: calc(1 - var(--paper));
+  background:
+    linear-gradient(113deg, transparent 15%, #fff5dc1c 32%, transparent 58%)
+      calc(100% - var(--warmth) * 100%) 0 / 160% 100%,
+    repeating-linear-gradient(105deg, #ffffff03 0 1px, transparent 1px 4px),
+    radial-gradient(
+      ellipse at 42% 25%,
+      color-mix(in srgb, #65717a, #fae7cd calc(100% * var(--warmth))),
+      color-mix(in srgb, #232a31, #b78582 calc(100% * var(--warmth)))
+    );
+}
+.stage[data-home-film] > header h1 {
+  color: inherit;
+}
+.stage[data-home-film] > header {
+  opacity: calc((1 - var(--paper)) * var(--heading));
+}
+.stage[data-home-film]:is(
+    [data-beat='c05.kitchen-comparison'],
+    [data-beat='c05.bedroom-comparison']
+  )
+  > header {
+  color: #351c25;
+}
+.stage[data-home-film] p {
+  text-align: center;
+  color: #381e28;
+}
+.stage[data-home-film] .layer {
+  --wide: min(100cqw, 128cqh);
+  --tall: min(96cqw, 72cqh);
+  --w: 100cqw;
+  --h: 96cqh;
+}
+.stage[data-home-film] figure {
+  --zoom: 1;
+  transform: translate(-50%, -50%) scale(var(--zoom));
+  box-shadow:
+    0 0 0 calc(5px * var(--paper)) #fffdfb,
+    0 12px 32px rgb(34 20 17 / 23%);
+}
+.stage:is([data-shot='threshold'], [data-shot='crossing'])[data-home-film]
+  [data-print='a05-bedroom-before'] {
+  --zoomDoor: calc(1 + 0.38 * var(--reach));
+  --x: calc(50cqw + var(--wide) * 0.11 * var(--reach));
+  --y: calc(50cqh - var(--wide) * 0.115 * var(--reach));
+}
+.stage:is([data-shot='threshold'], [data-shot='crossing'])[data-home-film]
+  [data-print='a05-bedroom-before']
+  figure {
+  --zoom: var(--zoomDoor);
+  opacity: clamp(0, calc((1 - var(--aperture)) * 2), 1);
+}
+.stage[data-home-film] [data-print='a05-blue-room'] figure {
+  --zoom: calc(1.07 - 0.07 * var(--glide));
+  transform-origin: 75% 38%;
+  translate: 0 calc(2cqh * (1 - var(--glide)));
+}
+.stage[data-shot='crossing'][data-home-film] [data-print='a05-blue-room'] {
+  /* Opening corners measured on the 400 by 300 print, projected through the same push. */
+  --d: calc(var(--wide) * (1 + 0.38 * var(--reach)));
+  --dx: calc(50cqw + var(--wide) * 0.11 * var(--reach));
+  --dy: calc(50cqh - var(--wide) * 0.115 * var(--reach));
+  --rest: calc(1 - var(--aperture));
+  --far: calc(100% * var(--aperture));
+  clip-path: polygon(
+    calc((var(--dx) - 0.1925 * var(--d)) * var(--rest))
+      calc((var(--dy) - 0.075 * var(--d)) * var(--rest)),
+    calc((var(--dx) + 0.015 * var(--d)) * var(--rest) + var(--far))
+      calc((var(--dy) - 0.08 * var(--d)) * var(--rest)),
+    calc((var(--dx) + 0.0275 * var(--d)) * var(--rest) + var(--far))
+      calc((var(--dy) + 0.345 * var(--d)) * var(--rest) + var(--far)),
+    calc((var(--dx) - 0.175 * var(--d)) * var(--rest))
+      calc((var(--dy) + 0.375 * var(--d)) * var(--rest) + var(--far))
+  );
+  opacity: min(1, calc(10 * var(--aperture)));
+}
+.stage[data-shot='passage'][data-home-film]
+  [data-print='a05-blue-room']
+  figure {
+  translate: calc(-12% * var(--passage)) calc(2cqh * (1 - var(--glide)));
+  opacity: calc(1 - var(--passage));
+}
+.stage[data-shot='passage'][data-home-film]
+  [data-print='a05-kitchen-before']
+  figure {
+  clip-path: inset(0 0 0 calc(100% - 100% * var(--passage)));
+}
+.stage[data-home-film] [data-print='a05-kitchen-before'] figure {
+  --zoom: calc(1.04 - 0.04 * var(--approach));
+  transform-origin: 20% 43%;
+}
+.stage[data-home-film] figure svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #fff3ca;
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--trace));
+  opacity: var(--drawing);
+  fill: none;
+}
+.stage[data-home-film][data-shot='pink'] svg,
+.stage[data-home-film][data-shot='bedroom'] svg {
+  stroke-width: 0.9;
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom']) figure {
+  --mix: var(--plane);
+  width: calc(var(--tall) * (1 - var(--mix)) + var(--wide) * var(--mix));
+  height: calc(
+    var(--tall) * 1.33333 * (1 - var(--mix)) + var(--wide) * 0.75 * var(--mix)
+  );
+  overflow: clip;
+}
+.stage[data-home-film][data-shot='bedroom'] figure {
+  --mix: calc(1 - var(--plane));
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom'])
+  figure
+  img {
+  object-fit: cover;
+}
+.stage[data-home-film] [data-print='a05-kitchen-before'] img {
+  object-position: 30% 54%;
+}
+.stage[data-home-film] [data-print='a05-bedroom-before'] img {
+  object-position: 58% 50%;
+}
+.stage[data-home-film]
+  :is([data-print='a05-kitchen-after'], [data-print='a05-bedroom-ready'])
+  figure {
+  overflow: clip;
+}
+.stage[data-home-film]
+  :is([data-print='a05-kitchen-after'], [data-print='a05-bedroom-ready'])
+  img {
+  transform: scale(calc(1 + 0.045 * var(--settleRoom)));
+  transform-origin: 66% 38%;
+}
+.stage[data-home-film][data-shot='kitchen']
+  [data-print='a05-kitchen-after']
+  figure {
+  --edge: calc(136% * var(--plane) - 18%);
+  clip-path: polygon(
+    0 0,
+    calc(var(--edge) + 18%) 0,
+    var(--edge) 53%,
+    calc(var(--edge) - 10%) 100%,
+    0 100%
+  );
+}
+.stage[data-home-film][data-shot='bedroom']
+  [data-print='a05-bedroom-ready']
+  figure {
+  --edge: calc(115% - 130% * var(--plane));
+  clip-path: polygon(
+    0 calc(var(--edge) + 12%),
+    100% calc(var(--edge) - 12%),
+    100% 100%,
+    0 100%
+  );
+}
+.stage[data-home-film]:is([data-shot='kitchen'], [data-shot='bedroom'])
+  figure::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--light);
+  background: linear-gradient(
+      105deg,
+      transparent 32%,
+      #ffe4a8aa 49%,
+      #fff6dc 50%,
+      #ffdf9a77 51%,
+      transparent 65%
+    )
+    calc(100% - var(--plane) * 100%) 0 / 250% 100%;
+}
+.stage[data-home-film][data-shot='bedroom'] figure::after {
+  background: linear-gradient(
+      166deg,
+      transparent 26%,
+      #ffebd4aa 50%,
+      transparent 72%
+    )
+    0 calc(var(--plane) * 100%) / 100% 250%;
+}
+.stage[data-home-film][data-shot='solo']
+  [data-print='a05-bedroom-ready']
+  figure {
+  overflow: visible;
+}

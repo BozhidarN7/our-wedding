@@ -1,0 +1,1 @@
+export { StoryAlbumCover } from './StoryAlbumCover';

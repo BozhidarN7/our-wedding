@@ -1,0 +1,1 @@
+export { StoryPageComposition } from './StoryPageComposition';

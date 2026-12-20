@@ -1,0 +1,479 @@
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+:global([data-story-opening]):has(> [data-story-atmosphere]) {
+  position: relative;
+  isolation: isolate;
+}
+
+:global([data-story-opening]) [data-opening-picture][data-first-chapter] {
+  z-index: 2;
+
+  :is(h2, header, figcaption, [data-spread-side] > p) {
+    opacity: var(--theater-picture, 0);
+  }
+
+  figure > :first-child {
+    opacity: var(--screen-print, var(--theater-picture, 0));
+  }
+}
+
+:global([data-story-opening]):has(> [data-story-entrance-layer])
+  .cinemaControls {
+  --text-heading: var(--entrance-ink, #321d24);
+  --text-secondary: var(--text-heading);
+  --color-rose-brown: var(--text-heading);
+  --color-light-rose: color-mix(in srgb, var(--text-heading) 13%, transparent);
+  position: relative;
+  z-index: 3;
+}
+
+.transport button,
+.music {
+  min-block-size: var(--control-size);
+  border: 0;
+  border-radius: var(--radius-small);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  color: var(--text-heading);
+  font-size: var(--type-small);
+  font-weight: var(--weight-bold);
+}
+
+.transport .music,
+.music {
+  border: 1px solid var(--color-rose-brown);
+  border-radius: var(--radius-pill);
+  color: var(--muted-ink);
+}
+
+.music[aria-pressed='true'] {
+  background: var(--color-light-sage);
+}
+
+@media (hover: hover) {
+  .transport button:hover,
+  .music:hover {
+    background: var(--color-light-rose);
+  }
+}
+
+.message,
+.musicHint {
+  color: var(--muted-ink);
+  font-size: var(--type-small);
+  text-align: center;
+}
+
+@media (max-width: 47.99rem) {
+  .desk:has([data-chapter-page]) {
+    gap: var(--space-3);
+    padding-block-start: var(--space-5);
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  :global([data-story-opening]):has([data-first-chapter]) {
+    grid-template-rows: 1fr;
+  }
+
+  :global([data-story-opening]):has([data-first-chapter]) > header {
+    display: none;
+  }
+
+  .desk:has([data-first-chapter]) {
+    gap: var(--space-2);
+    padding-block: max(var(--space-2), env(safe-area-inset-top))
+      env(safe-area-inset-bottom);
+  }
+
+  .desk:has([data-first-chapter]) .cinemaControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    inline-size: 100%;
+    gap: 0 var(--space-1);
+  }
+
+  .desk:has([data-first-chapter]) .cinemaControls > :is(ol, ul) {
+    inline-size: min(100%, 16.5rem);
+    gap: 0;
+  }
+
+  .desk:has([data-first-chapter]) .cinemaControls > nav {
+    display: flex;
+    inline-size: auto;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+  }
+
+  .desk:has([data-first-chapter]) .cinemaControls > nav p {
+    display: none;
+  }
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls {
+  --text-heading: #fff3e7;
+  --text-secondary: #e6cfc9;
+  --color-rose-brown: #e6cfc9;
+  --control-surface: #21191b;
+  --color-light-rose: #533c40;
+  --color-light-sage: #39473d;
+  --color-warm-white: var(--control-surface);
+  --color-warm-beige: var(--control-surface);
+  --color-deep-rose: var(--text-heading);
+  --muted-ink: var(--text-secondary);
+  --rule: transparent;
+  position: fixed;
+  z-index: 5;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 clamp(0.35rem, 1.8vw, 1rem);
+  inline-size: 100%;
+  padding: 0.3rem max(0.35rem, env(safe-area-inset-right))
+    max(0.3rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-left));
+  background: linear-gradient(transparent, var(--control-surface) 52%);
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > :is(ol, ul) {
+  order: -1;
+  margin-inline: max(0px, calc((100% - 14rem) / 2));
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > nav {
+  display: flex;
+  inline-size: auto;
+  padding: 0;
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls > nav p {
+  display: none;
+}
+
+.desk:has([data-story-proposal-stage])
+  .cinemaControls
+  button:is([aria-disabled='true'], :disabled) {
+  opacity: 0.66;
+}
+
+.desk:has([data-story-proposal-stage]) .cinemaControls button:focus-visible {
+  outline: 2px solid #fff3e7;
+  outline-offset: -2px;
+}
+
+.desk:has([data-story-proposal-stage]) .musicHint {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+}
+
+@media (max-width: 35rem) {
+  .desk:has([data-story-proposal-stage]) .cinemaControls button {
+    font-size: 0.75rem;
+  }
+
+  .desk:has([data-story-proposal-stage])
+    .cinemaControls
+    > [aria-keyshortcuts='Escape'] {
+    padding-inline: 0.3rem;
+  }
+}
+
+@media (min-width: 39rem) and (max-height: 34rem) and (orientation: landscape) {
+  .desk:has([data-story-proposal-stage]) .cinemaControls > ol {
+    order: 0;
+    inline-size: min(20vw, 12rem);
+    margin-inline: 0;
+  }
+}
+
+:global([data-story-opening]):has(
+  :is(
+    [data-first-chapter],
+    [data-story-reunion-stage],
+    [data-story-optical-stage]
+  )
+) {
+  --reunion-matte: #252122;
+  --adventures-caption-ink: #552f3a;
+  --adventures-caption-paper: #fffdfb;
+  grid-template-rows: minmax(0, 1fr);
+  block-size: 100dvh;
+  min-block-size: 0;
+  padding: 0;
+  background: var(--reunion-matte);
+
+  & > header {
+    display: none;
+  }
+}
+
+:global([data-story-opening]):not([data-album-light]):has(
+    :is(
+      [data-first-chapter],
+      [data-story-reunion-stage],
+      [data-story-optical-stage]
+    )
+  ) {
+  --text-heading: #fff3e7;
+  --muted-ink: #eeddd1;
+  --text-secondary: #eeddd1;
+  --color-rose-brown: #eeddd1;
+  --color-light-rose: #513e43;
+  --control-surface: var(--reunion-matte);
+  --color-deep-rose: #fff3e7;
+  --color-warm-white: var(--reunion-matte);
+}
+
+.desk:has([data-first-chapter]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  inline-size: 100%;
+  min-block-size: 0;
+  gap: 0;
+  padding: 0 max(0.35rem, env(safe-area-inset-right))
+    max(0.2rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-left));
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage])) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  inline-size: 100%;
+  min-block-size: 0;
+  gap: 0;
+  padding: 0;
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+  .cinemaControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--space-2);
+  inline-size: 100%;
+  padding: 0 max(0.35rem, env(safe-area-inset-right))
+    max(0.2rem, env(safe-area-inset-bottom))
+    max(0.35rem, env(safe-area-inset-left));
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+  .cinemaControls
+  > :is(ol, ul) {
+  order: -2;
+  flex-basis: min(15vw, 11rem);
+  gap: 0;
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+  .cinemaControls
+  > nav {
+  display: flex;
+  inline-size: auto;
+  gap: 0;
+  border: 0;
+  padding: 0;
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+  .cinemaControls
+  > nav
+  p {
+  display: none;
+}
+
+.desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+  .cinemaControls
+  button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+@media (max-width: 39rem) {
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+    .cinemaControls {
+    position: relative;
+    gap: 0;
+  }
+
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+    .cinemaControls
+    > :is(ol, ul) {
+    flex-basis: 100%;
+    justify-content: center;
+    min-block-size: var(--control-size);
+    padding-inline: 0.6rem;
+  }
+
+  .desk:has(:is([data-story-reunion-stage], [data-story-optical-stage]))
+    .cinemaControls
+    button {
+    font-size: 0.75rem;
+    padding-inline: 0.4rem;
+  }
+}
+
+.desk:has([data-story-optical-stage]) .transport > button:first-child {
+  min-inline-size: 4.75rem;
+}
+
+.desk:has([data-story-optical-stage]) .cinemaControls li[data-jump] button {
+  min-inline-size: 44px;
+}
+
+.desk:has([data-story-optical-stage])
+  .cinemaControls
+  li[data-jump]
+  button::after {
+  inline-size: min(85%, 2.2rem);
+}
+
+.desk:has([data-story-optical-stage]) .cinemaControls > ol:has([data-jump]) {
+  flex: 0 0 max-content;
+  inline-size: auto;
+  grid-auto-flow: column;
+}
+
+@media (max-width: 39rem) {
+  .desk:has([data-story-optical-stage]) .cinemaControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+  }
+
+  .desk:has([data-story-optical-stage]) .cinemaControls > :is(ol, ul) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-inline: 0.6rem;
+  }
+
+  .desk:has([data-story-optical-stage]) .cinemaControls > ol:has([data-jump]) {
+    grid-auto-columns: minmax(44px, 1fr);
+    inline-size: 100%;
+  }
+
+  .desk:has([data-story-optical-stage]) .cinemaControls .transport {
+    grid-area: 2 / 1;
+    justify-self: end;
+  }
+
+  .desk:has([data-story-optical-stage]) .cinemaControls > nav {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+
+  .desk:has([data-story-optical-stage])
+    .cinemaControls
+    > [aria-keyshortcuts='Escape'] {
+    grid-area: 3 / 2;
+    justify-self: start;
+  }
+
+  .desk:has([data-story-optical-stage]) .cinemaControls .musicHint {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 39rem) {
+  .desk:has(:is([data-story-travel-stage], [data-story-home-stage]))
+    .cinemaControls {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .desk:has(:is([data-story-travel-stage], [data-story-home-stage]))
+    .cinemaControls
+    > nav
+    button {
+    white-space: nowrap;
+  }
+}
+
+:global([data-story-opening]):has([data-story-home-stage]) .desk {
+  grid-template-rows: minmax(min-content, 1fr) auto;
+}
+
+.desk:has([data-story-home-stage]) .cinemaControls > ol:has([data-jump]) {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(44px, 1fr);
+  padding-inline: 0;
+}
+
+@media (min-width: 45rem) and (max-height: 480px) and (orientation: landscape) {
+  .desk:has([data-story-home-stage]) .cinemaControls {
+    gap: 0;
+    & button {
+      font-size: 0.75rem;
+      padding-inline: 0.35rem;
+    }
+  }
+}
+
+:global([data-story-opening]):has(
+  :is([data-story-home-stage], [data-cinematic-handoff])
+) {
+  --album-desk: color-mix(in srgb, #f6f0ed, #d6bfaa 23%);
+  background:
+    radial-gradient(ellipse at 40% 10%, #fffdfb, transparent 72%),
+    var(--album-desk);
+}
+:global([data-story-opening]):has([data-story-home-stage]) > header {
+  display: flex;
+  position: absolute;
+  inset: 0 var(--page-gutter) auto;
+  width: auto;
+  pointer-events: none;
+  opacity: clamp(0, calc((var(--album-return, 0) - 0.65) * 3), 1);
+  color: #765b60;
+}
+@media (max-height: 550px) {
+  :global([data-story-opening]):has([data-story-home-stage]) > header {
+    display: none;
+  }
+}
+
+/* Keep chapter navigation above the same control row in every scene. */
+:is(#story-controls-layout, .desk) .cinemaControls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+:is(#story-controls-layout, .desk) .cinemaControls > :is(ol, ul) {
+  order: 0;
+  flex: none;
+  grid-area: auto;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-flow: row;
+  inline-size: min(100%, 18rem);
+  margin: 0;
+  padding: 0;
+}
+
+:is(#story-controls-layout, .desk) .cinemaControls > div:has(> nav) {
+  order: 1;
+}
+
+:is(#story-controls-layout, .desk) .cinemaControls > ol:has(> li:only-child) {
+  inline-size: 3rem;
+  grid-template-columns: 1fr;
+}
+
+.desk:has(> [data-cinematic-handoff])
+  > :is(
+    [data-chapter-page],
+    [data-story-reunion-stage],
+    [data-story-travel-stage],
+    [data-story-adventures-stage]
+  ) {
+  opacity: calc(1 - var(--handoff-opacity, 0));
+}

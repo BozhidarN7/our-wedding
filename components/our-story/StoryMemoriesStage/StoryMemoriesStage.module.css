@@ -1,0 +1,274 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  isolation: isolate;
+  color: #fff3e7;
+  overflow: clip;
+  text-align: center;
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 52% 56%, #ffb35a45, transparent 62%);
+  opacity: var(--warm, 0);
+}
+.stage h2,
+.stage p {
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  width: 94%;
+  left: 3%;
+  text-wrap: balance;
+  text-shadow: 0 2px 9px #1d1416;
+}
+.stage h2 {
+  top: 12%;
+  font: 500 clamp(2rem, min(10cqw, 10cqh), 5rem) / 1.04 var(--font-heading);
+  opacity: var(--title, 0);
+  transform: translateY(calc(-50% + (1 - var(--title, 0)) * 0.32em));
+}
+.stage p {
+  bottom: 7%;
+  transform: translateY(calc(50% + (1 - var(--line)) * 0.35em));
+  opacity: calc(var(--line) * var(--frame-caption));
+  font: 500 clamp(1.2rem, min(5.7cqw, 4.6cqh), 2rem) / 1.1 var(--font-heading);
+}
+.field {
+  position: absolute;
+  inset: 3% 1% 15%;
+  container-type: size;
+}
+.print,
+.note {
+  position: absolute;
+  margin: 0;
+}
+.print {
+  left: 50%;
+  top: 50%;
+  width: min(94cqw, 94cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  background: #322628;
+  box-shadow:
+    0 1.8cqh 4cqh -1cqh #12090791,
+    0 0.22cqh 0.6cqh #1c100944;
+  transform: translate(-50%, -50%)
+    translate(calc((var(--x) - 50) * 1cqw), calc((var(--y) - 50) * 1cqh))
+    perspective(1600px) rotateY(calc(var(--depth) * 5deg)) rotate(var(--angle))
+    scale(var(--scale));
+}
+.print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #fff3e72b;
+  background: #251819;
+  opacity: calc(var(--depth) * 0.38);
+}
+.print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.print img[hidden],
+.print:has(img:not([hidden])) span {
+  display: none;
+}
+.print span {
+  position: absolute;
+  inset: 40% 4% auto;
+}
+.print[data-asset='a03-candles'],
+.print[data-asset='a03-fruit-basket'] {
+  mask-image: linear-gradient(123deg, black 36%, transparent 64%);
+  mask-size: 300% 300%;
+  mask-position: calc((1 - var(--wipe)) * 100%) calc((1 - var(--wipe)) * 100%);
+}
+.print[data-asset='a03-candles'] {
+  overflow: hidden;
+}
+.print img[data-reframe] {
+  transform-origin: 51% 33%;
+  transform: scale(calc(1 + 0.045 * var(--frame-reframe)));
+}
+.note {
+  z-index: 3;
+  left: 50%;
+  top: 53%;
+  width: min(90cqw, 111cqh, 48rem);
+  transform: translate(-50%, -50%);
+}
+.mounted {
+  margin: 0;
+  width: 100%;
+  opacity: var(--paper-print, 1);
+}
+.paper {
+  width: 100%;
+  aspect-ratio: 1.636;
+  perspective: 1500px;
+}
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translate(
+      calc((1 - var(--across, 0)) * 19% - var(--exit, 0) * 69%),
+      calc((1 - var(--down, 0)) * 19% - var(--exit, 0) * 64%)
+    )
+    rotateZ(calc((var(--push, 0) - 1) * 4deg - var(--exit, 0) * 9deg))
+    rotateX(calc((1 - var(--push, 0)) * 9deg + var(--exit, 0) * 24deg))
+    scale(calc(0.76 + var(--push, 0) * 0.24 + var(--exit, 0) * 0.31));
+}
+.mounted .paper {
+  position: relative;
+}
+.top,
+.bottom,
+.flap,
+.inside,
+.reverse,
+.writing {
+  position: absolute;
+  inset: 0;
+}
+/* The photographed paper spans x=47..551 and y=41..349 on a 600 × 400
+   reference. Both halves sample the same pixels at the y=195 crease. */
+.top,
+.writing {
+  background: var(--archive) 49% 16.67% / 119.05% 259.74% no-repeat;
+}
+.top {
+  bottom: 50%;
+  border-radius: 3% 3% 0 0;
+  box-shadow: 0 1.4em 2.5em #100c0980;
+}
+.top::after,
+.writing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 27%,
+    #fffacc52 46%,
+    #171a0d16 67%
+  );
+  background-size: 300% 100%;
+  background-position: calc(var(--light, 0) * 100%) 0;
+  opacity: calc(1 - var(--light, 0));
+}
+.bottom {
+  top: 50%;
+  transform-origin: top;
+  transform-style: preserve-3d;
+  transform: rotateX(calc((var(--down, 0) - 1) * 179.95deg));
+}
+.writing {
+  background-position: 49% 79.27%;
+  backface-visibility: hidden;
+  border-radius: 0 0 3% 3%;
+  box-shadow: 0 1.2em 2.3em -0.55em #100c0999;
+}
+.reverse,
+.inside {
+  backface-visibility: hidden;
+  background:
+    linear-gradient(116deg, #f9ffb838, transparent 54%, #2635002b),
+    var(--archive) 27% 71%/450% 950%;
+  border-radius: 2%;
+  box-shadow:
+    0 0.14em 0.22em #16200055,
+    0 0.8em 1.8em -0.55em #130b0870;
+}
+.bottom .reverse {
+  transform: rotateX(180deg);
+}
+/* Keep the lower panel tucked behind the top until the first hinge lands. */
+.top {
+  clip-path: inset(-30% var(--cut, 50%) -30% -10%);
+}
+.bottom {
+  visibility: var(--lower, hidden);
+}
+.flap {
+  left: 50%;
+  bottom: 50%;
+  transform-origin: left;
+  transform-style: preserve-3d;
+  transform: translateZ(0.4px) rotateY(calc((var(--across, 0) - 1) * 179.9deg));
+}
+.flap .reverse {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(100deg, #5d731164, transparent 9%, #faffb71c),
+    var(--archive) 69% 71%/540% 850%;
+}
+.stage[data-opening-picture] h2 {
+  visibility: hidden;
+}
+
+.flap .inside {
+  background: var(--archive) 85.9% 16.67% / 238.1% 259.74%;
+}
+.flap {
+  visibility: var(--flap, visible);
+}
+.note blockquote {
+  white-space: pre-line;
+  font: 500 clamp(1.7rem, 6cqw, 3rem) / 1.15 var(--font-heading);
+  margin: 0;
+}
+.note blockquote::before {
+  content: 'Набран препис';
+  display: block;
+  font: 500 0.9rem/2 var(--font-body);
+}
+.note:has(img[hidden]) .paper,
+.probe {
+  display: none;
+}
+.note:has(img:not([hidden])) blockquote {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (aspect-ratio < 1.12) {
+  .stage h2 {
+    top: 19%;
+  }
+  .field {
+    inset: 6% 0 16%;
+  }
+  .stage p {
+    bottom: 8%;
+    width: 90%;
+    left: 5%;
+  }
+  .note {
+    top: 54%;
+  }
+  .stage[data-beat='c01.note'] p {
+    bottom: 18%;
+  }
+}
+@container (height < 350px) {
+  .stage h2 {
+    top: 10%;
+    font-size: clamp(1.3rem, 9cqh, 2rem);
+  }
+  .stage p {
+    font-size: 1.05rem;
+  }
+  .note {
+    width: min(80cqw, 98cqh);
+  }
+}

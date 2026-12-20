@@ -1,0 +1,66 @@
+.environment {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  opacity: calc(1 - var(--album-return, 0));
+}
+
+.light {
+  position: absolute;
+  inset: -2%;
+  background:
+    linear-gradient(to top, rgb(15 12 16 / 46%), transparent 29%),
+    radial-gradient(
+      ellipse var(--spread, 70% 70%) at var(--source, 50% 43%),
+      var(--key, #403432),
+      transparent 92%
+    ),
+    radial-gradient(
+      ellipse 73% 68% at 45% 72%,
+      var(--spill, #33292d),
+      transparent
+    ),
+    var(--shadow, #211c20);
+  transform: translate(
+    calc(var(--drift, 0) * 1.25%),
+    calc(var(--drift, 0) * -0.65%)
+  );
+}
+
+.light + .light {
+  opacity: 0;
+}
+
+.environment::after {
+  position: absolute;
+  inset: 0;
+  background: url('./grain.png') repeat;
+  opacity: 0.55;
+  content: '';
+}
+
+@media (orientation: portrait) {
+  .light {
+    background:
+      linear-gradient(to top, rgb(15 12 16 / 54%), transparent 26%),
+      radial-gradient(
+        ellipse max(83%, var(--light-width, 70%)) 58% at var(--source, 50% 43%),
+        var(--key, #403432),
+        transparent 93%
+      ),
+      radial-gradient(
+        ellipse 96% 56% at 50% 71%,
+        var(--spill, #33292d),
+        transparent
+      ),
+      var(--shadow, #211c20);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light {
+    transform: none;
+  }
+}

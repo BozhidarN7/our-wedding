@@ -1,0 +1,413 @@
+.book,
+.facing {
+  --paper-face:
+    linear-gradient(
+      var(--spine, 90deg),
+      #80604832,
+      #80604810 0.55rem,
+      transparent 1.6rem
+    ),
+    linear-gradient(
+      var(--light, 140deg),
+      var(--color-warm-white),
+      transparent 72%
+    ),
+    var(--page);
+}
+
+.book {
+  --opening-leaf-height: clamp(16rem, calc(100svh - 14.25rem), 35rem);
+  display: grid;
+  perspective: 4200px;
+  min-inline-size: 0;
+}
+
+.book:not([data-book='open']) {
+  inline-size: min(89%, 22.5rem);
+  grid-template-columns: minmax(0, 1fr);
+  --opening-leaf-height: 0rem;
+}
+
+.facing {
+  display: none;
+  --spine: 270deg;
+  --light: 220deg;
+  border-radius: 0.24rem 0.12rem 0.12rem 0.3rem;
+  background: var(--paper-face);
+}
+
+.leaf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: var(--opening-leaf-height);
+  min-inline-size: 0;
+  transform-style: preserve-3d;
+}
+
+.leaf > * {
+  grid-area: 1 / 1;
+}
+
+.underleaf,
+.back {
+  border-radius: var(--leaf-radius, 0.14rem 0.16rem 0.3rem 0.14rem);
+  background: var(--paper-face);
+}
+
+.underleaf {
+  composes: paper from '../coverHinge.module.css';
+  transform: translateZ(-1px);
+}
+
+.book[data-book='open'] .underleaf {
+  box-shadow:
+    1px 3px 0 -1px var(--paper-edge),
+    2px 6px 0 -2px color-mix(in srgb, var(--paper-edge), var(--page) 28%),
+    inset 0.65rem 0 0.85rem -0.85rem #49303b9c;
+}
+
+.shade {
+  block-size: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5233394a, transparent 75%);
+  opacity: 0;
+}
+
+.sheet {
+  composes: board from '../coverHinge.module.css';
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.front {
+  composes: outer from '../coverHinge.module.css';
+  display: grid;
+  min-inline-size: 0;
+  backface-visibility: hidden;
+}
+
+.back {
+  composes: lining from '../coverHinge.module.css';
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+.sheet .cover {
+  inline-size: 100%;
+}
+
+.book[data-book='closed'] .underleaf {
+  visibility: hidden;
+}
+
+.book[data-story-turn] .sheet {
+  will-change: transform;
+}
+
+.book[data-opening-spread] {
+  --open-spread: 0;
+  --spread-scale: 1;
+  --opening-leaf-height: clamp(18rem, 95vw, 27rem);
+  translate: calc(50% * var(--spread-scale) * var(--open-spread)) 0;
+  scale: calc(1 - (1 - var(--spread-scale)) * var(--open-spread));
+}
+
+.book[data-opening-spread] .front {
+  position: relative;
+}
+
+.book[data-opening-spread] .underleaf {
+  visibility: var(--paper-visible, hidden);
+  display: grid;
+  align-content: center;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  box-shadow:
+    2px 6px 0 -2px var(--paper-edge),
+    4px 9px 0 -2px var(--cloth-dark),
+    0.4rem 1rem 1.8rem -0.75rem var(--album-shadow-color);
+}
+
+.book[data-opening-spread] .underleaf [data-composition] {
+  display: block;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  & > header,
+  & figcaption {
+    display: none;
+  }
+}
+
+.book[data-opening-spread] .underleaf figure {
+  inline-size: 100%;
+  opacity: var(--paper-print, 1);
+}
+
+.book[data-opening-spread] .back {
+  --spine: 270deg;
+  --light: 220deg;
+  border: 0.28rem solid var(--cloth);
+  border-inline-end: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .book[data-opening-spread] {
+    --spread-scale: 0.54;
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .book[data-opening-spread] {
+    --opening-leaf-height: 53dvh;
+    inline-size: min(36%, 19rem);
+  }
+
+  .book[data-opening-spread] .cover {
+    --cover-imprint-gap: var(--space-2);
+    min-block-size: var(--opening-leaf-height);
+    padding-block: var(--space-3);
+  }
+
+  .book[data-opening-spread] .leaf {
+    block-size: var(--opening-leaf-height);
+  }
+
+  .book[data-opening-spread] .underleaf figure div:has(> img) {
+    inline-size: 100%;
+  }
+
+  .book[data-opening-spread] .cover h1 {
+    font-size: clamp(2rem, 9dvh, 3rem);
+  }
+}
+
+@media (min-width: 48rem) {
+  .book[data-book='open']:not([data-first-chapter]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .book:not([data-first-chapter]) .facing {
+    display: block;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 30.01rem) {
+  .book[data-book='open'][data-first-chapter] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .book[data-first-chapter] .facing {
+    display: grid;
+  }
+}
+
+@media (min-width: 48rem) and (min-height: 38rem) {
+  .book[data-book='open'] {
+    --opening-leaf-height: 31rem;
+  }
+}
+
+@media (max-height: 38rem) and (orientation: portrait) {
+  .book[data-book='open'] {
+    --opening-leaf-height: clamp(14rem, calc(100svh - 14.75rem), 30rem);
+  }
+}
+
+@media (max-height: 30rem) and (orientation: landscape) {
+  .book[data-book='open'] {
+    --opening-leaf-height: max(14rem, calc(100svh - 4rem));
+  }
+
+  .book[data-book='open'][data-first-chapter] {
+    --opening-leaf-height: max(12rem, calc(100svh - 6.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book[data-story-turn] .sheet {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .book[data-story-turn] .shade {
+    opacity: 0 !important;
+  }
+}
+
+.chapterTitle {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--space-4);
+  inset-inline-start: calc(0.48rem + clamp(1rem, 3vw, 2rem));
+  margin: 0;
+  color: var(--color-deep-rose);
+  font: 500 clamp(1.75rem, 3.2vw, 2.75rem) / 1.05 var(--font-heading);
+}
+
+.book[data-chapter-page] {
+  --chapter-heading-space: 3.5rem;
+}
+
+@media (min-width: 48rem) {
+  .book[data-chapter-page]:not([data-first-chapter]) .facing {
+    display: grid;
+  }
+}
+
+.book:has([data-story-page='c04']) .chapterTitle {
+  inset-inline-end: calc(0.48rem + clamp(1rem, 3vw, 2rem));
+  font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+  text-wrap: balance;
+}
+
+.book[data-story-closing] {
+  --fold: 0;
+  --fold-travel: calc(100% - 0.96rem - 2px);
+  --board-shadow: 0.25rem 0.6rem 1.4rem -0.45rem var(--album-shadow-color);
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  translate: calc(var(--fold) * var(--fold-travel)) 0;
+}
+
+.book[data-story-closing] .underleaf {
+  visibility: hidden;
+}
+
+.book[data-story-closing] .leaf {
+  position: relative;
+  z-index: 3;
+}
+
+.book[data-story-closing] .sheet {
+  transform: rotateY(calc(var(--fold) * -180deg));
+}
+
+.book[data-story-closing] :is(.facing, .front) {
+  position: relative;
+}
+
+.book[data-story-closing] :is(.facing, .front)::before {
+  position: absolute;
+  z-index: -1;
+  inset: -0.26rem 0 -1.16rem -0.48rem;
+  border-radius: var(--radius-small) 0 0 var(--radius-small);
+  background: var(--album-cloth);
+  box-shadow: var(--board-shadow);
+  content: '';
+}
+
+.book[data-story-closing] .front::before {
+  inset-inline: 0 -0.48rem;
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+}
+
+.hardcover {
+  display: grid;
+  padding: 0;
+  background: none;
+  inset-block: -0.26rem -1.16rem;
+  inset-inline: -0.48rem;
+  transform: rotateY(180deg) translateZ(2px);
+}
+
+.hardcover > div {
+  inline-size: 100%;
+  min-block-size: 0;
+  box-shadow: none;
+}
+
+.foldTitle {
+  display: none;
+}
+
+.book[data-story-finished] {
+  --fold: 1;
+}
+
+.book[data-story-finished] .front {
+  visibility: hidden;
+}
+
+@media (min-width: 48rem) {
+  .book[data-story-closing] {
+    --fold-travel: calc((100% - 0.96rem - 2px) / 4);
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .book[data-story-closing] .chapterTitle {
+    visibility: hidden;
+  }
+
+  .book[data-story-closing] .foldTitle {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(var(--space-4) - 0.26rem);
+    inset-inline-start: clamp(1rem, 3vw, 2rem);
+    color: var(--color-deep-rose);
+    font: 500 clamp(1.75rem, 3.2vw, 2.75rem) / 1.05 var(--font-heading);
+  }
+
+  .book[data-story-closing] .facing {
+    display: block;
+    position: absolute;
+    inset-block: 0.26rem 1.16rem;
+    inset-inline-end: calc(100% - 0.48rem);
+    inline-size: calc(100% - 0.96rem);
+    clip-path: inset(
+      -1.16rem -0.48rem -1.16rem
+        calc((1 - var(--fold)) * 100% - var(--fold) * 0.48rem)
+    );
+    background: var(--paper-face);
+  }
+
+  .book[data-story-closing] .facing > * {
+    display: none;
+  }
+
+  .book[data-story-closing] .front::before {
+    inset-inline-start: calc(-0.48rem * (1 - var(--fold)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book[data-story-closing][data-story-turn] {
+    --fold: 0 !important;
+  }
+}
+
+.book[data-story-portal] .front figure {
+  opacity: var(--portal-print, 1);
+}
+
+/* The opening keeps its authored print layout on the theater backdrop. */
+.book[data-first-chapter][data-book='open'] {
+  --paper-face: transparent;
+  inline-size: min(100%, 80rem);
+  min-block-size: 0;
+  border: 0;
+  padding: max(0.35rem, env(safe-area-inset-top)) 0 0;
+  background: none;
+  box-shadow: none;
+
+  & .facing {
+    --paper-face: transparent;
+  }
+
+  & .underleaf {
+    visibility: hidden;
+  }
+
+  & :is(.leaf, .sheet, .front, .facing) {
+    min-block-size: 0;
+  }
+}
