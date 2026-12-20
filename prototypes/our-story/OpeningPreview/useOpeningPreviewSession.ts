@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   createStoryMediaWindow,
+  createStoryPreloader,
   isChapterOneReview,
   subscribeToChapterOneMedia,
 } from './chapterOneMedia';
@@ -10,7 +11,7 @@ import {
 } from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
-import { useProposalMedia } from './useProposalMedia';
+import { prepareProposalEntry, useProposalMedia } from './useProposalMedia';
 import { projectTravelFilm } from '@/components/our-story/travelFilm';
 import {
   firstAdventure,
@@ -34,6 +35,7 @@ import {
 export type OpeningPreviewSessionOptions = Pick<PlaybackOptions, 'clock'> & {
   album: StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> };
   resolveLocalImage?: StoryImageResolver;
+  prepareColdEntries?: boolean;
   resolveScore?: Parameters<typeof createStoryMusic>[2]['resolveSource'];
 };
 
@@ -42,6 +44,7 @@ function createSession({
   clock,
   resolveLocalImage,
   resolveScore,
+  prepareColdEntries = false,
 }: OpeningPreviewSessionOptions) {
   const film = projectAdventuresFilm(projectTravelFilm(album));
   const timeline = compileTimeline(film);
@@ -50,26 +53,40 @@ function createSession({
   )?.startMs;
   const scenes = compileStoryCompositions(film, timeline);
   const media = resolveLocalImage && createStoryMediaWindow(resolveLocalImage);
+  const proposalMedia =
+    prepareColdEntries && resolveLocalImage
+      ? createStoryMediaWindow(resolveLocalImage)
+      : undefined;
+  const preload = createStoryPreloader();
+  const firstBeat = timeline.intervals[0];
+  const prepareProposal = (id: string, signal: AbortSignal) =>
+    prepareProposalEntry(
+      id,
+      signal,
+      proposalMedia,
+      resolveLocalImage,
+      preload,
+      prefersStill(),
+    );
   const playback = createStoryPlayback(timeline, {
     clock,
-    prepare: prepareFilmEntry(
-      timeline.intervals[0].id,
-      media,
-      resolveLocalImage,
-    ),
+    prepare:
+      prepareFilmEntry(
+        firstBeat.id,
+        media,
+        resolveLocalImage,
+        prepareColdEntries,
+      ) ??
+      (firstBeat.chapterId === 'c06' && proposalMedia
+        ? (signal) => prepareProposal(firstBeat.id, signal) ?? Promise.resolve()
+        : undefined),
+    prepareDestination: proposalMedia
+      ? (destination, signal) => prepareProposal(destination.id, signal)
+      : undefined,
   });
   const music = createStoryMusic(playback, timeline, {
     resolveSource: resolveScore ?? (() => undefined),
   });
-  const preloaded = new Set<string>();
-  function preload(src: string) {
-    if (preloaded.has(src)) return;
-    preloaded.add(src);
-    const image = new Image();
-    image.onerror = () => preloaded.delete(src);
-    image.src = src;
-    return image.decode?.().catch(() => preloaded.delete(src));
-  }
   return {
     playback,
     music,
@@ -77,6 +94,7 @@ function createSession({
     scenes,
     preload,
     media,
+    proposalMedia,
     adventuresStartMs,
   };
 }
@@ -101,7 +119,16 @@ export function useOpeningPreviewSession(
   options: OpeningPreviewSessionOptions,
 ) {
   const [
-    { playback, music, timeline, scenes, preload, media, adventuresStartMs },
+    {
+      playback,
+      music,
+      timeline,
+      scenes,
+      preload,
+      media,
+      proposalMedia,
+      adventuresStartMs,
+    },
     setSession,
   ] = useState(() => createSession(options));
   const snapshot = useSyncExternalStore(
@@ -150,7 +177,8 @@ export function useOpeningPreviewSession(
   const opticalMedia =
     interval?.chapterId === 'c03' ||
     interval?.chapterId === 'c04' ||
-    interval?.chapterId === 'c05';
+    interval?.chapterId === 'c05' ||
+    (proposalMedia !== undefined && interval?.chapterId === 'c06');
   useEffect(() => {
     if (!resolveLocalImage) return;
     const opening = subscribeToChapterOneMedia(
@@ -222,6 +250,8 @@ export function useOpeningPreviewSession(
     timeline,
     upcomingPageId,
     reducedMotion,
+    preparing: snapshot.status === 'preparing',
+    media: proposalMedia,
     preload,
     resolveLocalImage,
   });

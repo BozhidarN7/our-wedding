@@ -7,8 +7,12 @@ export function observe() {
     completed: null,
     firstDecoded: null,
     openingNoteDecoded: null,
+    finaleStarted: null,
+    finaleFirstDecoded: null,
     longestMissingMs: 0,
+    longestPrimaryMissingMs: 0,
     missingSamples: 0,
+    primaryMissingSamples: 0,
     failedSamples: 0,
     stripImages: 0,
     allStripsReadyMs: null,
@@ -18,7 +22,9 @@ export function observe() {
   };
   const intervals = new Set();
   let missingSince = null;
+  let primaryMissingSince = null;
   let firstImage = null;
+  let firstFinaleImage = null;
   window.storyMeasurement = { stats, stop: () => clearInterval(timer) };
   performance.setResourceTimingBufferSize(4000);
   const timer = setInterval(() => {
@@ -29,8 +35,15 @@ export function observe() {
       stats.started ??= now;
     }
     if (stats.started === null || stats.completed !== null) return;
+    if (status === 'preparing') {
+      missingSince = null;
+      primaryMissingSince = null;
+      return;
+    }
     if (status === 'completed') stats.completed = now;
     const interval = root?.getAttribute('data-story-interval');
+    const inFinale = Boolean(interval?.startsWith('c06'));
+    if (inFinale) stats.finaleStarted ??= now;
     if (interval) intervals.add(interval);
     stats.intervalCount = intervals.size;
     const images = [
@@ -49,7 +62,8 @@ export function observe() {
         rect.bottom <= 0 ||
         rect.left >= innerWidth ||
         rect.top >= innerHeight
-      ) return false;
+      )
+        return false;
       for (
         let element = picture;
         element && element !== root;
@@ -64,8 +78,12 @@ export function observe() {
     const failed = visible.some(
       (img) => img.hidden || (img.complete && !img.naturalWidth),
     );
-    const missing = visible.some(
+    const unavailable = visible.filter(
       (img) => !img.complete || !img.naturalWidth || img.hidden,
+    );
+    const missing = unavailable.length > 0;
+    const primaryMissing = unavailable.some(
+      (img) => !img.closest('[data-memory-layer]'),
     );
     if (failed) stats.failedSamples++;
     if (missing) {
@@ -76,6 +94,14 @@ export function observe() {
         now - missingSince + 100,
       );
     } else missingSince = null;
+    if (primaryMissing) {
+      stats.primaryMissingSamples++;
+      primaryMissingSince ??= now;
+      stats.longestPrimaryMissingMs = Math.max(
+        stats.longestPrimaryMissingMs,
+        now - primaryMissingSince + 100,
+      );
+    } else primaryMissingSince = null;
     if (!firstImage) {
       firstImage = visible.find((img) => img.complete && img.naturalWidth);
       firstImage?.decode().then(
@@ -84,6 +110,17 @@ export function observe() {
           if (firstImage.closest('figure[data-asset="a01-note"]')) {
             stats.openingNoteDecoded = stats.firstDecoded;
           }
+        },
+        () => {},
+      );
+    }
+    if (inFinale && !firstFinaleImage) {
+      firstFinaleImage = visible.find(
+        (img) => img.complete && img.naturalWidth,
+      );
+      firstFinaleImage?.decode().then(
+        () => {
+          stats.finaleFirstDecoded = performance.now();
         },
         () => {},
       );
@@ -115,4 +152,3 @@ export function observe() {
     });
   }, 100);
 }
-

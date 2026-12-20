@@ -1,5 +1,6 @@
 /* Optional operator diagnostic. Uses an existing Playwright installation. */
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { observe } from './rehearsalBrowserMeasurement.mjs';
 
@@ -43,6 +44,24 @@ async function run() {
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Network.enable');
+    const candidateRuntime = process.env.OUR_STORY_CANDIDATE_RUNTIME;
+    if (candidateRuntime) {
+      const body = (await readFile(candidateRuntime)).toString('base64');
+      await cdp.send('Fetch.enable', {
+        patterns: [{ urlPattern: `${origin}/our-story/runtime/story.js` }],
+      });
+      cdp.on('Fetch.requestPaused', async ({ requestId }) => {
+        await cdp.send('Fetch.fulfillRequest', {
+          requestId,
+          responseCode: 200,
+          responseHeaders: [
+            { name: 'Content-Type', value: 'text/javascript; charset=utf-8' },
+            { name: 'Cache-Control', value: 'private, no-store' },
+          ],
+          body,
+        });
+      });
+    }
     if (mobile) {
       await cdp.send('Network.emulateNetworkConditions', {
         offline: false,
@@ -56,6 +75,7 @@ async function run() {
     let runtimeRequests = 0;
     let filmRequests = 0;
     let failed = 0;
+    let cancelled = 0;
     const filmPaths = new Set();
     const media = (url) =>
       new URL(url).pathname.startsWith('/our-story/media/');
@@ -71,7 +91,9 @@ async function run() {
       }
     });
     page.on('requestfailed', (request) => {
-      if (media(request.url())) failed++;
+      if (!media(request.url())) return;
+      if (request.failure()?.errorText === 'net::ERR_ABORTED') cancelled++;
+      else failed++;
     });
     page.on('response', (response) => {
       if (media(response.url()) && response.status() >= 400) failed++;
@@ -127,12 +149,23 @@ async function run() {
     const clickTime = await page.evaluate(() => performance.now());
     await page.getByRole('button', { name: 'Преживей историята' }).click();
     if (scenario === 'opening') {
-      await page.waitForFunction(() => window.storyMeasurement.stats.openingNoteDecoded !== null);
+      await page.waitForFunction(
+        () => window.storyMeasurement.stats.openingNoteDecoded !== null,
+      );
       const metrics = await page.evaluate(() => {
         window.storyMeasurement.stop();
         return window.storyMeasurement.stats;
       });
-      console.log(JSON.stringify({ scenario, mobile, clickTime, requests, failed, ...metrics }));
+      console.log(
+        JSON.stringify({
+          scenario,
+          mobile,
+          clickTime,
+          requests,
+          failed,
+          ...metrics,
+        }),
+      );
       return;
     }
     let finaleClick = null;
@@ -179,6 +212,8 @@ async function run() {
           filmRequests,
           distinctFilmVariants: filmPaths.size,
           failed,
+          cancelled,
+          candidateRuntime: !!candidateRuntime,
           ...metrics,
         },
         null,
@@ -194,7 +229,9 @@ async function run() {
     assert(metrics.firstDecoded !== null, 'No decoded photo observed');
     assert(metrics.allStripsReadyMs !== null, 'No complete filmstrip observed');
     await page.getByRole('button', { name: 'Отначало', exact: true }).click();
-    await page.locator('[data-story-status="playing"], [data-story-status="turning"]').waitFor();
+    await page
+      .locator('[data-story-status="playing"], [data-story-status="turning"]')
+      .waitFor();
     console.log(JSON.stringify({ scenario, mobile, replay: 'pass' }));
   } finally {
     await browser.close();

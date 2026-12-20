@@ -153,3 +153,21 @@ export function createStoryMediaWindow(resolve: StoryImageResolver) {
     clear: () => update(new Set(), new Set()),
   };
 }
+
+export function createStoryPreloader() {
+  const preloaded = new Map<string, Promise<void>>();
+  return (src: string, priority?: 'low') => {
+    const existing = preloaded.get(src);
+    if (existing) return existing;
+    const image = new Image();
+    image.onerror = () => preloaded.delete(src);
+    if (priority) image.fetchPriority = priority;
+    image.src = src;
+    const ready =
+      image.decode?.().catch(() => {
+        preloaded.delete(src);
+      }) ?? Promise.resolve();
+    preloaded.set(src, ready);
+    return ready;
+  };
+}
