@@ -1,43 +1,31 @@
 import { join } from 'node:path';
 import { inspectWebp } from './publicationImages.mjs';
 import {
-  filmDimensions,
-  publicationInventory,
-} from './publicationInventory.mjs';
-import {
   hashPattern,
-  jsonBytes,
   listFiles,
   manifestFile,
   readJson,
   regularFile,
   sha256,
 } from './publicationFiles.mjs';
-
-export const publicationModes = ['fixture', 'approved'];
-
-function objectKey(mode, assetId, variant, hash) {
-  const prefix = mode === 'fixture' ? 'fixtures/our-story' : 'our-story';
-  return `${prefix}/v1/${assetId}/${variant}/${hash}.webp`;
-}
+import {
+  createManifest,
+  expectedPublicationEntries,
+  manifestEntryFromHash,
+  objectKey,
+  publicationModes,
+} from './publicationFormat.mjs';
+export { createManifest, publicationModes } from './publicationFormat.mjs';
 
 export function manifestEntry(mode, assetId, variant, dimensions, bytes) {
-  const hash = sha256(bytes);
-  return {
+  return manifestEntryFromHash(
+    mode,
     assetId,
     variant,
-    ...dimensions,
-    contentType: 'image/webp',
-    bytes: bytes.length,
-    objectKey: objectKey(mode, assetId, variant, hash),
-    sha256: hash,
-    etag: `"sha256-${hash}"`,
-  };
-}
-
-export function createManifest(mode, entries) {
-  const payload = { schemaVersion: 1, mode, entries };
-  return { ...payload, version: sha256(jsonBytes(payload)) };
+    dimensions,
+    bytes.length,
+    sha256(bytes),
+  );
 }
 
 export function summarize(manifest) {
@@ -73,14 +61,7 @@ export async function verifyPublication(directory, expectedMode) {
   ) {
     throw new Error('Invalid manifest mode or entries');
   }
-  const expected = publicationInventory.flatMap(
-    ({ assetId, width, height, film }) => [
-      { assetId, variant: 'display', width, height },
-      ...(film
-        ? [{ assetId, variant: 'film', ...filmDimensions(width, height) }]
-        : []),
-    ],
-  );
+  const expected = expectedPublicationEntries();
   if (manifest.entries.length !== expected.length) {
     throw new Error('Missing, duplicate or unapproved manifest entries');
   }

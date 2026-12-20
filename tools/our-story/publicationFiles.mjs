@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   lstat,
   mkdir,
@@ -18,11 +17,7 @@ const repository = await realpath(
 );
 export const approvalFile = 'approval.json';
 export const manifestFile = 'manifest.json';
-export const hashPattern = /^[a-f0-9]{64}$/;
-export const sha256 = (bytes) =>
-  createHash('sha256').update(bytes).digest('hex');
-export const jsonBytes = (value) =>
-  Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
+export { hashPattern, jsonBytes, sha256 } from './publicationFormat.mjs';
 
 function within(root, path) {
   const rel = relative(root, path);

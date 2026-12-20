@@ -15,6 +15,7 @@ import { createFixture, preparePublication } from './preparePublication.mjs';
 import { inspectWebp, prepareDisplay } from './publicationImages.mjs';
 import { publicationInventory } from './publicationInventory.mjs';
 import { verifyPublication } from './publicationManifest.mjs';
+import { storageTemplate } from '@/infra/aws/our-story.mjs';
 import { chapterPageReview } from '@/prototypes/our-story/chapterPageReview';
 import { completeReviewAlbum } from '@/prototypes/our-story/proposalReviewAlbum';
 import { proposalRows } from '@/components/our-story/proposalFilm';
@@ -84,6 +85,88 @@ describe('offline publication', () => {
       preparePublication(input, join(root, 'approved'), 'approved'),
     ).rejects.toThrow('mode');
   }, 30_000);
+
+  it('grants read access to precisely the fixture manifest keys through production OIDC', () => {
+    const template = storageTemplate(manifest);
+    const resources = template.Resources;
+    const bucket = resources.MediaBucket.Properties;
+    expect(Object.values(bucket.PublicAccessBlockConfiguration)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(bucket.OwnershipControls.Rules).toEqual([
+      { ObjectOwnership: 'BucketOwnerEnforced' },
+    ]);
+    expect(bucket.BucketEncryption.ServerSideEncryptionConfiguration).toEqual([
+      { ServerSideEncryptionByDefault: { SSEAlgorithm: 'AES256' } },
+    ]);
+    const trust = JSON.parse(
+      resources.MediaReadRole.Properties.AssumeRolePolicyDocument['Fn::Sub'],
+    );
+    expect(trust.Statement).toEqual([
+      {
+        Effect: 'Allow',
+        Principal: {
+          Federated:
+            'arn:aws:iam::${AWS::AccountId}:oidc-provider/oidc.vercel.com/${VercelTeamSlug}',
+        },
+        Action: 'sts:AssumeRoleWithWebIdentity',
+        Condition: {
+          StringEquals: {
+            'oidc.vercel.com/${VercelTeamSlug}:aud':
+              'https://vercel.com/${VercelTeamSlug}',
+            'oidc.vercel.com/${VercelTeamSlug}:sub':
+              'owner:${VercelTeamSlug}:project:${VercelProjectName}:environment:production',
+          },
+        },
+      },
+    ]);
+    const policies = Object.values(resources).filter(
+      (resource) => resource.Type === 'AWS::IAM::ManagedPolicy',
+    ) as unknown as {
+      Properties: {
+        Roles: { Ref: string }[];
+        PolicyDocument: {
+          Statement: {
+            Action: string;
+            Effect: string;
+            Resource: { 'Fn::Sub': string }[];
+          }[];
+        };
+      };
+    }[];
+    expect(policies).toHaveLength(6);
+    const keys = policies.flatMap((policy) => {
+      const document = policy.Properties.PolicyDocument;
+      expect(policy.Properties.Roles).toEqual([{ Ref: 'MediaReadRole' }]);
+      expect(document.Statement).toHaveLength(1);
+      const statement = document.Statement[0];
+      expect(statement.Action).toBe('s3:GetObject');
+      expect(statement.Effect).toBe('Allow');
+      const arns = statement.Resource.map((resource) =>
+        resource['Fn::Sub'].replace(
+          '${MediaBucket.Arn}',
+          `arn:aws:s3:::${'x'.repeat(63)}`,
+        ),
+      );
+      expect(
+        JSON.stringify({
+          ...document,
+          Statement: [{ ...statement, Resource: arns }],
+        }).length,
+      ).toBeLessThan(6144);
+      return statement.Resource.map((resource) => resource['Fn::Sub']);
+    });
+    expect(keys).toEqual(
+      manifest.entries.map(
+        ({ objectKey }: { objectKey: string }) =>
+          '${MediaBucket.Arn}/' + objectKey,
+      ),
+    );
+    expect(JSON.stringify(template).length).toBeLessThan(51200);
+  });
 
   it('reports all missing, duplicate and unapproved input records before writing output', async () => {
     const approval = JSON.parse(approvalText);

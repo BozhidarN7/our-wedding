@@ -1,5 +1,15 @@
 # Project Memory
 
+## Our Story production image delivery — milestone 4
+
+- Implemented the [authorized media endpoint and private revalidation](docs/our-story-production-image-delivery.md#milestone-4--authenticated-media-and-private-revalidation) at `/our-story/media/<assetId>/<variant>/<sha256>`. The shared session guard precedes manifest resolution and conditional evaluation. Matching trusted ETags return 304 without S3; fresh GET streams verified WebP and HEAD checks metadata only. The packed manifest stays in server configuration and the S3 client uses the dedicated production OIDC role. The CLI writes a 13,380-byte compressed fixture manifest value. Installed approved `@aws-sdk/client-s3` 3.1178.0.
+- Lint, typecheck, Next build and 495 tests passed (one skipped). Real loopback HTTPS confirmed the gateway redirect, verified fixture 200, HEAD 200, authorized 304 and signed-out 404 with zero bytes, including conditional requests. A production build with packed fixture configuration had no packed manifest or release version in 437 compiled files. SDK tests mock S3 calls; actual storage and Vercel policy remain unverified. The post-install audit reports two pre-existing unchanged dependency findings. Next milestone is authorized Next.js album integration with the existing readers and URL resolver.
+
+## Our Story production image delivery — milestone 3
+
+- Added the [manifest-derived private storage stack and operator process](docs/our-story-production-image-delivery.md#milestone-3--private-storage-and-production-only-federation). The Frankfurt bucket blocks public access, enforces ownership, encryption and TLS; the production-only OIDC role grants GetObject on precisely the verified 148 object keys using six managed policies. Fixture and approved deployments use separate stacks and separate Vercel projects. The upload command performs conditional immutable writes and verifies stored checksums and metadata using the AWS CLI.
+- Generated and linted a complete 148-object fixture CloudFormation template locally. The AWS CLI stub verified initial and repeat uploads, independent verification, mode mismatch and checksum failure. Lint, typecheck, production build and 470 Vitest tests passed (one skipped). No live AWS changes, media upload or dependency installation occurred. Live cloud access and upload checks require the authorized fixture rehearsal. Next milestone is the authenticated media endpoint and private ETag revalidation, including review of the S3 SDK dependency before installation.
+
 ## Our Story production image delivery — milestone 2
 
 - Implemented the [offline preparation and manifest verification workflow](docs/our-story-production-image-delivery.md#milestone-2--prepare-and-validate-the-publication-asset-set). It reuses 95 reviewed display dimensions and the authored 53 finale strip IDs. The source approval binds each exact cropped input digest. Clean display WebPs are preserved; other inputs are oriented and re-encoded. The publication contains only verified metadata-free WebPs and a deterministic versioned manifest, with fixture keys isolated from approved keys and all output outside Git worktrees.

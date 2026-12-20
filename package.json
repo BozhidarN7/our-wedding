@@ -13,10 +13,12 @@
     "prettier:fix": "npx prettier . --write",
     "format": "npm run prettier:fix && npm run lint",
     "ts:check": "next typegen && tsc --noEmit",
-    "prepare": "husky"
+    "prepare": "husky",
+    "story:storage": "node tools/our-story/storage.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1178.0",
+    "@aws-sdk/client-s3": "3.1178.0",
     "@aws-sdk/lib-dynamodb": "^3.1178.0",
     "@react-three/fiber": "9.8.2",
     "@ui-sdk/core": "^0.1.0-beta.13",
