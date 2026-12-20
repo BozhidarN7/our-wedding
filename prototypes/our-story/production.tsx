@@ -62,6 +62,7 @@ function InvitationAlbum() {
     <OpeningPreview
       album={album}
       resolveLocalImage={resolveImage}
+      prepareColdEntries
       guestLabel={config.fixture ? 'Тестови изображения' : 'Нашата история'}
     />
   );

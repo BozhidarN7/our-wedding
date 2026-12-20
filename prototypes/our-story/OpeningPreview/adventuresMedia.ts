@@ -121,10 +121,14 @@ export function prepareFilmEntry(
   firstBeat: string,
   media: ReturnType<typeof createStoryMediaWindow> | undefined,
   resolve?: StoryImageResolver,
+  prepareNote = false,
 ) {
   if (!media || !resolve) return;
-  const ids =
-    firstBeat === 'c05.kitchen-before'
+  const openingNote =
+    prepareNote && (firstBeat === 'c01-cover.open' || firstBeat === 'c01.note');
+  const ids = openingNote
+    ? ['a01-note']
+    : firstBeat === 'c05.kitchen-before'
       ? [door.assetId, blue.assetId, before.assetId]
       : firstBeat === travelShots[0].id
         ? travelShots.slice(0, 2).map((s) => s.assetId)
@@ -134,12 +138,17 @@ export function prepareFilmEntry(
     const source = resolve(ids[0]);
     if (!source) return Promise.resolve();
     media.update(new Set(ids), new Set([ids[0]]));
-    return waitForEntry(signal, media.ready(source.src));
+    return waitForEntry(
+      signal,
+      media.ready(source.src),
+      openingNote ? 3500 : 1200,
+    );
   };
 }
-function waitForEntry(
+export function waitForEntry(
   signal: AbortSignal,
   ready: Promise<unknown> | undefined,
+  timeoutMs: number,
 ) {
   if (!ready) return Promise.resolve();
   return new Promise<void>((resolve) => {
@@ -148,7 +157,7 @@ function waitForEntry(
       signal.removeEventListener('abort', finish);
       resolve();
     }
-    const timeout = setTimeout(finish, 1200);
+    const timeout = setTimeout(finish, timeoutMs);
     signal.addEventListener('abort', finish, { once: true });
     void ready.then(finish, finish);
   });

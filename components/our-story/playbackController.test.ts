@@ -393,6 +393,47 @@ it('allows retry after failed preparation and discards a late response after exi
   expect(pending.size).toBe(0);
 });
 
+it('holds the published frame during destination preparation and starts the destination clock on readiness', async () => {
+  const ready = Promise.withResolvers<void>();
+  const prepareDestination = vi.fn(() => ready.promise);
+  const { playback, advance, pending } = setup({ prepareDestination });
+  playback.start();
+  advance(300);
+  const previous = playback.getFrame();
+  playback.seek(41_600);
+  expect(playback.getSnapshot().status).toBe('preparing');
+  expect(pending.size).toBe(0);
+  advance(8000);
+  expect(playback.getFrame()).toBe(previous);
+  playback.pause();
+  ready.resolve();
+  await ready.promise;
+  expect(playback.getSnapshot().status).toBe('paused');
+  expect(playback.getFrame()?.positionMs).toBe(41_600);
+  playback.play();
+  advance(200);
+  expect(playback.getFrame()?.positionMs).toBe(41_800);
+});
+
+it('cancels a superseded destination preparation and preserves playback intent', async () => {
+  const ready = Promise.withResolvers<void>();
+  const prepareDestination = vi
+    .fn<NonNullable<PlaybackOptions['prepareDestination']>>()
+    .mockReturnValueOnce(ready.promise)
+    .mockReturnValueOnce(undefined);
+  const { playback, advance } = setup({ prepareDestination });
+  playback.start();
+  playback.seek(41_600);
+  const signal = prepareDestination.mock.calls[0][1];
+  playback.seek(1400);
+  expect(signal.aborted).toBe(true);
+  expect(playback.getSnapshot().status).toBe('playing');
+  ready.resolve();
+  await ready.promise;
+  advance(100);
+  expect(playback.getFrame()?.positionMs).toBe(1500);
+});
+
 it('scrubs a real GSAP turn by authored progress, without running callbacks or relying on earlier frames', () => {
   const { playback, advance, pending } = setup();
   const sheet = { angle: 0 };

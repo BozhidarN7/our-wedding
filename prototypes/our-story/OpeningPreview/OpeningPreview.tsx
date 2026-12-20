@@ -132,6 +132,7 @@ export function OpeningPreview({
 
   const quietPicture = book.previewOpening || immersive;
   const hideStatus =
+    status === 'preparing' ||
     quietPicture ||
     (pageNumber && (atClosing || (!pausedMessage && !completed)));
   return (
@@ -181,6 +182,8 @@ export function OpeningPreview({
                 <Button
                   ref={playButton}
                   className={readerStyles.control}
+                  disabled={status === 'preparing'}
+                  focusableWhenDisabled
                   onClick={
                     playing
                       ? playback.pause
@@ -189,7 +192,13 @@ export function OpeningPreview({
                         : playback.play
                   }
                 >
-                  {playing ? 'Пауза' : completed ? 'Отначало' : 'Продължи'}
+                  {status === 'preparing'
+                    ? 'Зареждаме снимките…'
+                    : playing
+                      ? 'Пауза'
+                      : completed
+                        ? 'Отначало'
+                        : 'Продължи'}
                 </Button>
                 {soundControl}
               </div>
@@ -243,14 +252,16 @@ export function OpeningPreview({
               className={hideStatus ? readerStyles.srOnly : styles.message}
               role="status"
             >
-              {completed
-                ? album === cinematicOpeningFixture
-                  ? 'Край на първа глава'
-                  : `Край на ${chapterCount === 1 ? 'главата' : 'главите'}`
-                : (pausedMessage ??
-                  (pageNumber
-                    ? `Страница ${pageNumber} от ${timeline.pages.length}`
-                    : 'Отваряме албума'))}
+              {status === 'preparing'
+                ? 'Зареждаме снимките…'
+                : completed
+                  ? album === cinematicOpeningFixture
+                    ? 'Край на първа глава'
+                    : `Край на ${chapterCount === 1 ? 'главата' : 'главите'}`
+                  : (pausedMessage ??
+                    (pageNumber
+                      ? `Страница ${pageNumber} от ${timeline.pages.length}`
+                      : 'Отваряме албума'))}
             </p>
           </div>
         ) : (

@@ -1,4 +1,12 @@
-import { type PlaybackClock, browserClock, isHidden } from './playbackClock';
+import { browserClock, isHidden } from './playbackClock';
+import { createPlaybackPreparation } from './playbackPreparation';
+import type {
+  PhotoPosition,
+  PlaybackFrame,
+  PlaybackOptions,
+  PlaybackSnapshot,
+  PlaybackStatus,
+} from './playbackTypes';
 import {
   type StoryTimeline,
   getAdjacentPages,
@@ -9,36 +17,12 @@ import {
 
 export type { PlaybackClock } from './playbackClock';
 
-type PlaybackFrame = NonNullable<ReturnType<typeof resolvePosition>>;
-type PhotoPosition = StoryTimeline['photoPositions'][number];
-type PlaybackStatus =
-  | 'idle'
-  | 'preparing'
-  | 'playing'
-  | 'paused'
-  | 'inspecting'
-  | 'turning'
-  | 'completed'
-  | 'exited';
-
-type PlaybackSnapshot = {
-  readonly status: PlaybackStatus;
-  readonly interval: PlaybackFrame['interval'] | null;
-  readonly inspection: PhotoPosition | null;
-  readonly showSettledBeat: boolean;
-};
+export type { PlaybackOptions } from './playbackTypes';
 
 type Run = {
   readonly fromMs: number;
   readonly startedAtMs: number;
   cancelFrame?: () => void;
-};
-
-export type PlaybackOptions = {
-  clock?: PlaybackClock;
-  // Optional readiness gate for the opening. Rejection returns to idle for retry.
-  prepare?: (signal: AbortSignal) => Promise<void>;
-  preserveInspectionPosition?: (chapterId: string) => boolean;
 };
 
 export type StoryPlayback = ReturnType<typeof createStoryPlayback>;
@@ -48,6 +32,7 @@ export function createStoryPlayback(
   {
     clock = browserClock,
     prepare,
+    prepareDestination,
     preserveInspectionPosition,
   }: PlaybackOptions = {},
 ) {
@@ -66,8 +51,7 @@ export function createStoryPlayback(
   let frame: PlaybackFrame | null = null;
   let run: Run | undefined;
   let inspectionReturn: PlaybackFrame | null = null;
-  let preparation: AbortController | undefined;
-  let playWhenPrepared = true;
+  const preparation = createPlaybackPreparation();
 
   function publish(
     status: PlaybackStatus,
@@ -147,7 +131,7 @@ export function createStoryPlayback(
   }
 
   function pause() {
-    if (preparation) playWhenPrepared = false;
+    preparation.setPlay(false);
     if (!run || !frame) return;
     // Sample on frames only: a command between paints freezes the published pose.
     stopRun();
@@ -164,23 +148,28 @@ export function createStoryPlayback(
     window.removeEventListener('pagehide', pause);
   }
 
-  async function prepareOpening(
+  function prepareMove(
     attempt: AbortController,
-    prepare: NonNullable<PlaybackOptions['prepare']>,
+    ready: () => Promise<void>,
+    shouldPlay: boolean,
+    positionMs = 0,
+    settleWhenPaused = false,
   ) {
-    try {
-      await prepare(attempt.signal);
-    } catch {
-      if (preparation === attempt) {
-        preparation = undefined;
-        detachInterruptionListeners();
-        publish('idle', null);
-      }
-      return;
-    }
-    if (preparation !== attempt) return;
-    preparation = undefined;
-    moveTo(0, playWhenPrepared);
+    preparation.begin(attempt, shouldPlay);
+    stopRun();
+    publish('preparing', frame);
+    void preparation.wait(
+      attempt,
+      ready,
+      (play) => moveTo(positionMs, play, settleWhenPaused),
+      (play) => {
+        if (frame) moveTo(frame.positionMs, play);
+        else {
+          detachInterruptionListeners();
+          publish('idle', null);
+        }
+      },
+    );
   }
 
   function start() {
@@ -195,21 +184,34 @@ export function createStoryPlayback(
     }
 
     const attempt = new AbortController();
-    preparation = attempt;
-    playWhenPrepared = !isHidden();
-    publish('preparing', null);
-    if (preparation === attempt) void prepareOpening(attempt, prepare);
+    prepareMove(attempt, () => prepare(attempt.signal), !isHidden());
   }
 
   function play() {
     if (isHidden()) return;
-    if (preparation) playWhenPrepared = true;
+    preparation.setPlay(true);
     if (
       frame &&
       (snapshot.status === 'paused' || snapshot.status === 'inspecting')
     ) {
       moveTo((inspectionReturn ?? frame).positionMs, true);
     }
+  }
+
+  function moveToDestination(positionMs: number, settleWhenPaused = false) {
+    if (!frame) return;
+    const shouldPlay = !!run || preparation.wantsToPlay();
+    preparation.cancel();
+    const attempt = new AbortController();
+    const ready = prepareDestination?.(
+      resolveFrame(positionMs).interval,
+      attempt.signal,
+    );
+    if (!ready) {
+      moveTo(positionMs, shouldPlay, settleWhenPaused);
+      return;
+    }
+    prepareMove(attempt, () => ready, shouldPlay, positionMs, settleWhenPaused);
   }
 
   function navigate(direction: 'previous' | 'next') {
@@ -232,7 +234,7 @@ export function createStoryPlayback(
       interval.kind === 'opening'
         ? direction === 'next' && timeline.pages[0]
         : getAdjacentPages(timeline, interval.pageId)?.[direction];
-    if (target) moveTo(target.startMs, !!run, true);
+    if (target) moveToDestination(target.startMs, true);
   }
 
   function getPhotoInspection() {
@@ -281,14 +283,12 @@ export function createStoryPlayback(
     if (snapshot.status === 'exited') return;
     stopRun();
     detachInterruptionListeners();
-    const attempt = preparation;
-    preparation = undefined;
+    preparation.cancel();
     try {
       publish('exited', null);
     } finally {
       stateListeners.clear();
       frameListeners.clear();
-      attempt?.abort();
     }
   }
 
@@ -309,7 +309,7 @@ export function createStoryPlayback(
     play,
     pause,
     seek(positionMs: number, settleWhenPaused = false) {
-      if (frame) moveTo(positionMs, !!run, settleWhenPaused);
+      moveToDestination(positionMs, settleWhenPaused);
     },
     previousPage: () => navigate('previous'),
     nextPage: () => navigate('next'),

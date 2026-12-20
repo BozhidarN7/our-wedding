@@ -32,10 +32,16 @@ function mediaPath(entry) {
 async function run() {
   const [phase, mode, directory] = process.argv.slice(2);
   check(
-    ['enabled', 'disabled', 'rotated', 'reenabled'].includes(phase) &&
+    [
+      'enabled',
+      'initial-disabled',
+      'disabled',
+      'rotated',
+      'reenabled',
+    ].includes(phase) &&
       publicationModes.includes(mode) &&
       directory,
-    'Usage: rehearsal.mjs enabled|disabled|rotated|reenabled fixture|approved <publication-directory>',
+    'Usage: rehearsal.mjs enabled|initial-disabled|disabled|rotated|reenabled fixture|approved <publication-directory>',
   );
   const origin = process.env.OUR_STORY_ORIGIN;
   check(
@@ -136,6 +142,15 @@ async function run() {
     invite === 'a'.repeat(43) ? 'b'.repeat(43) : 'a'.repeat(43),
     false,
   );
+  if (phase === 'initial-disabled') {
+    await gateway(invite, false);
+    await denied(
+      session(origin, invite, signing, Date.now() - 60_000),
+      'Correctly signed session while disabled',
+    );
+    console.log(JSON.stringify({ phase, mode, requests, result: 'pass' }));
+    return;
+  }
   if (phase !== 'enabled') {
     const oldInvite = credential('OUR_STORY_PREVIOUS_INVITE_SECRET');
     const oldSigning = credential('OUR_STORY_PREVIOUS_SESSION_SECRET');
