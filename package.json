@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "prototype:story": "vite --config prototypes/our-story/vite.config.mts",
+    "story:publication": "node tools/our-story/publication.mjs",
     "test": "vitest run",
     "lint": "eslint",
     "prettier:fix": "npx prettier . --write",

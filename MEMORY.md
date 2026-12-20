@@ -1,5 +1,11 @@
 # Project Memory
 
+## Our Story production image delivery — milestone 2
+
+- Implemented the [offline preparation and manifest verification workflow](docs/our-story-production-image-delivery.md#milestone-2--prepare-and-validate-the-publication-asset-set). It reuses 95 reviewed display dimensions and the authored 53 finale strip IDs. The source approval binds each exact cropped input digest. Clean display WebPs are preserved; other inputs are oriented and re-encoded. The publication contains only verified metadata-free WebPs and a deterministic versioned manifest, with fixture keys isolated from approved keys and all output outside Git worktrees.
+- Full fixture preparation produced 148 objects totaling 1,596,234 bytes (95 display, 53 film). Repeated runs generated identical manifests. Lint, typecheck, Next and standalone builds passed, along with 469 Vitest tests (one skipped). The standalone build retains its existing PostCSS warning. Neither build contains the Our Story image outputs.
+- Next milestone is private S3 storage and the production-only OIDC read role. The real approved derivative set, measured payload and publication consent remain open; use the documented fixture procedure for integration.
+
 ## Our Story production image delivery — milestone 1
 
 - Implemented the [access gateway and rollout procedure](docs/our-story-production-image-delivery.md). The secret link exchanges the credential for a host-only signed 24-hour cookie and redirects to the ordinary invitation. The reusable server guard checks the current flag, credential-derived signature, canonical HTTPS host and expiry. The gateway defaults to disabled and production credentials are isolated from previews.
