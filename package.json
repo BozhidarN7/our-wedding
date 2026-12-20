@@ -15,6 +15,7 @@
     "ts:check": "next typegen && tsc --noEmit",
     "prepare": "husky",
     "story:storage": "node tools/our-story/storage.mjs",
+    "story:rehearsal": "node tools/our-story/rehearsal.mjs",
     "story:runtime": "vite build --config prototypes/our-story/production.vite.config.mts",
     "predev": "npm run story:runtime",
     "prebuild": "npm run story:runtime"

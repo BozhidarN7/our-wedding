@@ -1,5 +1,11 @@
 # Project Memory
 
+## Our Story production image delivery — milestone 6, fixture preparation
+
+- Generated and independently verified a 148-object synthetic fixture release (1,596,234 bytes), packed manifest and Frankfurt CloudFormation template in `/private/tmp/our-story-rehearsal.XLoL7K`. The stack template passed `cfn-lint`. Added HTTP and optional Chrome rehearsal diagnostics for full-inventory response integrity, private conditional requests, policy changes, cold playback, direct Chapter 6 and skip behavior. Documented the operator commands and release sequence in the [milestone 6 runbook](docs/our-story-production-image-delivery.md#milestone-6--production-rehearsal-and-publication).
+- Lint, typecheck, production build and 503 Vitest tests (one skipped) passed. The existing Vite PostCSS warning remains. New diagnostic scripts pass syntax checks; live execution is pending. Local HTTPS startup was blocked by the sandbox's loopback listen restriction. No AWS CLI operation, cloud deployment, or real media release was performed.
+- Next, the owner creates the dedicated rehearsal Vercel project and runs the fixture CloudFormation change set manually. Review the change set, provision and verify the fixture bucket and role, configure the separate Production environment and execute the live HTTP/browser checks. Physical iPhone Safari, old-deployment isolation, live rotation/disable, real derivatives and explicit publication approval remain open.
+
 ## Our Story production image delivery — milestone 5
 
 - Integrated the [authorized Next.js album](docs/our-story-production-image-delivery.md#milestone-5--authorized-nextjs-album-integration). The static invitation reveals an entry after the session check. Protected HTML supplies manifest-derived display/film URLs. The existing readers build into two authenticated runtime artifacts outside public assets, included in the Next server file trace. The session guard precedes both HTML and runtime delivery. The active reader returns to Bulgarian feedback on session loss.
