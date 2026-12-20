@@ -1,5 +1,11 @@
 # Project Memory
 
+## Our Story production image delivery — milestone 1
+
+- Implemented the [access gateway and rollout procedure](docs/our-story-production-image-delivery.md). The secret link exchanges the credential for a host-only signed 24-hour cookie and redirects to the ordinary invitation. The reusable server guard checks the current flag, credential-derived signature, canonical HTTPS host and expiry. The gateway defaults to disabled and production credentials are isolated from previews.
+- Lint, typecheck, Next production build and 462 Vitest tests passed (one skipped). Synthetic protected-fixture tests cover session expiry, alteration, rotation, disable/re-enable and generated deployment hostname rejection. A real local HTTPS request confirmed the clean 303 redirect and secure cookie headers. No real media was used.
+- Next milestone is offline derivative preparation and manifest validation. Deployment protection, old pinned deployments, platform query telemetry and actual production configuration require fixture rehearsal before publication.
+
 ## Cinematic controls simplification
 
 - Removed the paused cinematic photo browsing CTA and its inspection panel from both previews, including the reserved layout space and inspection keyboard handling. The manual album is the guest-facing route for lifting individual prints. Authored picture marks, cinematic timing, and chapter navigation remain intact. Updated the [PRD](docs/our-story-prd.md#5-functional-requirements).

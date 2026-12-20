@@ -204,7 +204,7 @@ One purposeful move at a time; soft crossfades, restrained parallax or clean cut
 
 **Resilience:** Slow or failed media yields meaningful fallback or continuation, never trapped loading/turning. Blocked audio, unsupported fullscreen and interruptions preserve usability.
 
-**Privacy:** Keep originals, rough cuts and unapproved assets out of Git, `public/` and public previews. Verify consent and visible details, strip location metadata from published derivatives, secure temporary/final music rights. `noindex` is not access control; restricted access protects route, data and direct media URLs. Audience, delivery, storage and authentication remain open.
+**Privacy:** Keep originals, rough cuts and unapproved assets out of Git, `public/` and public previews. Verify consent and visible details, strip location metadata from published derivatives, secure temporary/final music rights. `noindex` is not access control; restricted access protects route, data and direct media URLs. Guests enter through one shared secret invitation link with a signed, non-renewing 24-hour Secure/HttpOnly session. All restricted data and direct image requests require server authorization. Disabling access and rotating the secret invalidate established sessions. The selected delivery uses private S3 in Frankfurt and same-origin authenticated Next.js media URLs with private ETag revalidation. The [production image delivery plan and progress](our-story-production-image-delivery.md) record the implementation and release checks.
 
 ## 7. Technical Direction
 
