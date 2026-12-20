@@ -32,10 +32,10 @@ function mediaPath(entry) {
 async function run() {
   const [phase, mode, directory] = process.argv.slice(2);
   check(
-    ['enabled', 'disabled', 'rotated'].includes(phase) &&
+    ['enabled', 'disabled', 'rotated', 'reenabled'].includes(phase) &&
       publicationModes.includes(mode) &&
       directory,
-    'Usage: rehearsal.mjs enabled|disabled|rotated fixture|approved <publication-directory>',
+    'Usage: rehearsal.mjs enabled|disabled|rotated|reenabled fixture|approved <publication-directory>',
   );
   const origin = process.env.OUR_STORY_ORIGIN;
   check(
@@ -139,7 +139,13 @@ async function run() {
   if (phase !== 'enabled') {
     const oldInvite = credential('OUR_STORY_PREVIOUS_INVITE_SECRET');
     const oldSigning = credential('OUR_STORY_PREVIOUS_SESSION_SECRET');
-    await gateway(oldInvite, false);
+    if (phase === 'rotated') {
+      check(oldInvite !== invite, 'Invitation secret was not rotated');
+      await gateway(oldInvite, false);
+    } else {
+      check(oldSigning !== signing, 'Session signing secret was not rotated');
+      if (phase === 'disabled') await gateway(oldInvite, false);
+    }
     await denied(
       session(origin, oldInvite, oldSigning, Date.now() - 60_000),
       'Previous session',
@@ -222,11 +228,14 @@ async function run() {
     );
   }
   const head = await request(firstPath, { cookie, method: 'HEAD' });
+  // The Vercel edge can omit Content-Length on a bodyless HEAD response.
+  // If it supplies the header, it must describe the corresponding GET body.
+  const headLength = head.headers.get('content-length');
   check(
     head.status === 200 &&
       head.headers.get('content-type') === first.contentType &&
       head.headers.get('etag') === first.etag &&
-      Number(head.headers.get('content-length')) === first.bytes &&
+      (headLength === null || Number(headLength) === first.bytes) &&
       (await head.arrayBuffer()).byteLength === 0,
     'Authorized HEAD failed',
   );

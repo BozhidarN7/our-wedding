@@ -1,6 +1,7 @@
 /* Optional operator diagnostic. Uses an existing Playwright installation. */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { observe } from './rehearsalBrowserMeasurement.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(
@@ -12,113 +13,10 @@ const invite = process.env.OUR_STORY_INVITE_SECRET;
 const scenario = process.argv[2];
 const mobile = process.argv[3] !== 'desktop';
 
-// Collect aggregate measurements only. No URLs, images, cookies or traces leave
-// the browser. Readiness is sampled from existing DOM images, without fetching
-// alternate derivatives or advancing the playback controller.
-function observe() {
-  const stats = {
-    started: null,
-    completed: null,
-    firstDecoded: null,
-    longestMissingMs: 0,
-    missingSamples: 0,
-    failedSamples: 0,
-    stripImages: 0,
-    allStripsReadyMs: null,
-    proposalStarted: null,
-    stripRows: [],
-    intervalCount: 0,
-  };
-  const intervals = new Set();
-  let missingSince = null;
-  let firstImage = null;
-  window.storyMeasurement = { stats, stop: () => clearInterval(timer) };
-  performance.setResourceTimingBufferSize(4000);
-  const timer = setInterval(() => {
-    const root = document.querySelector('[data-story-opening]');
-    const status = root?.getAttribute('data-story-status');
-    const now = performance.now();
-    if (status === 'playing' || status === 'turning') {
-      stats.started ??= now;
-    }
-    if (stats.started === null || stats.completed !== null) return;
-    if (status === 'completed') stats.completed = now;
-    const interval = root?.getAttribute('data-story-interval');
-    if (interval) intervals.add(interval);
-    stats.intervalCount = intervals.size;
-    const images = [
-      ...root.querySelectorAll('img[src*="/our-story/media/"]'),
-    ].filter((img) => !img.src.includes('/film/'));
-    const visible = images.filter((img) => {
-      if (img.hidden) return true;
-      if (!img.getClientRects().length) return false;
-      for (
-        let element = img;
-        element && element !== root;
-        element = element.parentElement
-      ) {
-        const style = getComputedStyle(element);
-        if (style.visibility === 'hidden' || Number(style.opacity) < 0.05)
-          return false;
-      }
-      return true;
-    });
-    const failed = visible.some(
-      (img) => img.hidden || (img.complete && !img.naturalWidth),
-    );
-    const missing = visible.some(
-      (img) => !img.complete || !img.naturalWidth || img.hidden,
-    );
-    if (failed) stats.failedSamples++;
-    if (missing) {
-      stats.missingSamples++;
-      missingSince ??= now;
-      stats.longestMissingMs = Math.max(
-        stats.longestMissingMs,
-        now - missingSince + 100,
-      );
-    } else missingSince = null;
-    if (!firstImage) {
-      firstImage = visible.find((img) => img.complete && img.naturalWidth);
-      firstImage?.decode().then(
-        () => {
-          stats.firstDecoded = performance.now();
-        },
-        () => {},
-      );
-    }
-    const proposal = root.querySelector('[data-story-proposal-stage]');
-    if (proposal) stats.proposalStarted ??= now;
-    const strips = [
-      ...root.querySelectorAll('[data-direction] img[src*="/film/"]'),
-    ];
-    stats.stripImages = Math.max(stats.stripImages, strips.length);
-    if (
-      strips.length === 53 &&
-      strips.every((img) => img.complete && img.naturalWidth)
-    ) {
-      stats.allStripsReadyMs ??= now;
-    }
-    const rows = [...root.querySelectorAll('[data-direction]')];
-    rows.forEach((row, index) => {
-      const frames = [...row.querySelectorAll('img[src*="/film/"]')];
-      if (!frames.length) return;
-      const sample = (stats.stripRows[index] ??= {
-        frames: frames.length,
-        readyMs: null,
-        revealedMs: null,
-      });
-      if (frames.every((img) => img.complete && img.naturalWidth))
-        sample.readyMs ??= now;
-      if (Number(getComputedStyle(row).opacity) > 0) sample.revealedMs ??= now;
-    });
-  }, 100);
-}
-
 async function run() {
   assert(
-    ['skip', 'skip-authorized', 'full', 'finale'].includes(scenario),
-    'Use skip, skip-authorized, full or finale',
+    ['skip', 'skip-authorized', 'opening', 'full', 'finale'].includes(scenario),
+    'Use skip, skip-authorized, opening, full or finale',
   );
   assert(
     origin?.startsWith('https://') && new URL(origin).origin === origin,
@@ -228,6 +126,15 @@ async function run() {
     await page.evaluate(observe);
     const clickTime = await page.evaluate(() => performance.now());
     await page.getByRole('button', { name: 'Преживей историята' }).click();
+    if (scenario === 'opening') {
+      await page.waitForFunction(() => window.storyMeasurement.stats.openingNoteDecoded !== null);
+      const metrics = await page.evaluate(() => {
+        window.storyMeasurement.stop();
+        return window.storyMeasurement.stats;
+      });
+      console.log(JSON.stringify({ scenario, mobile, clickTime, requests, failed, ...metrics }));
+      return;
+    }
     let finaleClick = null;
     if (scenario === 'finale') {
       const jump = page.getByRole('button', {
@@ -286,6 +193,9 @@ async function run() {
     assert.equal(failed, 0, 'Media requests failed');
     assert(metrics.firstDecoded !== null, 'No decoded photo observed');
     assert(metrics.allStripsReadyMs !== null, 'No complete filmstrip observed');
+    await page.getByRole('button', { name: 'Отначало', exact: true }).click();
+    await page.locator('[data-story-status="playing"], [data-story-status="turning"]').waitFor();
+    console.log(JSON.stringify({ scenario, mobile, replay: 'pass' }));
   } finally {
     await browser.close();
   }
