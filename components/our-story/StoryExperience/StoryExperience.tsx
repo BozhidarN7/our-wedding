@@ -1,5 +1,6 @@
 import { Button } from '@ui-sdk/react/button';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useStoryExperienceFocus } from './useStoryExperienceFocus';
 import {
   type StoryExperienceSessionOptions,
   useStoryExperienceSession,
@@ -75,7 +76,6 @@ export function StoryExperience({
     initiallyManual ? null : undefined,
   );
   const [exit, setExit] = useState<AlbumExit>();
-  const immersive = !!(opticalStage || travelStage || homeStage);
   const active = !!interval;
   const playing = status === 'playing' || status === 'turning';
   const completed = status === 'completed';
@@ -86,19 +86,11 @@ export function StoryExperience({
     ({ id }) => id === interval?.chapterId,
   );
   const atClosing = interval?.kind === 'page-turn' && !interval.toPageId;
-  const startButton = useRef<HTMLButtonElement>(null);
-  const browseButton = useRef<HTMLButtonElement>(null);
-  const playButton = useRef<HTMLButtonElement>(null);
-  const focusTarget = useRef<React.RefObject<HTMLButtonElement | null>>(null);
-
-  useLayoutEffect(() => {
-    if (exit) return;
-    focusTarget.current?.current?.focus({ preventScroll: true });
-    focusTarget.current = null;
-  }, [active, browsing, exit]);
+  const { startButton, browseButton, playButton, focusTargetRef } =
+    useStoryExperienceFocus(active, browsing, exit);
 
   function close() {
-    focusTarget.current = startButton;
+    focusTargetRef.current = startButton;
     reset();
   }
 
@@ -114,7 +106,7 @@ export function StoryExperience({
         initialChapterId={options.initialChapterId}
         initialCoverBounds={browsing ?? undefined}
         onExit={() => {
-          focusTarget.current = browseButton;
+          focusTargetRef.current = browseButton;
           setBrowsing(undefined);
         }}
       />
@@ -133,10 +125,10 @@ export function StoryExperience({
     </p>
   );
 
-  const quietPicture = book.previewOpening || immersive;
   const hideStatus =
     status === 'preparing' ||
-    quietPicture ||
+    book.previewOpening ||
+    !!(opticalStage || travelStage || homeStage) ||
     (pageNumber && (atClosing || (!pausedMessage && !completed)));
   return (
     <main
@@ -287,7 +279,7 @@ export function StoryExperience({
                 disabled={status === 'preparing'}
                 focusableWhenDisabled
                 onClick={() => {
-                  focusTarget.current = playButton;
+                  focusTargetRef.current = playButton;
                   playback.start();
                 }}
               >

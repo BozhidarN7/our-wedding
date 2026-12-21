@@ -1,5 +1,10 @@
 # Project Memory
 
+## Reader lint cleanup
+
+- Extracted reader focus restoration and playback photo-inspection resolution into dedicated modules. Both previously over-limit files now pass the 300-line ESLint rule (300 for StoryExperience and 292 for playbackController), with the existing logic retained.
+- Verified full lint, typecheck, production build and all 511 active tests (one skipped). No browser or deployment check was performed for this refactor. Next, continue the pending physical iPhone return-transition review.
+
 ## Mobile return to the invitation
 
 - Following a reported jump in Chrome on iPhone, narrow and coarse-pointer layouts now shrink the actual book into the shared miniature in the reader before navigating. The temporary landing disables the second document transition. Desktop retains the native shared transition and reduced motion navigates directly.
