@@ -17,7 +17,7 @@ export default defineConfig({
     sourcemap: false,
     rolldownOptions: { output: { codeSplitting: false } },
     lib: {
-      entry: fileURLToPath(new URL('./production.tsx', import.meta.url)),
+      entry: fileURLToPath(new URL('./runtime.tsx', import.meta.url)),
       formats: ['es'],
       fileName: () => 'story.js',
       cssFileName: 'story',

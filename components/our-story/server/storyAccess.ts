@@ -12,6 +12,25 @@ function isCredential(value: string | undefined | null): value is string {
   return value?.length === 43 && credentialPattern.test(value);
 }
 
+export function isLocalStoryDevelopment() {
+  if (
+    process.env.NODE_ENV !== 'development' ||
+    process.env.VERCEL !== undefined ||
+    process.env.VERCEL_ENV !== undefined
+  )
+    return false;
+  try {
+    const origin = new URL(process.env.OUR_STORY_ORIGIN ?? '');
+    return (
+      origin.protocol === 'https:' &&
+      origin.origin === process.env.OUR_STORY_ORIGIN &&
+      ['localhost', '127.0.0.1', '[::1]'].includes(origin.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function accessConfig() {
   if (process.env.OUR_STORY_ENABLED !== 'true') return;
 
@@ -33,13 +52,11 @@ function accessConfig() {
 
     const production =
       process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production';
-    const localFixture =
-      process.env.NODE_ENV === 'development' &&
-      process.env.VERCEL === undefined &&
-      process.env.VERCEL_ENV === undefined &&
-      process.env.OUR_STORY_LOCAL_FIXTURE === 'true' &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-    if (!production && !localFixture) return;
+    const local =
+      isLocalStoryDevelopment() &&
+      (process.env.OUR_STORY_LOCAL_FIXTURE === 'true' ||
+        process.env.OUR_STORY_LOCAL_REVIEW === 'true');
+    if (!production && !local) return;
 
     // Rotating either secret invalidates every session. Include the origin to
     // bind the signing key to the intended invitation domain.

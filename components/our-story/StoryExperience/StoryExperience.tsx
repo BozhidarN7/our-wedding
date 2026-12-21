@@ -1,17 +1,18 @@
 import { Button } from '@ui-sdk/react/button';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
-  type OpeningPreviewSessionOptions,
-  useOpeningPreviewSession,
-} from './useOpeningPreviewSession';
-import styles from './OpeningPreview.module.css';
-import { handlePreviewKeys } from './handlePreviewKeys';
+  type StoryExperienceSessionOptions,
+  useStoryExperienceSession,
+} from './useStoryExperienceSession';
+import { StorySoundControl } from './StorySoundControl';
+import styles from './StoryExperience.module.css';
+import { handleStoryKeys } from './handleStoryKeys';
+import { StoryCoverEntrance } from './StoryCoverEntrance';
 import {
   type AlbumExit,
   StoryAlbumExit,
   getAlbumExit,
 } from '@/components/our-story/StoryAlbumExit';
-import { StoryCoverEntrance } from '@/prototypes/our-story/OpeningPreview/StoryCoverEntrance';
 import { StoryHomeStage } from '@/components/our-story/StoryHomeStage';
 import { StoryTravelStage } from '@/components/our-story/StoryTravelStage';
 import { cinematicOpeningFixture } from '@/components/our-story/openingAlbumFixture';
@@ -30,18 +31,20 @@ import {
   getTotalDuration,
 } from '@/components/our-story/timeline';
 
-type OpeningPreviewProps = Omit<OpeningPreviewSessionOptions, 'album'> & {
-  album?: OpeningPreviewSessionOptions['album'];
+type StoryExperienceProps = Omit<StoryExperienceSessionOptions, 'album'> & {
+  album?: StoryExperienceSessionOptions['album'];
   firstChapterNumber?: number;
   guestLabel?: string;
+  initiallyManual?: boolean;
 };
 
-export function OpeningPreview({
+export function StoryExperience({
   album = cinematicOpeningFixture,
   firstChapterNumber = 1,
   guestLabel,
+  initiallyManual = false,
   ...options
-}: OpeningPreviewProps) {
+}: StoryExperienceProps) {
   const {
     playback,
     atmosphere,
@@ -59,7 +62,7 @@ export function OpeningPreview({
     homeStage,
     paperStage: handoff,
     pausedMessage,
-  } = useOpeningPreviewSession({ album, ...options });
+  } = useStoryExperienceSession({ album, ...options });
   const chapterCount = album.chapters.length;
   const previewLabel =
     guestLabel ??
@@ -67,7 +70,9 @@ export function OpeningPreview({
       ? `Глава ${firstChapterNumber} · Локален преглед`
       : `Глави ${firstChapterNumber}–${firstChapterNumber + chapterCount - 1} · Локален преглед`);
   const runtimeSeconds = Math.round(getTotalDuration(timeline) / 1000);
-  const [browsing, setBrowsing] = useState<DOMRectReadOnly | null>();
+  const [browsing, setBrowsing] = useState<DOMRectReadOnly | null | undefined>(
+    initiallyManual ? null : undefined,
+  );
   const [exit, setExit] = useState<AlbumExit>();
   const immersive = !!(opticalStage || travelStage || homeStage);
   const active = !!interval;
@@ -105,6 +110,7 @@ export function OpeningPreview({
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={options.resolveLocalImage}
         initiallyOpen
+        initialChapterId={options.initialChapterId}
         initialCoverBounds={browsing ?? undefined}
         onExit={() => {
           focusTarget.current = browseButton;
@@ -115,14 +121,10 @@ export function OpeningPreview({
   }
 
   const soundControl = options.resolveScore && (
-    <Button
-      className={`${readerStyles.control} ${styles.music}`}
-      aria-label="Музика"
-      aria-pressed={musicStatus === 'enabled'}
-      onClick={music.toggle}
-    >
-      Музика: {musicStatus === 'enabled' ? 'вкл.' : 'изкл.'}
-    </Button>
+    <StorySoundControl
+      enabled={musicStatus === 'enabled'}
+      onToggle={music.toggle}
+    />
   );
   const musicHint = musicMessage && (
     <p className={styles.musicHint} role="status">
@@ -142,14 +144,14 @@ export function OpeningPreview({
       data-story-status={status}
       data-story-interval={interval?.id}
       onKeyDown={(event) => {
-        if (active && !exit) handlePreviewKeys(event, playback, close);
+        if (active && !exit) handleStoryKeys(event, playback, close);
       }}
     >
       {atmosphere && <StoryAtmosphere {...atmosphere} />}
       <header className={readerStyles.masthead}>
         <p>{album.cover.names}</p>
         <p>{previewLabel}</p>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- shared standalone reader uses document navigation */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- protected reader uses document navigation */}
         {guestLabel && <a href="/">Обратно към поканата</a>}
       </header>
       <StoryCoverEntrance book={book} previewLabel={previewLabel} />

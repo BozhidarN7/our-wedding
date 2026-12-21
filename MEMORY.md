@@ -1,5 +1,31 @@
 # Project Memory
 
+## Our Story — production maintenance guidance
+
+- Updated [AGENTS.md](AGENTS.md#our-story--production-maintenance) for the released feature. Current authored content and regression tests guide maintenance, while the PRD, design and relevant editorial records guide approved changes. Retained the local review commands, architecture, privacy rules and authorized media-release workflow. Verification now follows the affected behavior without requiring historical milestone sign-off.
+- Checked the guidance against the current package scripts, README and production verification record. Documentation-only change. Next, maintain the live album through scoped requests and verify affected behavior using the protected production reader locally.
+
+## Our Story — agent command guidance
+
+- Added a command map to [AGENTS.md](AGENTS.md#development-and-media-release-commands) explaining ordinary local development, authenticated runtime lifecycle hooks, offline publication preparation, AWS storage operations, and deployment diagnostics. README links the production commands to the existing release runbook. The actual scripts and runbook were checked against this guidance. Next, continue using `npm run dev` for reader work and the runbook for scoped production media releases.
+
+## Our Story — automatic local development
+
+- `npm run dev` now invokes the private real-photo launcher directly after building the authenticated runtime. With the complete local photo set present it prepares all 148 display/film variants, binds Next to HTTPS loopback, and prints a fresh disposable access link. The existing chapter shortcuts remain available after the signed session is established. Incomplete photo sets, explicit opt-out, explicit non-loopback hosts and configured synthetic fixture mode retain ordinary Next development. The redundant `story:dev` alias has since been removed from `package.json`. README, PRD and the [local review runbook](docs/our-story-production-image-delivery.md#local-development-with-real-photographs) describe the normal command.
+- Verified lint, typecheck and all 506 active tests (one skipped). The unmodified normal command prepared 148 variants and started on port 3000. Chrome followed the disposable access link, found the story entry on the invitation, decoded the manual Chapter 5 photo and played cinematic Chapter 3. Next reported zero compilation issues. The opt-out command started on port 3001 and returned 200 for the invitation and 404 for story session access. No deployment or production configuration changes. Next, continue story development with `npm run dev` and use the printed local access link.
+
+## Our Story — production reader consolidation
+
+- Retired the standalone Vite prototype and obsolete composition demo. The single protected runtime, composed six-chapter album, fonts and regression tests now live under `components/our-story/`; the historical partial albums are test fixtures only. The production album's 239.260-second authored cut and complete image inventory are covered by existing regression tests. The Vite build remains solely for the authenticated Next runtime.
+- Added `npm run story:dev` to prepare all 148 display/film variants from the 95 ignored local review WebPs with production image preparation, a private temporary `review` manifest and disposable credentials. It runs the actual HTTPS Next guest routes on loopback. `?chapter=1–6` starts from the requested cinematic chapter and `?manual&chapter=1–6` opens that manual chapter. The complete album remains available. Review mode requires explicit local development outside Vercel and the signed session; production rejects review manifests and ignores the shortcuts. Updated README, PRD and the [production delivery runbook](docs/our-story-production-image-delivery.md#local-development-with-real-photographs).
+- Verified lint, typecheck, runtime and production builds, and 506 passing tests (one skipped). Chrome confirmed the real-photo Chapter 5 manual shortcut, Chapter 6 cinema with 54 decoded protected images during recap, and 404 for signed-out HTML, runtime and image requests. Next reported zero compilation issues. The production file trace contains both protected artifacts and 41 public static files contained zero sampled private story markers. Local generated variants were removed on shutdown. Existing Vite PostCSS source warning remains. No release or cloud configuration changed. Next, use `npm run story:dev` for ongoing editorial and playback refinements; physical-device verification of this consolidation is still open.
+
+## Our Story production image delivery — milestone 6 production verified
+
+- The owner deployed the corrective production revision. The live protected runtime matched the locally built runtime byte-for-byte, and the final approved HTTPS diagnostic passed all 338 requests, validating the exact 148 images, 11,965,996 bytes, conditional responses and protected session boundaries. Fresh authorized and ordinary invitation visits requested zero album resources.
+- Final live Chrome cold runs on the approved photographs completed in 239.292 s mobile and 239.295 s desktop; the direct Chapter 6 mobile run buffered for 23.086 s at 1.6 Mbit/s then completed in 35.201 s. All three reported zero sampled unavailable images, zero failed/cancelled requests, all 53 filmstrip variants and successful replay. Mobile and desktop interactions passed all six manual chapter photo lifts/focus return, chapter navigation, endpaper, session loss and the browser-injected 503 fallback. The physical iPhone rehearsal and remaining AWS/Preview checks were reported complete by the owner. Actual approved production Chrome measurements are recorded in the runbook.
+- Retained an owner-only private rollback copy of the exact approved input record, publication, manifest and generated infrastructure template outside Git at `/Users/bozhidarn/Documents/projects/Our Wedding/Our Story Production Release`. The `release-verification.json` records the tested source revision `5560a35`, matching deployed runtime hash, manifest version and aggregate checks without credentials. Production image-delivery acceptance is satisfied and the invitation link is ready for authorized guest distribution. The separate synthetic rehearsal project is still enabled and can be disabled by the owner; it has no approved production media.
+
 ## Our Story production image delivery — approved playback follow-up
 
 - The owner confirmed production role, deployment protection and enabled release. Live HTTPS passed 338 requests verifying all 148 approved object hashes and validators, with exactly 11,965,996 bytes. Real-photo continuous Chrome playback completed in 239.205 s mobile and 239.201 s desktop, all 53 strips and zero failed requests, and replay passed. The cold direct Chapter 6 mobile test exposed 15.9 s sampled image-readiness gaps and late strips; the user was advised to hold distribution. Cold opening note decode was approximately 2 s after activation.
@@ -282,6 +308,6 @@ The following entries record the previous editorial direction and its verificati
 
 ## Next Task
 
-Screen the silent Chapter 5 kitchen edit, bedroom hold and both page turns with the couple on a phone. Confirm framing and privacy before picture lock.
+Our Story is released and in production maintenance. Use the current maintenance guidance in AGENTS.md for the next requested refinement or bug fix; the production runbook records the verified release and operational procedures.
 
 After meaningful work, update this file with what was completed and verified, what remains open, and one concrete next task. Put durable changes to feature requirements in the PRD and editorial changes in the story plan. Do not store a conversation transcript, credentials, private links, or raw media here.

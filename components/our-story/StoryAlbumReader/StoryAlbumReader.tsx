@@ -37,6 +37,7 @@ type StoryAlbumReaderProps = {
   invitationHref?: string;
   firstChapterNumber?: number;
   initiallyOpen?: boolean;
+  initialChapterId?: string;
   initialCoverBounds?: DOMRectReadOnly;
   onExit?: () => void;
   resolveLocalImage?: StoryImageResolver;
@@ -48,13 +49,22 @@ export function StoryAlbumReader({
   invitationHref,
   firstChapterNumber = 1,
   initiallyOpen = false,
+  initialChapterId,
   initialCoverBounds,
   onExit,
   resolveLocalImage,
 }: StoryAlbumReaderProps) {
+  const pages = getReaderPages(album, firstChapterNumber);
   const [reading, setReading] = useState<Reading | null>(
     initiallyOpen
-      ? { index: 0, step: null, opening: initialCoverBounds }
+      ? {
+          index: Math.max(
+            0,
+            pages.findIndex((page) => page.chapterId === initialChapterId),
+          ),
+          step: null,
+          opening: initialCoverBounds,
+        }
       : null,
   );
   const [exit, setExit] = useState<AlbumExit>();
@@ -65,7 +75,6 @@ export function StoryAlbumReader({
   const firstPageTitleId = `${titleId}-left`;
   const positionId = `${id}-position`;
 
-  const pages = getReaderPages(album, firstChapterNumber);
   const { spreads, spread, index, nextSpread } = getReaderPosition(
     pages,
     wide,

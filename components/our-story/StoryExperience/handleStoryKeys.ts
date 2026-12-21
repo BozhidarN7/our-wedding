@@ -2,7 +2,7 @@ import { isComposing } from '@ui-sdk/core';
 import type { KeyboardEvent } from 'react';
 import type { StoryPlayback } from '@/components/our-story/playbackController';
 
-export function handlePreviewKeys(
+export function handleStoryKeys(
   event: KeyboardEvent<HTMLElement>,
   playback: StoryPlayback,
   close: () => void,

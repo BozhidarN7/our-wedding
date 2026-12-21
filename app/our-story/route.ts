@@ -47,8 +47,15 @@ export function GET(request: NextRequest) {
         images[entry.assetId].filmSrc =
           `/our-story/media/${entry.assetId}/film/${entry.sha256}`;
     }
+    const chapter = request.nextUrl.searchParams.get('chapter') ?? '';
     const config = JSON.stringify({
       images,
+      ...(manifest.mode === 'review' && {
+        localReview: {
+          chapter: /^[1-6]$/.test(chapter) ? Number(chapter) : undefined,
+          manual: request.nextUrl.searchParams.has('manual'),
+        },
+      }),
       fixture: manifest.mode === 'fixture',
       remainingMs: Math.max(
         0,

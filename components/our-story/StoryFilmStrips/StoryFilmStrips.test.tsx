@@ -7,11 +7,11 @@ import {
   proposalPhotoId,
   proposalRecapIds,
 } from '@/components/our-story/proposalChapter';
-import { chapterPageReview } from '@/prototypes/our-story/chapterPageReview';
-import { completeReviewAlbum } from '@/prototypes/our-story/proposalReviewAlbum';
+import { composeStoryAlbum } from '@/components/our-story/composeStoryAlbum';
+import { completeStoryAlbum } from '@/components/our-story/storyAlbum';
 
 it('uses each remaining photograph once, including the two reserves', () => {
-  const prior = chapterPageReview(completeReviewAlbum)
+  const prior = composeStoryAlbum(completeStoryAlbum)
     .chapters.slice(0, 5)
     .flatMap((chapter) =>
       chapter.pages.flatMap((page) =>

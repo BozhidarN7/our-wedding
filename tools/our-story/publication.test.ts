@@ -16,12 +16,12 @@ import { inspectWebp, prepareDisplay } from './publicationImages.mjs';
 import { publicationInventory } from './publicationInventory.mjs';
 import { verifyPublication } from './publicationManifest.mjs';
 import { storageTemplate } from '@/infra/aws/our-story.mjs';
-import { chapterPageReview } from '@/prototypes/our-story/chapterPageReview';
-import { completeReviewAlbum } from '@/prototypes/our-story/proposalReviewAlbum';
+import { composeStoryAlbum } from '@/components/our-story/composeStoryAlbum';
+import { completeStoryAlbum } from '@/components/our-story/storyAlbum';
 import { proposalRows } from '@/components/our-story/proposalFilm';
 
 it('covers every picture in the complete authored album and every finale strip', () => {
-  const ids = chapterPageReview(completeReviewAlbum)
+  const ids = composeStoryAlbum(completeStoryAlbum)
     .assets.filter(({ kind }) => kind !== 'audio')
     .map(({ id }) => id);
   const stripIds = proposalRows.flatMap(({ photos }) => photos);

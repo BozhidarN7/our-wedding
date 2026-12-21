@@ -9,27 +9,30 @@ import {
 import { createAgent } from '@ui-sdk/react/agent';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { chapterPageReview } from '../chapterPageReview';
+import { composeStoryAlbum } from '../composeStoryAlbum';
 import {
   adventuresReviewAlbum,
   reviewThroughAdventures,
-} from '../adventuresReviewAlbum';
+} from '../fixtures/adventuresReviewAlbum';
 import {
   homeReviewAlbum,
   reviewThroughHome,
   travelToHomeReview,
-} from '../homeReviewAlbum';
+} from '../fixtures/homeReviewAlbum';
+import { completeStoryAlbum } from '../storyAlbum';
 import {
-  completeReviewAlbum,
   homeToProposalReview,
   proposalReviewAlbum,
-} from '../proposalReviewAlbum';
+} from '../fixtures/proposalReviewAlbum';
 import {
   consecutiveReviewAlbum,
   reunionReviewAlbum,
-} from '../reunionReviewAlbum';
-import { reviewThroughTravel, travelReviewAlbum } from '../travelReviewAlbum';
-import { OpeningPreview } from './OpeningPreview';
+} from '../fixtures/reunionReviewAlbum';
+import {
+  reviewThroughTravel,
+  travelReviewAlbum,
+} from '../fixtures/travelReviewAlbum';
+import { StoryExperience } from './StoryExperience';
 import {
   april,
   devin,
@@ -251,7 +254,7 @@ function viewport(desktop: boolean, reducedMotion = true) {
 }
 
 function renderPreview(
-  props: Omit<ComponentProps<typeof OpeningPreview>, 'clock'> = {},
+  props: Omit<ComponentProps<typeof StoryExperience>, 'clock'> = {},
 ) {
   let now = 5000;
   const frames = new Set<() => void>();
@@ -262,7 +265,7 @@ function renderPreview(
       return () => frames.delete(callback);
     },
   };
-  render(<OpeningPreview {...props} clock={clock} />);
+  render(<StoryExperience {...props} clock={clock} />);
   return (elapsedMs: number) => {
     now += elapsedMs;
     act(() => {
@@ -322,7 +325,7 @@ it.each(isolatedChapters)(
 
 it('uses the same archive in the combined guest cut with a single closing turn and no standalone text or date cards', () => {
   const archive = new Set(archiveByChapter.flat());
-  const album: StoryAlbum = completeReviewAlbum;
+  const album: StoryAlbum = completeStoryAlbum;
   expect(
     new Set(
       album.assets.filter(({ kind }) => kind !== 'audio').map(({ id }) => id),
@@ -819,7 +822,7 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
     reviewThroughAdventures,
     reviewThroughTravel,
     reviewThroughHome,
-    completeReviewAlbum,
+    completeStoryAlbum,
   ];
   for (const [index, album] of albums.entries()) {
     const timeline = compileTimeline(album);
@@ -862,9 +865,9 @@ it('compiles exact combined chapter ranges and the cue, counting only turns with
 
 it('keeps populated desktop cinematic sides through all settled beats without exposing future photos', () => {
   viewport(true, false);
-  const advance = renderPreview({ album: completeReviewAlbum });
+  const advance = renderPreview({ album: completeStoryAlbum });
   const timeline = compileTimeline(
-    projectAdventuresFilm(projectTravelFilm(completeReviewAlbum)),
+    projectAdventuresFilm(projectTravelFilm(completeStoryAlbum)),
   );
   const seen = new Set<string | null>();
   click(start);
@@ -966,7 +969,7 @@ it('keeps populated desktop cinematic sides through all settled beats without ex
       expect(page().dataset.beat).toBe(interval.id);
       for (const asset of right) seen.add(asset);
       if (['c03', 'c05'].includes(interval.chapterId)) {
-        const activeBeat = completeReviewAlbum.chapters
+        const activeBeat = completeStoryAlbum.chapters
           .find(({ id }) => id === interval.chapterId)
           ?.pages[0].beats.find(({ id }) => id === interval.id);
         for (const asset of left) {
@@ -1005,7 +1008,7 @@ it.each([false, true])(
   (desktop) => {
     viewport(desktop);
     const title = travelReviewAlbum.chapters[0].title;
-    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
     click(browse);
     click(`Отначало: ${title}`);
     const prints = () =>
@@ -1050,7 +1053,7 @@ it.each([false, true])(
   'reads the four home spreads through to the proposal and back (desktop: %s)',
   (desktop) => {
     viewport(desktop);
-    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
     click(browse);
     click('Отначало: Нашият дом');
     const pages = () =>
@@ -1122,7 +1125,7 @@ it('turns from the actual travel chapter into home and back with pause preserved
 
 it('turns from home through all 40 unique reprises, then holds the proposal and closes on the wedding countdown', () => {
   viewport(true, false);
-  const album = completeReviewAlbum;
+  const album = completeStoryAlbum;
   const advance = renderPreview({ album });
   click(start);
   advance(188_900);
@@ -1223,7 +1226,7 @@ it('browses Chapter 6 manually and opens the same countdown from the proposal', 
 });
 
 it('preserves all 14 first-memory shots, 13 inspection positions, and the later chapter starts', () => {
-  const standalone = compileTimeline(chapterPageReview(openingAlbumFixture));
+  const standalone = compileTimeline(composeStoryAlbum(openingAlbumFixture));
   expect(getTotalDuration(standalone)).toBe(32_400);
   expect(
     standalone.intervals.map(({ id, startMs, endMs }) => [id, startMs, endMs]),
@@ -1244,7 +1247,7 @@ it('preserves all 14 first-memory shots, 13 inspection positions, and the later 
     ]),
   ).toEqual(inspectionPositions);
 
-  const timeline = compileTimeline(chapterPageReview(completeReviewAlbum));
+  const timeline = compileTimeline(composeStoryAlbum(completeStoryAlbum));
   expect(getTotalDuration(timeline)).toBe(239_260);
   expect(
     timeline.audioCues.map(({ cue, positionMs }) => [cue.id, positionMs]),
@@ -1270,7 +1273,7 @@ it('preserves all 14 first-memory shots, 13 inspection positions, and the later 
 it('settles the cover before the theater handoff and follows the paused position', () => {
   viewport(true, false);
   const advance = renderPreview({
-    album: chapterPageReview(openingAlbumFixture),
+    album: composeStoryAlbum(openingAlbumFixture),
   });
   click(start);
   const spread = book();
@@ -1323,7 +1326,7 @@ it.each([
   (_, desktop, reducedMotion) => {
     viewport(desktop, reducedMotion);
     const advance = renderPreview({
-      album: chapterPageReview(openingAlbumFixture),
+      album: composeStoryAlbum(openingAlbumFixture),
     });
     click(start);
     advance(1399);
@@ -1373,7 +1376,7 @@ it.each([
 it('opens the two creases in order, holds on pause and lifts the same note off the portrait', () => {
   viewport(true, false);
   const advance = renderPreview({
-    album: chapterPageReview(openingAlbumFixture),
+    album: composeStoryAlbum(openingAlbumFixture),
     resolveLocalImage,
   });
   click(start);
@@ -1405,7 +1408,7 @@ it('opens the two creases in order, holds on pause and lifts the same note off t
 it('times the four captions independently from the picture cuts', () => {
   viewport(false, false);
   const advance = renderPreview({
-    album: chapterPageReview(openingAlbumFixture),
+    album: composeStoryAlbum(openingAlbumFixture),
   });
   const { note, birthdays, surprises, holidays } = firstMemoriesCaptions;
   click(start);
@@ -1463,7 +1466,7 @@ it('matches forward playback when seeking, freezes the candle move, and cuts to 
   viewport(false, false);
   const createPlayback = vi.spyOn(playbackController, 'createStoryPlayback');
   const advance = renderPreview({
-    album: chapterPageReview(openingAlbumFixture),
+    album: composeStoryAlbum(openingAlbumFixture),
     resolveLocalImage,
   });
   const playback = createPlayback.mock.results[0]!.value as ReturnType<
@@ -1528,7 +1531,7 @@ it.each([false, true])(
   'holds the final mirror through the April turn, then restarts from the chapter dash (reduced motion: %s)',
   async (reducedMotion) => {
     viewport(true, reducedMotion);
-    const album = chapterPageReview(completeReviewAlbum);
+    const album = composeStoryAlbum(completeStoryAlbum);
     const advance = renderPreview({ album, resolveLocalImage });
     const progress = () =>
       within(screen.getByRole('list', { name: 'Глави на албума' }));
@@ -1586,7 +1589,7 @@ it.each([true, false])(
   'turns the eight reunion spreads into Chapter 3 and back (desktop: %s)',
   async (desktop) => {
     viewport(desktop);
-    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
     click(browse);
     const agent = createAgent();
     await act(async () => {
@@ -1651,7 +1654,7 @@ it.each([true, false])(
   'turns through all 32 adventure prints once and returns from the flight window (desktop: %s)',
   (desktop) => {
     viewport(desktop);
-    renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+    renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
     click(browse);
     click('Отначало: Приключения');
     const printed: string[] = [];
@@ -1694,7 +1697,7 @@ it.each([true, false])(
 
 it('preserves a paused boardwalk frame and holds the platform until the Chapter 3 cut', () => {
   viewport(false, false);
-  const album = chapterPageReview(completeReviewAlbum);
+  const album = composeStoryAlbum(completeStoryAlbum);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   const advance = renderPreview({ album, resolveLocalImage });
   const playback = create.mock.results[0].value;
@@ -1721,7 +1724,7 @@ it('preserves a paused boardwalk frame and holds the platform until the Chapter 
 
 it('turns five complete spreads, returns from April and restarts at the note', () => {
   viewport(false);
-  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
   click(browse);
   expect(screen.getByRole('blockquote').textContent).toBe('Здравей\nС.');
   const prints = () =>
@@ -1767,7 +1770,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
 it('holds the final mirror until replay', () => {
   viewport(false);
   const advance = renderPreview({
-    album: chapterPageReview(openingAlbumFixture),
+    album: composeStoryAlbum(openingAlbumFixture),
   });
   click(start);
   advance(32_400);
@@ -1826,7 +1829,7 @@ it('seeks to every Adventures sub-shot, preserves an ordinary pause', () => {
 it('turns the winter picture onto the flight window and cuts to Paris', () => {
   viewport(false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
-  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
   const playback = create.mock.results[0].value;
   click(start);
   click('Пауза');
@@ -1858,7 +1861,7 @@ it('preserves a paused Como crop and a turning alpine leaf', () => {
   viewport(false, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   const advance = renderPreview({
-    album: chapterPageReview(completeReviewAlbum),
+    album: composeStoryAlbum(completeStoryAlbum),
     resolveLocalImage,
   });
   const playback = create.mock.results[0].value;
@@ -1881,7 +1884,7 @@ it('preserves a paused Como crop and a turning alpine leaf', () => {
 it('cuts between single rooms and omits the underleaf with reduced motion', () => {
   viewport(false, true);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
-  renderPreview({ album: chapterPageReview(completeReviewAlbum) });
+  renderPreview({ album: composeStoryAlbum(completeStoryAlbum) });
   const playback = create.mock.results[0].value;
   click(start);
   act(() => playback.seek(187700));
@@ -1903,7 +1906,7 @@ it.each([
     viewport(true, false);
     const create = vi.spyOn(playbackController, 'createStoryPlayback');
     renderPreview({
-      album: chapterPageReview(completeReviewAlbum),
+      album: composeStoryAlbum(completeStoryAlbum),
       resolveLocalImage,
     });
     const playback = create.mock.results[0].value;
@@ -1930,7 +1933,7 @@ it.each([
     viewport(true, false);
     const create = vi.spyOn(playbackController, 'createStoryPlayback');
     const advance = renderPreview({
-      album: chapterPageReview(completeReviewAlbum),
+      album: composeStoryAlbum(completeStoryAlbum),
       resolveLocalImage,
     });
     const playback = create.mock.results[0].value;
@@ -1997,7 +2000,7 @@ it('waits for the flight window only on explicit standalone entry and bounds a s
 it('returns from the alpine heart to the bound album and flips into home in the Chapter 4 preview', () => {
   viewport(true, false);
   const advance = renderPreview({
-    album: chapterPageReview(travelToHomeReview),
+    album: composeStoryAlbum(travelToHomeReview),
     firstChapterNumber: 4,
   });
   click(start);
@@ -2073,7 +2076,7 @@ it('recovers the exact frozen home return and hinge after backward seeks', () =>
   viewport(true, false);
   const create = vi.spyOn(playbackController, 'createStoryPlayback');
   const advance = renderPreview({
-    album: chapterPageReview(completeReviewAlbum),
+    album: composeStoryAlbum(completeStoryAlbum),
   });
   const playback = create.mock.results[0].value;
   click(start);
@@ -2090,7 +2093,7 @@ it('recovers the exact frozen home return and hinge after backward seeks', () =>
 it('keeps the missing bedroom labelled on the same aperture until the birthday portrait lands', () => {
   viewport(true, false);
   const advance = renderPreview({
-    album: chapterPageReview(completeReviewAlbum),
+    album: composeStoryAlbum(completeStoryAlbum),
   });
   click(start);
   advance(199000);
@@ -2111,7 +2114,7 @@ it('keeps the missing bedroom labelled on the same aperture until the birthday p
 it('returns the bedroom pair to the reader and turns directly into Chapter 6 in the Chapter 5 preview', () => {
   viewport(true, false);
   const advance = renderPreview({
-    album: chapterPageReview(homeToProposalReview),
+    album: composeStoryAlbum(homeToProposalReview),
     firstChapterNumber: 5,
   });
   click(start);
@@ -2192,4 +2195,20 @@ it('keeps the original snow photograph whole in reduced motion', () => {
   advance(2000);
   expect(reunion()!.querySelector('[data-split]')).toBeNull();
   expect(reunion()!.querySelector('h2')!.style.opacity).toBe('1');
+});
+
+it('starts a full-album cinematic chapter shortcut at its authored position', () => {
+  const album = composeStoryAlbum(completeStoryAlbum);
+  renderPreview({ album, initialChapterId: 'c03' });
+  click(start);
+  expect(main().getAttribute('data-story-interval')).toMatch(/^c03\./);
+  click('Пауза');
+  expect(button('Продължи')).toBeTruthy();
+});
+
+it('opens a manual shortcut at its desired chapter in the complete album', () => {
+  const album = composeStoryAlbum(completeStoryAlbum);
+  renderPreview({ album, initialChapterId: 'c05', initiallyManual: true });
+  expect(screen.getByText('Нашият дом', { exact: true })).toBeTruthy();
+  expect(button('Затвори албума')).toBeTruthy();
 });

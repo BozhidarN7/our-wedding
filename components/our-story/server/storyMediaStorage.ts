@@ -9,6 +9,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { awsCredentialsProvider } from '@vercel/oidc-aws-credentials-provider';
+import { isLocalStoryDevelopment } from './storyAccess';
 import type { StoryMediaEntry, StoryPublication } from './storyMediaManifest';
 
 type StorageMetadata = {
@@ -68,13 +69,11 @@ function productionStorage() {
   return { client: s3.client, bucket, account: role.split(':')[4] };
 }
 
-function isLocalFixture(mode: StoryPublication['mode']) {
+function isLocalStorage(mode: StoryPublication['mode']) {
   return (
-    mode === 'fixture' &&
-    process.env.NODE_ENV === 'development' &&
-    process.env.VERCEL === undefined &&
-    process.env.VERCEL_ENV === undefined &&
-    process.env.OUR_STORY_LOCAL_FIXTURE === 'true'
+    isLocalStoryDevelopment() &&
+    ((mode === 'fixture' && process.env.OUR_STORY_LOCAL_FIXTURE === 'true') ||
+      (mode === 'review' && process.env.OUR_STORY_LOCAL_REVIEW === 'true'))
   );
 }
 
@@ -85,10 +84,10 @@ export async function readStoryMedia(
   head: boolean,
   signal: AbortSignal,
 ): Promise<ReadableStream<Uint8Array> | null> {
-  if (isLocalFixture(mode)) {
+  if (isLocalStorage(mode)) {
     const directory = process.env.OUR_STORY_LOCAL_PUBLICATION_DIR;
     if (!directory || !isAbsolute(directory))
-      throw new Error('Story fixture unavailable');
+      throw new Error('Local story media unavailable');
     const bytes = await readFile(join(directory, 'objects', entry.objectKey), {
       signal,
     });
@@ -96,7 +95,7 @@ export async function readStoryMedia(
       bytes.length !== entry.bytes ||
       createHash('sha256').update(bytes).digest('hex') !== entry.sha256
     )
-      throw new Error('Story fixture integrity mismatch');
+      throw new Error('Local story media integrity mismatch');
     return head ? null : new Blob([new Uint8Array(bytes)]).stream();
   }
   const { client, bucket, account } = productionStorage();

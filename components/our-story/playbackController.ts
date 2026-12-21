@@ -31,6 +31,7 @@ export function createStoryPlayback(
   timeline: StoryTimeline,
   {
     clock = browserClock,
+    initialPositionMs = 0,
     prepare,
     prepareDestination,
     preserveInspectionPosition,
@@ -178,13 +179,15 @@ export function createStoryPlayback(
       document.addEventListener('visibilitychange', visibilityChanged);
       window.addEventListener('pagehide', pause);
     }
-    if (!prepare) {
-      moveTo(0, true);
-      return;
-    }
+    if (!prepare) return moveTo(initialPositionMs, true);
 
     const attempt = new AbortController();
-    prepareMove(attempt, () => prepare(attempt.signal), !isHidden());
+    prepareMove(
+      attempt,
+      () => prepare(attempt.signal),
+      !isHidden(),
+      initialPositionMs,
+    );
   }
 
   function play() {

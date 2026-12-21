@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { gunzipSync } from 'node:zlib';
+import { isLocalStoryDevelopment } from './storyAccess';
 import { validateManifest } from '@/tools/our-story/publicationFormat.mjs';
 
 export type StoryMediaEntry = {
@@ -17,7 +18,7 @@ export type StoryMediaEntry = {
 
 export type StoryPublication = {
   schemaVersion: 1;
-  mode: 'fixture' | 'approved';
+  mode: 'fixture' | 'approved' | 'review';
   entries: StoryMediaEntry[];
   version: string;
 };
@@ -36,13 +37,17 @@ export function storyMediaManifest(): StoryPublication {
   const packed = process.env.OUR_STORY_MEDIA_MANIFEST;
   const version = process.env.OUR_STORY_MEDIA_MANIFEST_VERSION;
   const mode = process.env.OUR_STORY_MEDIA_MODE;
+  const localReview =
+    isLocalStoryDevelopment() && process.env.OUR_STORY_LOCAL_REVIEW === 'true';
   if (
     !packed ||
     packed.length > 48_000 ||
     !/^[A-Za-z0-9_-]+$/.test(packed) ||
     !version ||
     !/^[a-f0-9]{64}$/.test(version) ||
-    (mode !== 'fixture' && mode !== 'approved') ||
+    (mode !== 'fixture' &&
+      mode !== 'approved' &&
+      !(localReview && mode === 'review')) ||
     (mode === 'approved' &&
       !(process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'production'))
   ) {
@@ -59,7 +64,7 @@ export function storyMediaManifest(): StoryPublication {
       maxOutputLength: 256_000,
     }).toString('utf8'),
   );
-  const manifest = validateManifest(raw, mode) as StoryPublication;
+  const manifest = validateManifest(raw, mode, localReview) as StoryPublication;
   if (manifest.version !== version)
     throw new Error('Story media version mismatch');
   cached = { packed, version, mode, manifest };

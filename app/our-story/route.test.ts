@@ -120,3 +120,38 @@ test('manifest failure has a Bulgarian fallback and invitation return', async ()
   expect(response.status).toBe(503);
   expect(await response.text()).toContain('Обратно към поканата');
 });
+
+test('local chapter and manual shortcuts are projected only for the local review manifest', async () => {
+  const productionRequest = new NextRequest(
+    `${origin}/our-story?chapter=5&manual`,
+    { headers: { ...headers, cookie: `${storySessionCookie}=${session()}` } },
+  );
+  expect(await GET(productionRequest).text()).not.toContain('localReview');
+  vi.stubEnv('NODE_ENV', 'development');
+  vi.stubEnv('VERCEL', undefined);
+  vi.stubEnv('VERCEL_ENV', undefined);
+  vi.stubEnv('OUR_STORY_LOCAL_REVIEW', 'true');
+  vi.stubEnv('OUR_STORY_ORIGIN', 'https://localhost:3000');
+  vi.mocked(storyMediaManifest).mockReturnValue({
+    ...storyMediaManifest(),
+    mode: 'review',
+  });
+  const localHeaders = new Headers({
+    host: 'localhost:3000',
+    'x-forwarded-proto': 'https',
+  });
+  const cookie = issueStorySession(localHeaders, invite)!;
+  localHeaders.set('cookie', `${storySessionCookie}=${cookie}`);
+  const local = new NextRequest(
+    'https://localhost:3000/our-story?chapter=5&manual',
+    { headers: localHeaders },
+  );
+  expect(await GET(local).text()).toContain(
+    '"localReview":{"chapter":5,"manual":true}',
+  );
+  const invalid = new NextRequest(
+    'https://localhost:3000/our-story?chapter=99',
+    { headers: localHeaders },
+  );
+  expect(await GET(invalid).text()).toContain('"localReview":{"manual":false}');
+});

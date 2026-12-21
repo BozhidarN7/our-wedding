@@ -1,103 +1,22 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
-  createStoryMediaWindow,
-  createStoryPreloader,
   isChapterOneReview,
   subscribeToChapterOneMedia,
 } from './chapterOneMedia';
-import {
-  prepareFilmEntry,
-  subscribeToAdventuresMedia,
-} from './adventuresMedia';
+import { subscribeToAdventuresMedia } from './adventuresMedia';
 import { subscribeToReunionMedia } from './reunionMedia';
 import { getOpeningPicture } from './openingPicture';
-import { prepareProposalEntry, useProposalMedia } from './useProposalMedia';
-import { projectTravelFilm } from '@/components/our-story/travelFilm';
+import { useProposalMedia } from './useProposalMedia';
 import {
-  firstAdventure,
-  projectAdventuresFilm,
-} from '@/components/our-story/adventuresFilm';
-import { compileStoryCompositions } from '@/components/our-story/composition';
-import type {
-  StoryAlbum,
-  StoryImageResolver,
-} from '@/components/our-story/content';
-import {
-  type PlaybackOptions,
-  createStoryPlayback,
-} from '@/components/our-story/playbackController';
-import { createStoryMusic } from '@/components/our-story/storyMusic';
-import {
-  compileTimeline,
-  getAdjacentPages,
-} from '@/components/our-story/timeline';
+  type StoryExperienceSessionOptions,
+  createSession,
+  motionQuery,
+  prefersStill,
+} from './createStorySession';
+import type { createStoryMusic } from '@/components/our-story/storyMusic';
+import { getAdjacentPages } from '@/components/our-story/timeline';
 
-export type OpeningPreviewSessionOptions = Pick<PlaybackOptions, 'clock'> & {
-  album: StoryAlbum & { cover: NonNullable<StoryAlbum['cover']> };
-  resolveLocalImage?: StoryImageResolver;
-  prepareColdEntries?: boolean;
-  resolveScore?: Parameters<typeof createStoryMusic>[2]['resolveSource'];
-};
-
-function createSession({
-  album,
-  clock,
-  resolveLocalImage,
-  resolveScore,
-  prepareColdEntries = false,
-}: OpeningPreviewSessionOptions) {
-  const film = projectAdventuresFilm(projectTravelFilm(album));
-  const timeline = compileTimeline(film);
-  const adventuresStartMs = timeline.intervals.find(
-    (i) => i.id === firstAdventure.id,
-  )?.startMs;
-  const scenes = compileStoryCompositions(film, timeline);
-  const media = resolveLocalImage && createStoryMediaWindow(resolveLocalImage);
-  const proposalMedia =
-    prepareColdEntries && resolveLocalImage
-      ? createStoryMediaWindow(resolveLocalImage)
-      : undefined;
-  const preload = createStoryPreloader();
-  const firstBeat = timeline.intervals[0];
-  const prepareProposal = (id: string, signal: AbortSignal) =>
-    prepareProposalEntry(
-      id,
-      signal,
-      proposalMedia,
-      resolveLocalImage,
-      preload,
-      prefersStill(),
-    );
-  const playback = createStoryPlayback(timeline, {
-    clock,
-    prepare:
-      prepareFilmEntry(
-        firstBeat.id,
-        media,
-        resolveLocalImage,
-        prepareColdEntries,
-      ) ??
-      (firstBeat.chapterId === 'c06' && proposalMedia
-        ? (signal) => prepareProposal(firstBeat.id, signal) ?? Promise.resolve()
-        : undefined),
-    prepareDestination: proposalMedia
-      ? (destination, signal) => prepareProposal(destination.id, signal)
-      : undefined,
-  });
-  const music = createStoryMusic(playback, timeline, {
-    resolveSource: resolveScore ?? (() => undefined),
-  });
-  return {
-    playback,
-    music,
-    timeline,
-    scenes,
-    preload,
-    media,
-    proposalMedia,
-    adventuresStartMs,
-  };
-}
+export type { StoryExperienceSessionOptions } from './createStorySession';
 
 type MusicStatus = ReturnType<ReturnType<typeof createStoryMusic>['getStatus']>;
 const musicMessages: Partial<Record<MusicStatus, string>> = {
@@ -106,17 +25,14 @@ const musicMessages: Partial<Record<MusicStatus, string>> = {
   interrupted: 'Звукът не е наличен. Натиснете отново, за да опитате.',
 };
 
-const motionQuery = '(prefers-reduced-motion: reduce)';
-const prefersStill = () => window.matchMedia?.(motionQuery).matches ?? false;
-
 function subscribeToMotion(onChange: () => void) {
   const query = window.matchMedia?.(motionQuery);
   query?.addEventListener('change', onChange);
   return () => query?.removeEventListener('change', onChange);
 }
 
-export function useOpeningPreviewSession(
-  options: OpeningPreviewSessionOptions,
+export function useStoryExperienceSession(
+  options: StoryExperienceSessionOptions,
 ) {
   const [
     {

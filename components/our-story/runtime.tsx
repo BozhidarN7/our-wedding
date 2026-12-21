@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@/app/globals.css';
 import './fonts/fonts.css';
-import { chapterPageReview } from './chapterPageReview';
-import { OpeningPreview } from './OpeningPreview';
-import { completeReviewAlbum } from './proposalReviewAlbum';
+import { composeStoryAlbum } from './composeStoryAlbum';
+import { StoryExperience } from './StoryExperience';
+import { completeStoryAlbum } from './storyAlbum';
 import type { StoryImageSource } from '@/components/our-story/content';
 
 const config = JSON.parse(
@@ -13,8 +13,9 @@ const config = JSON.parse(
   images: Record<string, StoryImageSource>;
   remainingMs: number;
   fixture: boolean;
+  localReview?: { chapter?: number; manual: boolean };
 };
-const album = chapterPageReview(completeReviewAlbum);
+const album = composeStoryAlbum(completeStoryAlbum);
 const resolveImage = (id: string) =>
   Object.hasOwn(config.images, id) ? config.images[id] : undefined;
 
@@ -59,11 +60,23 @@ function InvitationAlbum() {
       </main>
     );
   return (
-    <OpeningPreview
+    <StoryExperience
       album={album}
       resolveLocalImage={resolveImage}
       prepareColdEntries
-      guestLabel={config.fixture ? 'Тестови изображения' : 'Нашата история'}
+      initialChapterId={
+        config.localReview?.chapter && config.localReview.chapter > 1
+          ? album.chapters[config.localReview.chapter - 1]?.id
+          : undefined
+      }
+      initiallyManual={config.localReview?.manual}
+      guestLabel={
+        config.localReview
+          ? 'Локален преглед'
+          : config.fixture
+            ? 'Тестови изображения'
+            : 'Нашата история'
+      }
     />
   );
 }

@@ -25,7 +25,7 @@ import { architectureOpeningFixture } from '@/components/our-story/storyFixtures
 import {
   compositionPreviewFixture,
   resolvePreviewImage,
-} from '@/prototypes/our-story/compositionFixture';
+} from '@/components/our-story/fixtures/compositionFixture';
 
 const timeline = compileTimeline(compositionPreviewFixture);
 const scenes = compileStoryCompositions(compositionPreviewFixture, timeline);

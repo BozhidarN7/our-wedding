@@ -49,32 +49,42 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Before using ui-sdk, follow the `ui-sdk` skill if it is installed and read `node_modules/@ui-sdk/react/docs/llms.txt`.
 - When building a new component, also search `node_modules/@ui-sdk/react/docs/core.md` by heading for relevant sections and read `node_modules/@ui-sdk/react/docs/rendering.md`.
 
-## Our Story — Development Instructions
+## Our Story — Production Maintenance
+
+Our Story is implemented, released and available to authorized invited guests. Maintain the existing six-chapter cinematic and manual album. Production verification and release history are recorded in [MEMORY.md](MEMORY.md) and the [production image delivery runbook](docs/our-story-production-image-delivery.md).
 
 ### Source of truth
 
-Before working on the Our Story feature, read:
+- Use the [Our Story PRD](docs/our-story-prd.md) for product requirements and agreed editorial coverage, and [DESIGN.md](DESIGN.md) for visual identity.
+- Inspect the authored album, playback implementation and relevant regression tests in `components/our-story/` for the current accepted behavior, including the picture order, captions, timing and controls.
+- Consult the relevant approved editorial records or [audio cue sheet](docs/our-story-audio-cue-sheet.md) when changing narrative, photo selection, choreography or sound. Historical storyboards and milestone notes provide context for those changes.
+- For access, storage, media publication and deployment checks, follow the production image delivery runbook.
 
-- The Our Story PRD.
-- DESIGN.md.
-- The approved storyboard and cinematic direction.
-- The feature architecture document.
-- The implementation progress document.
-- package.json.
+### Maintenance approach
 
-The PRD defines the requirements. Approved editorial documents define the story. DESIGN.md defines the visual identity.
-
-Do not silently change approved decisions.
-
-### Development approach
-
-- Implement only the explicitly requested milestone.
-- Build incrementally on previous approved milestones.
-- Inspect existing code before introducing new abstractions.
-- Follow existing project conventions.
+- Keep changes scoped to the requested bug fix, refinement or feature. Preserve approved story content, timing and guest interactions unless the requested change calls for updating them.
+- Inspect and reuse the existing implementation before introducing new abstractions. Follow project conventions and avoid unrelated refactors.
 - Do not install or upgrade dependencies without approval.
-- Do not refactor unrelated wedding website functionality.
-- Do not implement future milestones prematurely.
+- Keep the ordinary invitation and RSVP usable independently of the album, with no story runtime or media requests when guests skip it.
+- Use local review for iteration. Production changes to media, access policy or infrastructure follow the authorized release or operational workflow.
+
+### Development and media-release commands
+
+Use the single production reader in `components/our-story/` through the protected Next.js routes in `app/our-story/`. The private runtime uses a Vite build for authenticated delivery. The standalone prototype has been retired.
+
+| Script | Purpose and when to run it |
+| --- | --- |
+| `npm run dev` | Default local development. Automatically prepares the complete ignored `.local-our-story/` photo set and serves the production reader on HTTPS loopback. Open the disposable access link printed at startup to establish the normal signed session. Use `OUR_STORY_LOCAL_REVIEW=false npm run dev` for invitation-only development. |
+| `npm run story:runtime` | Rebuilds the protected reader JavaScript and CSS in `build/our-story-runtime/`. After changing reader, content, animation or playback code while the dev server is running, rebuild and refresh, or use `npm run story:runtime -- --watch` in another terminal. |
+| `predev` and `prebuild` | npm lifecycle hooks that run `story:runtime` automatically before `npm run dev` and `npm run build`. Invoke the main commands directly; they already build the reader. |
+| `npm run story:publication` | Offline fixture creation or preparation and verification of an explicitly approved publication input set. Produces display and film WebPs and a deterministic versioned manifest. Outputs belong in private directories outside Git worktrees. |
+| `npm run story:storage` | `template` and `manifest` generate private deployment configuration offline. `upload` and `verify` use the AWS CLI against the intended private bucket. Use for the relevant authorized media release or storage verification. |
+| `npm run story:rehearsal` | HTTP verification of a configured fixture or approved HTTPS deployment, including session/access controls, image hashes, caching, rotation and disable/re-enable. For measured browser playback, use the separate `tools/our-story/rehearsal-browser.mjs` diagnostic. |
+
+- For local browser verification, use `/our-story`, `/our-story?chapter=3`, `/our-story?manual`, or `/our-story?manual&chapter=6` after establishing the local session. Chapter shortcuts support 1–6. See the [local development instructions](README.md#our-story-development).
+- Changes to code, captions, layout, timing and animation can be developed and verified locally using the existing photographs. A photo inventory or crop change requires restarting `npm run dev` to regenerate the local variants. Updating the published photograph bytes or inventory requires the corresponding publication and storage workflow.
+- Follow the [production image delivery runbook](docs/our-story-production-image-delivery.md) for publication, cloud operations and release diagnostics. Keep fixture and approved releases isolated and follow the existing authorization and photo-consent requirements. Real-photo local review never constitutes publication approval.
+- The generated runtime contains private story content. Keep it outside `public/` and `.next/static/`, served through the existing authenticated runtime route. Use disposable local credentials for review and keep production credentials and private media out of source, logs and chat.
 
 ### Design direction
 
@@ -126,33 +136,16 @@ Never invent archival photographs, dates, dialogue, handwritten notes or persona
 
 ### Verification
 
-Run the relevant existing tests and:
+For code changes, run the relevant existing tests and `npm run lint`, `npm run ts:check` and `npm test`. Run `npm run build` for changes affecting the protected runtime, Next.js integration or production build.
 
-- npm run lint
-- npm run ts:check
-- npm test
+- For interactive changes, verify the affected flow in the protected local reader. Cover both reading modes, responsive layouts, keyboard/focus behavior and reduced motion where relevant.
+- For playback or media-loading changes, verify timing, continuity, chapter navigation, pause/resume, replay and slow or failed media as applicable. Use the runbook's measured browser diagnostics for changes affecting production loading or performance.
+- For authorization, caching, runtime or media delivery changes, verify the relevant signed-in and signed-out behavior, including direct resource requests. Follow the runbook for scoped production checks after an authorized deployment.
+- Report only the browser, device and deployment checks actually performed.
 
-Run npm run build when appropriate.
+### Completion
 
-Verify interactive changes in a browser wherever tooling permits.
-
-Do not claim visual or device verification that was not actually performed.
-
-### Completion protocol
-
-After each milestone, report:
-
-1. What was implemented.
-2. Architectural decisions made.
-3. Files created or modified.
-4. Tests and verification results.
-5. Remaining risks and unresolved decisions.
-6. Manual review instructions.
-7. Whether acceptance criteria were satisfied.
-
-Update the implementation progress document.
-
-Stop after completing the requested milestone. Do not automatically proceed to the next milestone.
+Summarize the change, relevant verification, unresolved issues and any manual review needed. Update `MEMORY.md` with the current state and next concrete task. Update the PRD when approved requirements change and the runbook when operational procedures change.
 
 ## React Components
 

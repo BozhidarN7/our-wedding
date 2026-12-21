@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -30,7 +30,11 @@ import {
   createFixture,
   preparePublication,
 } from '@/tools/our-story/preparePublication.mjs';
-import { jsonBytes } from '@/tools/our-story/publicationFormat.mjs';
+import {
+  createManifest,
+  jsonBytes,
+  manifestEntryFromHash,
+} from '@/tools/our-story/publicationFormat.mjs';
 
 vi.mock('server-only', () => ({}));
 const { send, provider } = vi.hoisted(() => ({
@@ -388,4 +392,54 @@ describe('versioned Our Story media', () => {
     expect(Buffer.from(await result.arrayBuffer())).toEqual(bytes);
     expect(send).not.toHaveBeenCalled();
   });
+});
+
+it('review media is authorized only in loopback HTTPS local development', async () => {
+  const review = createManifest(
+    'review',
+    manifest.entries.map(({ assetId, variant, width, height, bytes, sha256 }) =>
+      manifestEntryFromHash(
+        'review',
+        assetId,
+        variant,
+        { width, height },
+        bytes,
+        sha256,
+      ),
+    ),
+  );
+  const reviewEntry = review.entries[0];
+  const directory = join(root, 'review');
+  const file = join(directory, 'objects', reviewEntry.objectKey);
+  await mkdir(join(file, '..'), { recursive: true });
+  await writeFile(file, bytes);
+  vi.stubEnv('OUR_STORY_MEDIA_MODE', 'review');
+  vi.stubEnv('OUR_STORY_MEDIA_MANIFEST_VERSION', review.version);
+  vi.stubEnv('OUR_STORY_MEDIA_MANIFEST', pack(review));
+  vi.stubEnv('OUR_STORY_LOCAL_REVIEW', 'true');
+  vi.stubEnv('OUR_STORY_LOCAL_PUBLICATION_DIR', directory);
+  expect((await GET(request(), context())).status).toBe(503);
+  expect(send).not.toHaveBeenCalled();
+  vi.stubEnv('NODE_ENV', 'development');
+  vi.stubEnv('VERCEL', undefined);
+  vi.stubEnv('VERCEL_ENV', undefined);
+  vi.stubEnv('OUR_STORY_ORIGIN', 'https://localhost:3000');
+  const headers = new Headers({
+    host: 'localhost:3000',
+    'x-forwarded-proto': 'https',
+  });
+  const url = 'https://localhost:3000/our-story/media/fixture';
+  expect((await GET(new NextRequest(url, { headers }), context())).status).toBe(
+    404,
+  );
+  const session = issueStorySession(headers, invite)!;
+  headers.set('cookie', `${storySessionCookie}=${session}`);
+  const response = await GET(new NextRequest(url, { headers }), context());
+  expect(response.status).toBe(200);
+  expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes);
+  expect(send).not.toHaveBeenCalled();
+  vi.stubEnv('OUR_STORY_LOCAL_REVIEW', 'false');
+  expect((await GET(new NextRequest(url, { headers }), context())).status).toBe(
+    404,
+  );
 });

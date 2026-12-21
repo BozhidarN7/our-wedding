@@ -243,7 +243,7 @@ const firstMemories: readonly StoryBeat[] = [
   ),
 ];
 
-export function chapterPageReview<Cover extends StoryAlbum['cover']>(
+export function composeStoryAlbum<Cover extends StoryAlbum['cover']>(
   album: StoryAlbum & { cover: Cover },
 ) {
   const openingIds = new Set(

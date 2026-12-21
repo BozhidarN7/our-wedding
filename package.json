@@ -3,10 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --experimental-https",
+    "dev": "node tools/our-story/dev.mjs",
     "build": "next build",
     "start": "next start",
-    "prototype:story": "vite --config prototypes/our-story/vite.config.mts",
     "story:publication": "node tools/our-story/publication.mjs",
     "test": "vitest run",
     "lint": "eslint",
@@ -16,7 +15,7 @@
     "prepare": "husky",
     "story:storage": "node tools/our-story/storage.mjs",
     "story:rehearsal": "node tools/our-story/rehearsal.mjs",
-    "story:runtime": "vite build --config prototypes/our-story/production.vite.config.mts",
+    "story:runtime": "vite build --config components/our-story/runtime.vite.config.mts",
     "predev": "npm run story:runtime",
     "prebuild": "npm run story:runtime"
   },
@@ -50,6 +49,7 @@
     "gltf-validator": "2.0.0-dev.3.10",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
+    "prettier": "^3.10.3",
     "typescript": "^5",
     "vitest": "4.1"
   }

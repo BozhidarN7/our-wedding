@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { chapterPageReview } from '../chapterPageReview';
-import { completeReviewAlbum } from '../proposalReviewAlbum';
-import { useOpeningPreviewSession } from './useOpeningPreviewSession';
+import { composeStoryAlbum } from '../composeStoryAlbum';
+import { completeStoryAlbum } from '../storyAlbum';
+import { useStoryExperienceSession } from './useStoryExperienceSession';
 import type { StoryBeat, StoryPrint } from '@/components/our-story/content';
 
 const pictures = [
@@ -33,7 +33,7 @@ const pictures = [
   ],
 ];
 
-const baseline = chapterPageReview(completeReviewAlbum);
+const baseline = composeStoryAlbum(completeStoryAlbum);
 const beats = pictures.map(([id, active, ...held]): StoryBeat => {
   const prints: StoryPrint[] = held.map((assetId) => ({
     assetId,
@@ -96,7 +96,7 @@ function setup(reviewAlbum = album, film = false) {
     filmSrc: film ? 'film/' + id : undefined,
   });
   const hook = renderHook(() =>
-    useOpeningPreviewSession({ album: reviewAlbum, clock, resolveLocalImage }),
+    useStoryExperienceSession({ album: reviewAlbum, clock, resolveLocalImage }),
   );
   const { playback, timeline } = hook.result.current;
   const start = () => act(() => playback.start());

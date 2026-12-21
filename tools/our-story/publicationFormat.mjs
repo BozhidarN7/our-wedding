@@ -12,7 +12,12 @@ export const jsonBytes = (value) =>
 export const publicationModes = ['fixture', 'approved'];
 
 export function objectKey(mode, assetId, variant, hash) {
-  const prefix = mode === 'fixture' ? 'fixtures/our-story' : 'our-story';
+  const prefix =
+    mode === 'review'
+      ? 'local-review/our-story'
+      : mode === 'fixture'
+        ? 'fixtures/our-story'
+        : 'our-story';
   return `${prefix}/v1/${assetId}/${variant}/${hash}.webp`;
 }
 
@@ -52,10 +57,11 @@ export function expectedPublicationEntries() {
 
 // Validate the full canonical metadata independently of the object store.
 // Publication preparation additionally validates every individual WebP.
-export function validateManifest(manifest, mode) {
+export function validateManifest(manifest, mode, allowLocalReview = false) {
   const expected = expectedPublicationEntries();
   if (
-    !publicationModes.includes(mode) ||
+    (!publicationModes.includes(mode) &&
+      !(allowLocalReview && mode === 'review')) ||
     manifest?.mode !== mode ||
     !Array.isArray(manifest.entries) ||
     manifest.entries.length !== expected.length

@@ -22,6 +22,7 @@ export type PlaybackSnapshot = {
 
 export type PlaybackOptions = {
   clock?: PlaybackClock;
+  initialPositionMs?: number;
   // Rejection returns to the cover for retry.
   prepare?: (signal: AbortSignal) => Promise<void>;
   // An explicit move may require a destination to be ready before starting its clock.
