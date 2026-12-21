@@ -1,0 +1,45 @@
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  [data-album-miniature],
+  [data-book='closed'] [data-story-album-cover],
+  [data-book='open'],
+  [data-story-book] {
+    view-transition-name: story-cover;
+  }
+
+  ::view-transition {
+    background: var(--color-warm-beige);
+  }
+
+  ::view-transition-group(story-cover) {
+    animation-duration: 780ms;
+    animation-timing-function: cubic-bezier(0.36, 0, 0.15, 1);
+  }
+
+  ::view-transition-old(story-cover),
+  ::view-transition-new(story-cover) {
+    height: 100%;
+    animation-duration: 240ms;
+  }
+
+  /* On return, keep the full cover until it reaches miniature size. */
+  :root:has(#album)::view-transition-old(story-cover),
+  :root:has(#album)::view-transition-new(story-cover) {
+    animation-delay: 540ms;
+    animation-fill-mode: both;
+  }
+
+  /* Keep the two documents' text from crossing over. */
+  ::view-transition-old(root) {
+    animation-duration: 320ms;
+  }
+
+  ::view-transition-new(root) {
+    animation-delay: 320ms;
+    animation-duration: 460ms;
+    animation-fill-mode: both;
+  }
+}

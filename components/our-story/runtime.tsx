@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import '@/app/globals.css';
 import './fonts/fonts.css';
+import '@/components/shared/albumTransition.css';
 import { composeStoryAlbum } from './composeStoryAlbum';
 import { StoryExperience } from './StoryExperience';
 import { completeStoryAlbum } from './storyAlbum';
@@ -82,4 +84,4 @@ function InvitationAlbum() {
 }
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<InvitationAlbum />);
+if (root) flushSync(() => createRoot(root).render(<InvitationAlbum />));

@@ -28,6 +28,11 @@ function feedback(message: string, status: number) {
   );
 }
 
+// Capture the mounted reader on the first paint of the new document.
+const entrance = `
+  <link rel="stylesheet" href="/our-story/runtime/story.css">
+  <script type="module" blocking="render" src="/our-story/runtime/story.js"></script>`;
+
 export function GET(request: NextRequest) {
   const session = authorizedStorySession(request);
   if (!session) return feedback('Достъпът до албума не е наличен', 404);
@@ -63,9 +68,9 @@ export function GET(request: NextRequest) {
       ),
     }).replaceAll('<', '\\u003c');
     return html(
-      `<div id="root"><main class="site-shell"><p>Зареждаме албума…</p><p>Ако не се отвори, опитайте да презаредите страницата.</p><a href="/">Обратно към поканата</a></main></div><script type="application/json" id="story-config">${config}</script><script type="module" src="/our-story/runtime/story.js"></script>`,
+      `<div id="root"><main class="site-shell"><p>Ако не се отвори, опитайте да презаредите страницата.</p><a href="/">Обратно към поканата</a></main></div><script type="application/json" id="story-config">${config}</script>`,
       200,
-      '<link rel="stylesheet" href="/our-story/runtime/story.css">',
+      entrance,
     );
   } catch {
     return feedback('Албумът временно не е наличен', 503);

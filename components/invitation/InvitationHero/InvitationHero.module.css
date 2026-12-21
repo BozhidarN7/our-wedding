@@ -322,3 +322,10 @@
     margin-block-start: 0;
   }
 }
+
+@media (min-width: 64rem) and (min-height: 36rem) {
+  :global(body:has(a[href='/our-story'])) .animated .intro {
+    align-content: start;
+    min-block-size: calc(82svh - var(--hero-inset) - var(--space-6));
+  }
+}

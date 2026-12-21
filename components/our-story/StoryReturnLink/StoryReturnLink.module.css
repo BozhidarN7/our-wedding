@@ -1,0 +1,19 @@
+.paper {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: var(--color-warm-beige);
+  animation: clear 320ms both;
+}
+
+.returning {
+  position: relative;
+  z-index: 30;
+  pointer-events: none;
+}
+
+@keyframes clear {
+  from {
+    opacity: 0;
+  }
+}

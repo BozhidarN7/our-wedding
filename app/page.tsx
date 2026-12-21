@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { OurStoryEntry } from '@/components/invitation/OurStoryEntry';
 import { InvitationFrame } from '@/components/invitation/InvitationFrame';
 import { InvitationStory } from '@/components/invitation/InvitationStory';
 
@@ -39,6 +40,7 @@ export default function Home() {
       <main>
         <InvitationStory rsvpLink={rsvpLink} />
       </main>
+      <OurStoryEntry />
     </InvitationFrame>
   );
 }

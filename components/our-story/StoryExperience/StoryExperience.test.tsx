@@ -2212,3 +2212,15 @@ it('opens a manual shortcut at its desired chapter in the complete album', () =>
   expect(screen.getByText('Нашият дом', { exact: true })).toBeTruthy();
   expect(button('Затвори албума')).toBeTruthy();
 });
+
+it('targets the floating album from the cover and manual reader', () => {
+  viewport(false);
+  renderPreview({ guestLabel: 'Нашата история' });
+  const returnTarget = () =>
+    screen
+      .getByRole('link', { name: 'Обратно към поканата' })
+      .getAttribute('href');
+  expect(returnTarget()).toBe('/#album');
+  click(browse);
+  expect(returnTarget()).toBe('/#album');
+});

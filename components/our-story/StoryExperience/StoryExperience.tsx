@@ -8,6 +8,7 @@ import { StorySoundControl } from './StorySoundControl';
 import styles from './StoryExperience.module.css';
 import { handleStoryKeys } from './handleStoryKeys';
 import { StoryCoverEntrance } from './StoryCoverEntrance';
+import { StoryReturnLink } from '@/components/our-story/StoryReturnLink';
 import {
   type AlbumExit,
   StoryAlbumExit,
@@ -106,7 +107,7 @@ export function StoryExperience({
       <StoryAlbumReader
         album={album}
         previewLabel={previewLabel}
-        invitationHref={guestLabel ? '/' : undefined}
+        invitationHref={guestLabel ? '/#album' : undefined}
         firstChapterNumber={firstChapterNumber}
         resolveLocalImage={options.resolveLocalImage}
         initiallyOpen
@@ -151,8 +152,7 @@ export function StoryExperience({
       <header className={readerStyles.masthead}>
         <p>{album.cover.names}</p>
         <p>{previewLabel}</p>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- protected reader uses document navigation */}
-        {guestLabel && <a href="/">Обратно към поканата</a>}
+        {guestLabel && <StoryReturnLink href="/#album" />}
       </header>
       <StoryCoverEntrance book={book} previewLabel={previewLabel} />
       <div className={`${readerStyles.desk} ${styles.desk}`} inert={!!exit}>

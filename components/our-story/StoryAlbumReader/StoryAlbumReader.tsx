@@ -22,6 +22,7 @@ import styles from './StoryAlbumReader.module.css';
 import { StoryBrowseButton } from './StoryBrowseButton';
 import { useReaderFocus } from './useReaderFocus';
 import { handleReaderKeys } from './handleReaderKeys';
+import { StoryReturnLink } from '@/components/our-story/StoryReturnLink';
 
 import { StoryAlbumCover } from '@/components/our-story/StoryAlbumCover';
 import {
@@ -172,7 +173,7 @@ export function StoryAlbumReader({
       <header className={styles.masthead}>
         <p>{cover?.names ?? title}</p>
         {previewLabel && <p>{previewLabel}</p>}
-        {invitationHref && <a href={invitationHref}>Обратно към поканата</a>}
+        {invitationHref && <StoryReturnLink href={invitationHref} />}
       </header>
 
       <div className={styles.desk} inert={!!exit && !!reading}>

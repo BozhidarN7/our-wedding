@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { GET } from './route';
 import { GET as status } from './session/route';
 import { GET as runtime } from './runtime/[file]/route';
+import { GET as portrait } from '@/app/invitation-portrait/route';
 import {
   issueStorySession,
   storySessionCookie,
@@ -74,6 +75,7 @@ test('denies HTML, runtime and session before reading private data', async () =>
   expect(response.status).toBe(404);
   expect(await response.text()).not.toContain('story-config');
   expect(status(request()).status).toBe(404);
+  expect((await portrait(request())).status).toBe(404);
   expect((await runtime(request(), context)).status).toBe(404);
   expect(storyMediaManifest).not.toHaveBeenCalled();
 });
@@ -84,6 +86,8 @@ test('authorized HTML contains only versioned URL mappings and no storage detail
   expect(response.status).toBe(200);
   expect(response.headers.get('cache-control')).toContain('no-store');
   const html = await response.text();
+  expect(html).toContain('blocking="render" src="/our-story/runtime/story.js"');
+  expect(html).not.toContain('<h1>');
   expect(html).toContain(`/our-story/media/fixture-photo/display/${hash}`);
   expect(html).toContain(`/our-story/media/fixture-photo/film/${hash}`);
   expect(html).not.toContain('private-bucket-path');
@@ -107,6 +111,7 @@ test.each(['expired', 'rotated', 'disabled'])(
     if (reason === 'disabled') vi.stubEnv('OUR_STORY_ENABLED', 'false');
     expect(GET(request(cookie)).status).toBe(404);
     expect(status(request(cookie)).status).toBe(404);
+    expect((await portrait(request(cookie))).status).toBe(404);
     expect((await runtime(request(cookie), context)).status).toBe(404);
     expect(storyMediaManifest).not.toHaveBeenCalled();
   },

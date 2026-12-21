@@ -1,5 +1,20 @@
 # Project Memory
 
+## Mobile return to the invitation
+
+- Following a reported jump in Chrome on iPhone, narrow and coarse-pointer layouts now shrink the actual book into the shared miniature in the reader before navigating. The temporary landing disables the second document transition. Desktop retains the native shared transition and reduced motion navigates directly.
+- Local desktop Chrome in mobile emulation at 3× density measured the closed cover and manual spread landing within a pixel of the invitation target at 393 and 390 CSS pixels. Verified reopening, desktop and reduced motion. Build, typecheck and 511 tests passed (one skipped). The two pre-existing lint length errors remain. Vite resolves the protected invitation portrait URL at runtime. No deployment. Next, check on physical iPhone Chrome, including browser toolbar resizing and a slow return. The reported device-specific jump was not reproduced in emulation.
+
+## Floating album return
+
+- Both reader mastheads now link to `/#album`. The real cover or open spread shrinks into the bottom-left miniature using shared transition CSS. The initial layout reserves its geometry while the authorization check keeps the photo and link unavailable. Returning skips the delayed entrance.
+- Local Chrome verified 780 ms transitions in both directions at 390 and 1366 px, including manual and cover returns, touch and keyboard. Checked reduced motion and a delayed session on simulated phones. Production build, typecheck and 509 tests passed (one skipped). The two existing lint length errors remain. No deployment. Next, review the round trip in physical mobile Safari.
+
+## Floating homepage album
+
+- Moved the authorized story link out of the hero. The miniature uses a session-checked invitation WebP generated from an existing approved display derivative, with a monogram fallback. The miniature now transitions directly into the mounted StoryAlbumCover using a cross-document View Transition. Both interim covers were removed. The protected module blocks first paint and mounts synchronously. Local Chrome measured the shared 780 ms animation at 390 and 1366 px, then opened the manual and cinematic modes. Reduced motion uses native navigation. Reader controls, timing and publications are unchanged.
+- Verified production build, typecheck, scoped lint and 507 passing tests (one skipped). Repo lint still flags existing max-lines violations in StoryExperience and playbackController. Local Chrome at widths 320–1366 checked portrait authorization, FAQ clearance, modal hiding, reduced motion, keyboard activation, touch, both reader choices and return navigation. No deployment. Next, check the transition on mobile Safari, review the crop and safe-area clearance on a physical phone and verify the private thumbnail on the next authorized deployment.
+
 ## Our Story — production maintenance guidance
 
 - Updated [AGENTS.md](AGENTS.md#our-story--production-maintenance) for the released feature. Current authored content and regression tests guide maintenance, while the PRD, design and relevant editorial records guide approved changes. Retained the local review commands, architecture, privacy rules and authorized media-release workflow. Verification now follows the affected behavior without requiring historical milestone sign-off.

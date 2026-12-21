@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import styles from './InvitationHero.module.css';
-import { OurStoryEntry } from '@/components/invitation/OurStoryEntry';
 import { WeddingCountdown } from '@/components/invitation/WeddingCountdown';
 import { invitation } from '@/components/invitation/wedding-content';
 
@@ -66,7 +65,6 @@ export function InvitationHero({
         <p className={styles.rsvpNote}>
           Можете да изпратите един отговор за до 10 гости.
         </p>
-        <OurStoryEntry />
       </div>
 
       <figure
