@@ -1065,9 +1065,7 @@ it.each([false, true])(
       );
     expect(screen.getByText('Септември 2023')).toBeTruthy();
     expect(
-      screen.getByText(
-        'Сиси, още сред голите стени „вкъщи“ вече означаваше „при теб“.',
-      ),
+      screen.getByText('Малко по малко създадохме нашия дом.'),
     ).toBeTruthy();
     const spreads = [
       [[], ['a05-bedroom-before']],
@@ -1113,7 +1111,9 @@ it('turns from the actual travel chapter into home and back with pause preserved
   expect(within(page()).queryByText('Нашият дом')).toBeNull();
   advance(1);
   expect(page().dataset.beat).toBe('c05.kitchen-before');
-  expect(within(page()).getByText(/^Сиси, още сред голите стени/)).toBeTruthy();
+  expect(
+    within(page()).getByText(/^Малко по малко създадохме нашия дом/),
+  ).toBeTruthy();
   click('Пауза');
   click('Назад');
   expect(page().dataset.beat).toBe('c04.window');
@@ -1420,6 +1420,9 @@ it('times the four captions independently from the picture cuts', () => {
     [7900, birthdays, 0],
     [8100, birthdays, 1],
     [9500, birthdays, 1],
+    [10_700, birthdays, 1],
+    [10_949, birthdays, 1],
+    [10_950, birthdays, 1],
     [12_199, birthdays, 1],
     [12_200, null, 0],
     [17_399, surprises, 0],
@@ -1450,6 +1453,9 @@ it('times the four captions independently from the picture cuts', () => {
       return value > 0 ? [[text, value]] : [];
     });
     expect(visible, `at ${at} ms`).toEqual(opacity ? [[caption, opacity]] : []);
+    if (caption === birthdays) {
+      expect(page().style.getPropertyValue('--line'), `at ${at} ms`).toBe('1');
+    }
     if (at === 17_399) {
       basket = page().querySelector('[data-asset="a03-fruit-basket"]');
       expect(basket).toBeTruthy();
@@ -2014,10 +2020,12 @@ it('returns from the alpine heart to the bound album and flips into home in the 
     page()
       .querySelector('[data-book-side=left] [data-title]')
       ?.getAttribute('data-title'),
-  ).toContain('Париж');
+  ).toContain('Нашите пътешествия');
   expect(page().style.getPropertyValue('--paper')).toBe('1');
   expect(page().querySelector('[data-album-binding]')).toBeTruthy();
-  expect(page().querySelector('h1')?.textContent).toContain('Париж');
+  expect(page().querySelector('h1')?.textContent).toContain(
+    'Нашите пътешествия',
+  );
   advance(750);
   expect(main().dataset.storyInterval).toBe('c04.turn');
   expect(page().querySelector('[data-asset=a04-alpine-heart]')).toBe(heart);

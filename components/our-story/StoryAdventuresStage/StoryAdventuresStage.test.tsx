@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { captionOpacity, pose } from './adventuresPose';
 import {
   layersFor,
+  reflections,
   adventuresFilmShots as shots,
 } from '@/components/our-story/adventuresFilm';
 import { adventuresChapter } from '@/components/our-story/adventuresChapter';
@@ -51,4 +52,14 @@ it('dissolves from raised hands to snow without advancing a second clock', () =>
   expect(pose(47270, snow, false, snow).opacity).toBe(0.5);
   expect(pose(47270, layers[0], false, snow).opacity).toBe(0.5);
   expect(pose(47700, layers[0], false, snow).opacity).toBe(0);
+});
+
+it('shows the revised sea and snow captions during their film sequences', () => {
+  const sea = shots.find((shot) => shot.assetId === 'a03-beach')!;
+  const snow = shots.find((shot) => shot.assetId === 'a03-snowball')!;
+  expect(reflections[sea.cue!]).toBe('Първото ни море заедно.');
+  expect(reflections[snow.cue!]).toBe('Забавления в снега.');
+  expect(captionOpacity(6000, sea, false)).toBe(1);
+  expect(captionOpacity(48500, snow, false)).toBe(1);
+  expect(captionOpacity(50800, snow, false)).toBe(0);
 });

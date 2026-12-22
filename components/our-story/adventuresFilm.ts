@@ -2,11 +2,11 @@ import type { StoryAlbum, StoryBeat } from './content';
 
 export const reflections = {
   trail: 'С теб всяка посока се оказа правилната.',
-  summer:
-    'Първото ни лято. Сол по кожата, вкус на диня и две букви, поверени на морето.',
+  summer: 'Първото ни море заедно.',
   heart: 'Сандански',
   mountain:
     'Ръка за ръка до върха, където целият свят се побираше в един поглед.',
+  snowPlay: 'Забавления в снега.',
   winter: 'Не беше важно къде сме. Важно беше, че сме заедно.',
 };
 
@@ -54,9 +54,9 @@ const marks: readonly Mark[] = [
   [42300, 'a04-cherni-vrah', 'hike'],
   [43500, 'a04-haramiyata', 'lake'],
   [44800, 'a04-lakes-together', 'lake'],
-  [47000, 'a03-february-snow', 'play'],
-  [48100, 'a03-snowball', 'play'],
-  [49300, 'a03-snowman', 'play'],
+  [47000, 'a03-february-snow', 'play', 'snowPlay'],
+  [48100, 'a03-snowball', 'play', 'snowPlay'],
+  [49300, 'a03-snowman', 'play', 'snowPlay'],
   [50800, 'a04-snowman-2025', 'snow'],
   [51900, 'a04-snowman-2026', 'snow'],
   [53000, 'a04-snowman-2024', 'snow'],

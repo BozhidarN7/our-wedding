@@ -5,15 +5,14 @@ export const travel: readonly MemorySpread[] = [
     id: 'flight',
     chapter: 'IV',
     date: { label: 'Януари 2023', dateTime: '2023-01' },
-    caption: 'Първият ми полет — с теб.',
+    caption: 'Първият ми полет беше с теб.',
     left: [],
     right: [['a04-window', 'ivory', [50, 49, 89, 86, -1.2]]],
   },
   {
     id: 'paris',
     heading: 'Всичко започна в Париж',
-    caption:
-      'В първия ми полет към Париж открих колко по-широк е светът, когато го гледам с теб.',
+    caption: 'От Париж започна общата ни страст към пътуванията.',
     left: [
       ['a04-clouds', 'white', [50, 43, 76, 51, -1.5], [50, 41, 82, 42, -1]],
     ],
@@ -29,7 +28,7 @@ export const travel: readonly MemorySpread[] = [
   },
   {
     id: 'bay',
-    caption: 'Побрахме Неаполския залив в сърце от пръсти.',
+    caption: 'Спомени от Неапол и Везувий.',
     left: [['a04-naples', 'white', [50, 38, 86, 62, -1], undefined, 'Неапол']],
     right: [
       ['a04-vesuvius', 'white', [50, 41, 89, 70, 1], undefined, 'Везувий'],
@@ -37,8 +36,7 @@ export const travel: readonly MemorySpread[] = [
   },
   {
     id: 'ruins',
-    caption:
-      'Под арките на Колизеума и нашето малко „ние“ си намери място в Рим.',
+    caption: 'Разходки из улиците на Рим.',
     left: [
       ['a04-pompeii', 'white', [50, 37, 87, 56, -1.2], undefined, 'Помпей'],
     ],
@@ -46,8 +44,7 @@ export const travel: readonly MemorySpread[] = [
   },
   {
     id: 'coast',
-    caption:
-      'На Корфу морето беше от онова синьо, което ти се иска да отнесеш със себе си.',
+    caption: 'Лятна почивка на Корфу. Заедно в Барселона.',
     left: [['a04-corfu', 'bare', [50, 37, 92, 58, 0], undefined, 'Корфу']],
     right: [
       [
@@ -62,8 +59,7 @@ export const travel: readonly MemorySpread[] = [
   {
     id: 'croatia',
     captionSide: 'right',
-    caption:
-      'От последната светлина в Задар до тихото зелено на Плитвице, Хърватия ни остана в очите.',
+    caption: 'Незабравими гледки от Задар и Плитвичките езера.',
     left: [
       [
         'a04-zadar-sunset',
@@ -85,8 +81,7 @@ export const travel: readonly MemorySpread[] = [
   },
   {
     id: 'milan',
-    caption:
-      'Под шпиловете на Милано, край Лугано и Комо, все намирахме път един към друг.',
+    caption: 'Още споделени приключения в Италия и Швейцария.',
     left: [
       [
         'a04-milan',
@@ -116,8 +111,7 @@ export const travel: readonly MemorySpread[] = [
   {
     id: 'venice',
     captionSide: 'right',
-    caption:
-      'На мост във Венеция пак ми се прииска пътят ни да има още много завои.',
+    caption: 'Още красиви места, които посетихме заедно.',
     left: [
       ['a04-zagreb', 'white', [43, 26, 72, 41, -2], undefined, 'Загреб'],
       ['a04-bled', 'bare', [54, 70, 81, 27, 0], undefined, 'Блед'],
@@ -134,8 +128,8 @@ export const travel: readonly MemorySpread[] = [
   },
   {
     id: 'alps',
-    closing: 'Толкова много места по света...',
-    caption: 'Но имаше едно място, което искахме да създадем сами.',
+    closing: 'Обиколихме толкова много места заедно...',
+    caption: 'А междувременно създадохме и нашия дом.',
     left: [],
     right: [['a04-alpine-heart', 'ivory', [50, 49, 90, 85, 1.2]]],
   },

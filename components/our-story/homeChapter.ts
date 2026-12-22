@@ -40,8 +40,7 @@ export const homeAssets: readonly StoryAsset[] = Object.entries(photos).map(
 );
 
 const chapter = 'c05';
-const caption =
-  'Сиси, още сред голите стени „вкъщи“ вече означаваше „при теб“.';
+const caption = 'Малко по малко създадохме нашия дом.';
 
 function print(
   photo: keyof typeof photos,

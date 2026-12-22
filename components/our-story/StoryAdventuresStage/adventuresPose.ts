@@ -105,6 +105,7 @@ const windows = {
   summer: [5150, 5600, 13400, 14200],
   heart: [17700, 18100, 19800, 20300],
   mountain: [32500, 33100, 37800, 38500],
+  snowPlay: [47000, 47400, 50300, 50800],
   winter: [55900, 56300, 58100, 58400],
 };
 export function captionOpacity(

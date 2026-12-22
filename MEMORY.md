@@ -1,5 +1,15 @@
 # Project Memory
 
+## Chapter 1 birthday caption continuity
+
+- Removed the interim caption fade on the cake photograph so „Рождените дни, които празнувахме заедно.“ remains visible from the first birthday portrait through the balloons photograph. The original start and end marks remain. Extended the cinematic caption test to check actual line opacity immediately before and after the cake-to-balloons cut.
+- Verified the focused test, lint, typecheck, production build and 512 active tests (one skipped). No browser or deployment check performed. Next, review the revised editorial copy and caption continuity in the protected reader before the next authorized deployment.
+
+## Our Story Bulgarian editorial review
+
+- Applied the owner-approved natural Bulgarian copy for Chapters 2–5 in the manual album and cinematic reader, including inspected travel photos. Renamed Chapter 4 to „Нашите пътешествия“, changed the summer heading to „Летни спомени“, and used the newly approved snow caption during the existing winter play sequence. Removed unused original adventure and proposal captions. Preserved image labels and the approved proposal anniversary lines. Updated the PRD.
+- Verified lint, typecheck, production build and 512 active tests (one skipped), including the revised sea and snow caption cues. No browser or deployment check was performed for this editorial update. Next, review the revised text in the protected reader before the next authorized deployment.
+
 ## Reader lint cleanup
 
 - Extracted reader focus restoration and playback photo-inspection resolution into dedicated modules. Both previously over-limit files now pass the 300-line ESLint rule (300 for StoryExperience and 292 for playbackController), with the existing logic retained.

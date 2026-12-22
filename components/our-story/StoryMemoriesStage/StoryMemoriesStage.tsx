@@ -137,7 +137,7 @@ export function StoryMemoriesStage({
         ? 1
         : note
           ? ease(ms, 2320, 3290) * ease(tail, 0, 550)
-          : id === 'a01-cake' || id === 'a01-first-new-year'
+          : id === 'a01-first-new-year'
             ? ease(tail, 0, 420)
             : 1;
       set(node, '--line', line);

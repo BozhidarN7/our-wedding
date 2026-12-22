@@ -125,14 +125,11 @@ export const proposalMemories = new Map(
   }),
 );
 
-const recapCaption =
-  'Сиси, от първата торта до най-далечния хоризонт, всяка снимка пази по малко от пътя ми към теб.';
 const recap: StoryBeat[] = [...proposalMemories].map(([id, shot]) => ({
   id,
   durationMs: shot.durationMs,
   transition: shot.index === 0 ? 'cut' : 'dissolve',
   revealMs: shot.index === 0 ? undefined : 180,
-  caption: recapCaption,
   date: null,
   leftPrints: 0,
   composition: {
@@ -174,8 +171,6 @@ export const proposalChapter = {
           revealMs: proposalRevealMs,
           transition: 'dissolve',
           date: null,
-          caption:
-            'Сиси, в този пръстен се събра целият ни път дотук и всичко, което тепърва ще извървим заедно.',
           leftPrints: 0,
           composition: { ...photograph, prints: [{ ...hero, inspect: true }] },
           reducedMotion: 'cut',

@@ -10,8 +10,8 @@ export const adventures: readonly MemorySpread[] = [
   },
   {
     id: 'first-summer',
-    heading: 'Първото ни лято',
-    caption: 'Вкус на диня и сол по кожата.',
+    heading: 'Летни спомени',
+    caption: 'Първото ни море заедно.',
     left: [
       ['a03-beach', 'white', [43, 41, 66, 40, -1.5], [47, 34, 82, 32, -1.5]],
       ['a03-sea-fridge', 'ivory', [76, 57, 29, 34, 3], [63, 55, 47, 27, 3]],
@@ -124,7 +124,7 @@ export const adventures: readonly MemorySpread[] = [
   },
   {
     id: 'small-joys',
-    caption: 'Снегът ни стигаше за цялото щастие на света.',
+    caption: 'Забавления в снега.',
     left: [
       ['a03-snow-by-day', 'white', [41, 25, 67, 37, -1]],
       ['a04-snowman-2025', 'bare', [55, 60, 74, 30, 1], [51, 56, 86, 27, 1]],

@@ -5,8 +5,7 @@ export const april =
 export const twoWeeks =
   'След още месец разделени прекарахме първите си две седмици под един покрив.';
 export const proms = 'Първо дойде моят бал, а после беше ред на Сиси.';
-export const graduations =
-  'След последния звънец Сиси взе дипломата си. Години по-късно завърших и аз.';
+export const graduations = 'Спомени от нашите дипломирания.';
 export const devin = 'А първото ни пътуване заедно? Три дни в Девин.';
 
 type Shot = readonly [

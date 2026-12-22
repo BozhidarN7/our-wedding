@@ -27,13 +27,6 @@ const descriptions = {
   'a03-snow-by-day': 'Сиси и Божидар пред широк заснежен склон.',
 };
 
-const seaside =
-  'Първото ни лято в Созопол — вкус на диня, сол по кожата и две букви, поверени на морето.';
-const mountains =
-  'Ръка за ръка до върха, където целият свят се побираше в един поглед.';
-const winter =
-  'Снегът ни стигаше за цялото щастие на света — шепа по шепа му правехме лице.';
-
 const hero = (assetId: string): StoryPrint => ({
   assetId,
   role: 'hero',
@@ -50,7 +43,6 @@ const support = (assetId: string): StoryPrint => ({
 function beat(
   id: string,
   durationMs: number,
-  caption: string,
   layout: 'single' | 'hero-with-support' | 'scrapbook',
   leftPrints: number,
   ...prints: StoryPrint[]
@@ -58,7 +50,6 @@ function beat(
   return {
     id: `c03.${id}`,
     durationMs,
-    caption,
     composition: { layout, prints },
     leftPrints,
     revealMs: 480,
@@ -69,14 +60,12 @@ function beat(
 function group(
   id: string,
   durationMs: number,
-  caption: string,
   ...assetIds: string[]
 ): StoryBeat {
   return {
     ...beat(
       id,
       durationMs,
-      caption,
       'scrapbook',
       1,
       ...assetIds.map((assetId): StoryPrint => ({
@@ -94,49 +83,38 @@ const beats: readonly StoryBeat[] = [
   beat(
     'mountains.musala-trail',
     3900,
-    mountains,
     'hero-with-support',
     0,
     hero('a03-musala-hands'),
   ),
-  beat(
-    'sea.packing',
-    2000,
-    seaside,
-    'hero-with-support',
-    0,
-    hero('a03-sea-fridge'),
-  ),
+  beat('sea.packing', 2000, 'hero-with-support', 0, hero('a03-sea-fridge')),
   beat(
     'sea.beach',
     1800,
-    seaside,
     'hero-with-support',
     1,
     support('a03-beach'),
     held('a03-sea-fridge'),
   ),
-  beat('sea.initials', 4000, seaside, 'single', 0, hero('a03-sand-initials')),
+  beat('sea.initials', 4000, 'single', 0, hero('a03-sand-initials')),
   {
-    ...beat('sea.dawn', 2300, seaside, 'single', 0, hero('a03-sea-sunrise')),
+    ...beat('sea.dawn', 2300, 'single', 0, hero('a03-sea-sunrise')),
     transition: 'dissolve',
   },
   group(
     'sea.other-summers',
     3100,
-    seaside,
     'a04-sea-heart',
     'a04-august-sunrise',
     'a04-sea-surf',
   ),
   {
-    ...beat('sea.sandanski', 3000, seaside, 'single', 0, hero('a04-sandanski')),
+    ...beat('sea.sandanski', 3000, 'single', 0, hero('a04-sandanski')),
     date: 'Сандански',
   },
   beat(
     'mountains.musala-summit',
     2300,
-    mountains,
     'hero-with-support',
     1,
     support('a03-musala-summit'),
@@ -145,65 +123,35 @@ const beats: readonly StoryBeat[] = [
   group(
     'mountains.summits',
     3100,
-    mountains,
     'a03-malyovitsa',
     'a03-kutra',
     'a03-zabcheto',
   ),
-  group(
-    'mountains.vihren',
-    3000,
-    mountains,
-    'a04-vihren-summit',
-    'a04-vihren-ridges',
-  ),
-  group('mountains.pirin', 2600, mountains, 'a04-bezbog', 'a04-polezhan'),
-  beat(
-    'mountains.rila-facing',
-    3200,
-    mountains,
-    'single',
-    0,
-    hero('a03-rila-facing'),
-  ),
+  group('mountains.vihren', 3000, 'a04-vihren-summit', 'a04-vihren-ridges'),
+  group('mountains.pirin', 2600, 'a04-bezbog', 'a04-polezhan'),
+  beat('mountains.rila-facing', 3200, 'single', 0, hero('a03-rila-facing')),
   {
     ...beat(
       'mountains.rila-lakeward',
       3000,
-      mountains,
       'single',
       0,
       hero('a03-rila-lakeward'),
     ),
     transition: 'dissolve',
   },
-  group(
-    'mountains.rila-echo',
-    2400,
-    mountains,
-    'a04-lakes-together',
-    'a04-haramiyata',
-  ),
+  group('mountains.rila-echo', 2400, 'a04-lakes-together', 'a04-haramiyata'),
   group(
     'mountains.other-trails',
     2900,
-    mountains,
     'a03-rock-ledge',
     'a04-ray-hut',
     'a04-cherni-vrah',
   ),
-  beat(
-    'winter.first-snow',
-    2000,
-    winter,
-    'single',
-    0,
-    hero('a03-february-snow'),
-  ),
+  beat('winter.first-snow', 2000, 'single', 0, hero('a03-february-snow')),
   beat(
     'winter.lettered-snowman',
     3300,
-    winter,
     'hero-with-support',
     0,
     hero('a03-snowman'),
@@ -211,34 +159,14 @@ const beats: readonly StoryBeat[] = [
   beat(
     'winter.snowball',
     1600,
-    winter,
     'hero-with-support',
     1,
     support('a03-snowball'),
     held('a03-snowman'),
   ),
-  group(
-    'winter.night-and-day',
-    2700,
-    winter,
-    'a03-snow-at-night',
-    'a03-snow-by-day',
-  ),
-  beat(
-    'winter.biggest-snowman',
-    4000,
-    winter,
-    'single',
-    0,
-    hero('a04-snowman-2024'),
-  ),
-  group(
-    'winter.more-snowmen',
-    3700,
-    winter,
-    'a04-snowman-2025',
-    'a04-snowman-2026',
-  ),
+  group('winter.night-and-day', 2700, 'a03-snow-at-night', 'a03-snow-by-day'),
+  beat('winter.biggest-snowman', 4000, 'single', 0, hero('a04-snowman-2024')),
+  group('winter.more-snowmen', 3700, 'a04-snowman-2025', 'a04-snowman-2026'),
 ];
 
 const usedAssets = new Set(
