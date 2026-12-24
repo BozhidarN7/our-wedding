@@ -36,7 +36,7 @@ it('prepares the initial display window and all low-priority strips before a fin
   expect(preload.mock.calls.slice(0, 16).map(([src]) => src)).toEqual(
     proposalRecapIds.slice(12, 28).map((id) => `/${id}/display`),
   );
-  expect(preload.mock.calls.slice(16)).toHaveLength(53);
+  expect(preload.mock.calls.slice(16)).toHaveLength(55);
   expect(
     preload.mock.calls.slice(16).every(([, priority]) => priority === 'low'),
   ).toBe(true);

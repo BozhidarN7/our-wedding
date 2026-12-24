@@ -132,7 +132,7 @@ export function observe() {
     ];
     stats.stripImages = Math.max(stats.stripImages, strips.length);
     if (
-      strips.length === 53 &&
+      strips.length === 55 &&
       strips.every((img) => img.complete && img.naturalWidth)
     ) {
       stats.allStripsReadyMs ??= now;

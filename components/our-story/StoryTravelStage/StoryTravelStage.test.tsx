@@ -22,11 +22,11 @@ describe('travel film', () => {
     });
     const timeline = compileTimeline(film);
     expect(timeline.photoPositions.map((p) => p.positionMs)).toEqual([
-      0, 3400, 5200, 9000, 10200, 11500, 12700, 14100, 15700, 17300, 18300,
-      20150, 22100, 23400, 25100, 26900, 28100, 29400, 30850,
+      0, 3400, 5200, 9000, 10200, 11500, 12700, 13550, 14100, 15700, 17300,
+      18300, 20150, 22100, 23400, 25100, 26900, 28100, 29400, 30850,
     ]);
     expect(new Set(timeline.photoPositions.map((p) => p.assetId)).size).toBe(
-      19,
+      20,
     );
     expect(timeline.photoPositions.slice(0, 3).map((p) => p.assetId)).toEqual([
       'a04-window',
@@ -38,7 +38,7 @@ describe('travel film', () => {
       'a04-venice',
       'a04-alpine-heart',
     ]);
-    expect(travelChapter.pages[0].beats[16].id).toBe('c04.alpine-heart');
+    expect(travelChapter.pages[0].beats[17].id).toBe('c04.alpine-heart');
     expect(travelShots.at(-1)?.endMs).toBe(35700);
     expect(travelChapter.pages[0].beats[0].durationMs).toBe(2300);
   });

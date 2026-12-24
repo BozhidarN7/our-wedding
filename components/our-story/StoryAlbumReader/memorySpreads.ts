@@ -78,8 +78,11 @@ const firstMemories: readonly MemorySpread[] = [
   },
   {
     id: 'surprises',
-    caption: 'Изненадвахме се с любими плодове и вечери на свещи.',
-    left: [['a03-fruit-basket', 'instant', [49, 41, 76, 68, -2.4]]],
+    caption: 'Малки подаръци, любими плодове и вечери на свещи.',
+    left: [
+      ['a03-fruit-basket', 'instant', [42, 25, 72, 37, -2]],
+      ['a03-surprise-gifts', 'white', [58, 57, 76, 36, 1.5]],
+    ],
     right: [
       ['a03-candles', 'white', [32, 31, 47, 48, -2], [47, 26, 78, 40, -2]],
       ['a03-fruit-plate', 'ivory', [68, 68, 47, 48, 2], [53, 69, 78, 40, 2]],
@@ -89,8 +92,8 @@ const firstMemories: readonly MemorySpread[] = [
     id: 'holidays',
     caption: 'Коледни подаръци и новогодишни нощи заедно.',
     left: [
-      ['a03-small-tree', 'white', [47, 28, 58, 45, -1]],
-      ['a01-christmas-gifts', 'bare', [50, 64, 84, 26, 1], [50, 55, 89, 20, 1]],
+      ['a03-small-tree', 'white', [31, 25, 54, 40, -1.5]],
+      ['a01-christmas-gifts', 'white', [69, 55, 54, 40, 1.5]],
     ],
     right: [
       ['a01-first-new-year', 'bare', [28, 43, 41, 74, 0], [43, 26, 80, 41, -1]],

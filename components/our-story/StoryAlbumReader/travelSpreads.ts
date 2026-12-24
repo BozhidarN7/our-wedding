@@ -40,7 +40,10 @@ export const travel: readonly MemorySpread[] = [
     left: [
       ['a04-pompeii', 'white', [50, 37, 87, 56, -1.2], undefined, 'Помпей'],
     ],
-    right: [['a04-rome', 'ivory', [50, 45, 88, 77, 1], undefined, 'Рим']],
+    right: [
+      ['a04-rome', 'ivory', [43, 30, 78, 54, 1]],
+      ['a04-spanish-steps', 'white', [58, 72, 82, 35, -1.4], undefined, 'Рим'],
+    ],
   },
   {
     id: 'coast',

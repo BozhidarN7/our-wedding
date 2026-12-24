@@ -107,6 +107,7 @@ export function StoryMemoriesStage({
     prior &&
     prior.assetId !== id &&
     id !== 'a03-fruit-plate' &&
+    id !== 'a01-christmas-gifts' &&
     id !== noteId
   )
     prints.push(prior);

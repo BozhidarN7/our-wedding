@@ -222,7 +222,7 @@ async function run() {
     );
     assert.equal(
       filmPaths.size,
-      53,
+      55,
       'Not every finale derivative was requested',
     );
     assert.equal(failed, 0, 'Media requests failed');

@@ -34,8 +34,8 @@ it('covers every picture in the complete authored album and every finale strip',
       .map(({ assetId }) => assetId)
       .sort(),
   ).toEqual(stripIds.sort());
-  expect(publicationInventory).toHaveLength(95);
-  expect(publicationInventory.filter(({ film }) => film)).toHaveLength(53);
+  expect(publicationInventory).toHaveLength(97);
+  expect(publicationInventory.filter(({ film }) => film)).toHaveLength(55);
 });
 
 describe('offline publication', () => {
@@ -58,8 +58,8 @@ describe('offline publication', () => {
     if (root) await rm(root, { recursive: true, force: true });
   });
 
-  it('prepares and independently verifies 148 labeled fixture objects deterministically', async () => {
-    expect(manifest.entries).toHaveLength(148);
+  it('prepares and independently verifies 152 labeled fixture objects deterministically', async () => {
+    expect(manifest.entries).toHaveLength(152);
     expect(
       manifest.entries.every(
         ({
@@ -137,7 +137,7 @@ describe('offline publication', () => {
         };
       };
     }[];
-    expect(policies).toHaveLength(6);
+    expect(policies).toHaveLength(7);
     const keys = policies.flatMap((policy) => {
       const document = policy.Properties.PolicyDocument;
       expect(policy.Properties.Roles).toEqual([{ Ref: 'MediaReadRole' }]);

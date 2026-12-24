@@ -195,6 +195,35 @@ test('warms the signature together before the basket and the first two reunion e
   expect(media.retained()).toEqual(['a02-snow', 'a02-hearts', 'a02-pizza']);
 });
 
+test('warms each new photograph before its cinematic reveal in the authored album', () => {
+  const media = setup(baseline);
+  media.start();
+  media.advanceTo('c01.birthdays.bozhidar-portrait');
+  expect(media.retained()).toEqual(
+    expect.arrayContaining([
+      'a03-fruit-basket',
+      'a03-surprise-gifts',
+      'a03-candles',
+      'a03-fruit-plate',
+    ]),
+  );
+  media.seek('c01.surprises.gifts');
+  expect(media.retained()).toEqual(
+    expect.arrayContaining([
+      'a03-fruit-basket',
+      'a03-surprise-gifts',
+      'a03-candles',
+    ]),
+  );
+  media.seek('c04.pompeii');
+  expect(media.retained()).toContain('a04-spanish-steps');
+  media.seek('c04.rome');
+  expect(media.retained()).toEqual(
+    expect.arrayContaining(['a04-rome', 'a04-spanish-steps', 'a04-corfu']),
+  );
+  media.unmount();
+});
+
 test('seeks trim the window and exit releases it, even with pending decodes', async () => {
   const media = setup();
   media.start();
@@ -320,7 +349,7 @@ test('retains the current travel print, short overlap and two successors, then o
       'a04-vesuvius',
       'a04-pompeii',
       'a04-rome',
-      'a04-corfu',
+      'a04-spanish-steps',
     ]),
   );
   expect(media.retained()).toHaveLength(4);
@@ -372,5 +401,5 @@ test('gives apartment photos priority when navigating directly to Chapter 5', ()
   expect(media.requested()).toContain('a05-bedroom-ready');
   expect(film()).toHaveLength(0);
   media.seek('c05.bedroom-comparison');
-  expect(film()).toHaveLength(53);
+  expect(film()).toHaveLength(55);
 });

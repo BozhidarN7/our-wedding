@@ -33,19 +33,20 @@ const moves: Record<string, Path> = {
   'a03-fruit-basket': {
     from: [48, 61, 0.87, -2],
     to: [50, 50, 0.96, 0],
-    duration: 1550,
+    duration: 1200,
   },
+  'a03-surprise-gifts': { from: [50, 54, 0.94, 0], to: center, duration: 1000 },
   'a03-candles': { from: [50, 48, 0.98, 0], to: center, duration: 650 },
   'a03-fruit-plate': { from: center, to: center, duration: 0 },
-  'a03-small-tree': { from: center, to: [48, 50, 0.94, -1], duration: 1600 },
+  'a03-small-tree': {
+    from: [50, 50, 1, 0],
+    to: [50, 50, 0.94, 0],
+    duration: 1600,
+  },
   'a01-christmas-gifts': {
-    from: [61, 58, 0.68, 2],
-    to: [58, 55, 0.74, 0],
+    from: [50, 50, 1.04, 0],
+    to: [50, 50, 0.94, 0],
     duration: 1450,
-    compact: [
-      [55, 63, 0.74, 2],
-      [50, 64, 0.99, 0],
-    ],
   },
   'a01-first-new-year': {
     from: [73, 51, 0.77, 2],
@@ -118,10 +119,7 @@ export function memoryPose(
       ? path.compact
       : [path?.from ?? center, path?.to ?? center];
   const lead = id === hero;
-  const paired =
-    hero === 'a01-cake' ||
-    hero === 'a01-christmas-gifts' ||
-    hero === 'a01-first-new-year';
+  const paired = hero === 'a01-cake' || hero === 'a01-first-new-year';
   const mirror = hero === 'a03-new-year';
   const duration = mirror ? 810 : paired ? 1080 : 760;
   const distant = mirror && id === 'a01-christmas-gifts';
@@ -140,7 +138,8 @@ export function memoryPose(
     ? center
     : start.map((v, i) => v + (end[i] - v) * t);
   // The room-to-table cut stays on the same aperture.
-  const instant = still || hero === 'a03-fruit-plate';
+  const instant =
+    still || hero === 'a03-fruit-plate' || hero === 'a01-christmas-gifts';
   const reveal = instant
     ? 1
     : ease(

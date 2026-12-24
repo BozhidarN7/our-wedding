@@ -30,10 +30,11 @@ export const proposalRows = [
   {
     direction: 'left',
     entranceMs: 3700,
-    travelFrames: 19.5,
+    travelFrames: 20.5,
     initialSpeed: 0.38,
     photos: [
       'a03-fruit-basket',
+      'a03-surprise-gifts',
       'a03-devin-kiss',
       'a03-small-tree',
       'a03-prom-rail',
@@ -55,7 +56,7 @@ export const proposalRows = [
   {
     direction: 'right',
     entranceMs: 4700,
-    travelFrames: 19.25,
+    travelFrames: 20.25,
     initialSpeed: 0.62,
     photos: [
       'a02-cake',
@@ -76,6 +77,7 @@ export const proposalRows = [
       'a05-bedroom-before',
       'a04-sandanski',
       'a04-como',
+      'a04-spanish-steps',
     ],
   },
 ];

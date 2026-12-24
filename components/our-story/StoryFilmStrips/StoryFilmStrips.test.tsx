@@ -27,7 +27,7 @@ it('uses each remaining photograph once, including the two reserves', () => {
     ...proposalRecapIds,
   ]);
   const photos = proposalRows.flatMap((row) => row.photos);
-  expect(photos).toHaveLength(53);
+  expect(photos).toHaveLength(55);
   expect(new Set(photos)).toEqual(
     new Set([
       ...prior.filter((id) => !excluded.has(id)),

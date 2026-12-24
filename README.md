@@ -22,13 +22,13 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Our Story development
 
-The normal development command automatically enables the protected production reader when all 95 private review photographs are available:
+The normal development command automatically enables the protected production reader when all 97 private review photographs are available:
 
 ```bash
 npm run dev
 ```
 
-This prepares the display and finale film variants from the 95 WebPs in the ignored `.local-our-story/` directory, starts Next.js on HTTPS loopback, and prints a disposable invitation access link. Open that link once after the server is ready to establish the normal signed session, then visit the album.
+This prepares the display and finale film variants from the 97 WebPs in the ignored `.local-our-story/` directory, starts Next.js on HTTPS loopback, and prints a disposable invitation access link. Open that link once after the server is ready to establish the normal signed session, then visit the album.
 
 | Review                    | URL                                                            |
 | ------------------------- | -------------------------------------------------------------- |

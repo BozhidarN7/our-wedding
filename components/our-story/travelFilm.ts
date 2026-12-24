@@ -9,6 +9,7 @@ const marks = [
   ['vesuvius', 10200],
   ['pompeii', 11500, 490],
   ['rome', 12700, 480],
+  ['spanish-steps', 13550, 180],
   ['corfu', 14100, 480],
   ['barcelona', 15700, 510],
   ['zadar-sunset', 17300, 480],

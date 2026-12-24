@@ -10,6 +10,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { composeStoryAlbum } from '../composeStoryAlbum';
+import { memorySpreads } from '../StoryAlbumReader/memorySpreads';
 import {
   adventuresReviewAlbum,
   reviewThroughAdventures,
@@ -112,6 +113,7 @@ const firstMemoriesShots = [
   [13_800, 'c01.birthdays.bozhidar-close', 'a02-birthday-close'],
   [15_200, 'c01.birthdays.bozhidar-portrait', 'a02-birthday-portrait'],
   [16_800, 'c01.surprises.basket', 'a03-fruit-basket'],
+  [18_000, 'c01.surprises.gifts', 'a03-surprise-gifts'],
   [19_000, 'c01.surprises.candles', 'a03-candles'],
   [22_000, 'c01.surprises.plate', 'a03-fruit-plate'],
   [25_600, 'c01.holidays.christmas', 'a03-small-tree'],
@@ -123,7 +125,7 @@ const firstMemoriesShots = [
 const firstMemoriesCaptions = {
   note: 'Анонимната бележка, от която започна всичко',
   birthdays: 'Рождените дни, които празнувахме заедно.',
-  surprises: 'Изненадвахме се с любими плодове и вечери на свещи.',
+  surprises: 'Малки подаръци, любими плодове и вечери на свещи.',
   holidays: 'Коледни подаръци и новогодишни нощи заедно.',
 };
 
@@ -203,6 +205,7 @@ const archiveByChapter = [
     'vesuvius',
     'pompeii',
     'rome',
+    'spanish-steps',
     'corfu',
     'barcelona',
     'zadar-together',
@@ -1021,7 +1024,7 @@ it.each([false, true])(
       ['window'],
       ['clouds', 'paris'],
       ['naples', 'vesuvius'],
-      ['pompeii', 'rome'],
+      ['pompeii', 'rome', 'spanish-steps'],
       ['corfu', 'barcelona'],
       ['zadar-sunset', 'zadar-together', 'plitvice'],
       ['milan', 'lugano', 'como'],
@@ -1225,7 +1228,7 @@ it('browses Chapter 6 manually and opens the same countdown from the proposal', 
   expect(prints()).toEqual(['a06-proposal']);
 });
 
-it('preserves all 14 first-memory shots, 13 inspection positions, and the later chapter starts', () => {
+it('preserves all 15 first-memory shots, 14 inspection positions, and the later chapter starts', () => {
   const standalone = compileTimeline(composeStoryAlbum(openingAlbumFixture));
   expect(getTotalDuration(standalone)).toBe(32_400);
   expect(
@@ -1268,6 +1271,53 @@ it('preserves all 14 first-memory shots, 13 inspection positions, and the later 
     pageId: 'c01',
     toPageId: 'c02',
   });
+});
+
+it('preserves the complete projected cut and local photo scene budgets', () => {
+  const film = projectAdventuresFilm(
+    projectTravelFilm(composeStoryAlbum(completeStoryAlbum)),
+  );
+  const timeline = compileTimeline(film);
+  expect(memorySpreads).toHaveLength(39);
+  expect(
+    timeline.chapters.map(({ id, startMs, endMs }) => [id, startMs, endMs]),
+  ).toEqual([
+    ['c01', 0, 33200],
+    ['c02', 33200, 91000],
+    ['c03', 91000, 151500],
+    ['c04', 151500, 188000],
+    ['c05', 188000, 204100],
+    ['c06', 204100, 239260],
+  ]);
+  expect(
+    timeline.intervals
+      .filter(({ kind }) => kind !== 'beat')
+      .map(({ id, startMs, endMs }) => [id, startMs, endMs]),
+  ).toEqual([
+    ['c01-cover.open', 0, 1400],
+    ['c01-p04-birthday.turn', 32400, 33200],
+    ['c02.turn', 90200, 91000],
+    ['c03.turn', 150900, 151500],
+    ['c04.turn', 187200, 188000],
+    ['c05.turn', 203300, 204100],
+    ['c06.close', 237860, 239260],
+  ]);
+  const affected = [
+    ['c01.surprises.basket', 16800, 18000],
+    ['c01.surprises.gifts', 18000, 19000],
+    ['c01.surprises.candles', 19000, 22000],
+    ['c01.surprises.plate', 22000, 25600],
+    ['c01.holidays.christmas', 25600, 27200],
+    ['c01.holidays.gifts', 27200, 28700],
+    ['c02.devin.gorge', 81700, 83000],
+    ['c04.rome', 164200, 165050],
+    ['c04.spanish-steps', 165050, 165600],
+  ];
+  for (const [id, startMs, endMs] of affected) {
+    expect(
+      timeline.intervals.find((interval) => interval.id === id),
+    ).toMatchObject({ startMs, endMs });
+  }
 });
 
 it('settles the cover before the theater handoff and follows the paused position', () => {
@@ -1739,7 +1789,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
     );
   const captions = new Set<string>();
   const seen = [];
-  for (const [index, count] of [1, 4, 2, 3, 4].entries()) {
+  for (const [index, count] of [1, 4, 2, 4, 4].entries()) {
     if (index) click('Напред');
     expect(prints()).toHaveLength(count);
     seen.push(...prints());
@@ -1757,6 +1807,7 @@ it('turns five complete spreads, returns from April and restarts at the note', (
     'a02-birthday-close',
     'a02-birthday-portrait',
     'a03-fruit-basket',
+    'a03-surprise-gifts',
     'a03-candles',
     'a03-fruit-plate',
     'a03-small-tree',

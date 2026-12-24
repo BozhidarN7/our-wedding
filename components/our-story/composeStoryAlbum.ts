@@ -22,22 +22,26 @@ const extras = [
   ),
   extraPhoto('a03-fruit-plate', 'Чиния с плодове, оградена от свещи.'),
   extraPhoto('a03-candles', 'Стая, осветена от свещи.'),
+  extraPhoto('a03-fruit-basket', 'Кошница с грозде, малини и други плодове.'),
   extraPhoto(
-    'a03-fruit-basket',
-    'Плетена кошница с грозде, банани и други плодове.',
+    'a03-surprise-gifts',
+    'Подаръци за изненада сред топли светлинки.',
   ),
   extraPhoto(
     'a03-new-year',
     'Двамата пред огледало със златни балони над тях.',
   ),
-  extraPhoto('a03-small-tree', 'Малка коледна елха с подаръци.'),
+  extraPhoto(
+    'a03-small-tree',
+    'Снежен човек и подаръци до коледната елха отблизо.',
+  ),
   extraPhoto(
     'a01-first-new-year',
     'Първата Нова година, която посрещнахме заедно.',
   ),
   extraPhoto(
     'a01-christmas-gifts',
-    'Подаръци и голям червен чувал до коледната елха.',
+    'Коледната елха, снежният човек и подаръците в по-широк план.',
   ),
 ];
 
@@ -63,7 +67,7 @@ const basket = held('a03-fruit-basket', basketFrame);
 const surpriseAperture = [50, 48, 94, 94] as const;
 const marchCake = held('a02-cake', [51, 48, 72, 84]);
 const tree = held('a03-small-tree', [36, 24, 64, 38]);
-const giftsFrame = [51, 72, 94, 56] as const;
+const giftsFrame = [50, 48, 82, 88] as const;
 const gifts = held('a01-christmas-gifts', giftsFrame);
 const captionIn = (toMs: number) => ({ fromMs: 0, toMs, fadeInMs: 200 });
 
@@ -88,7 +92,7 @@ function shot(
 
 const note = 'Анонимната бележка, от която започна всичко';
 const birthdays = 'Рождените дни, които празнувахме заедно.';
-const surprises = 'Изненадвахме се с любими плодове и вечери на свещи.';
+const surprises = 'Малки подаръци, любими плодове и вечери на свещи.';
 const holidays = 'Коледни подаръци и новогодишни нощи заедно.';
 
 const firstMemories: readonly StoryBeat[] = [
@@ -165,7 +169,7 @@ const firstMemories: readonly StoryBeat[] = [
   {
     ...shot(
       'surprises.basket',
-      2200,
+      1200,
       surprises,
       [
         photo('a03-fruit-basket', basketFrame),
@@ -173,15 +177,22 @@ const firstMemories: readonly StoryBeat[] = [
       ],
       1,
     ),
-    captionWindow: { fromMs: 600, toMs: 2200, fadeInMs: 200 },
+    captionWindow: { fromMs: 600, toMs: 1200, fadeInMs: 200 },
   },
+  shot(
+    'surprises.gifts',
+    1000,
+    surprises,
+    [basket, photo('a03-surprise-gifts', surpriseAperture)],
+    1,
+  ),
   {
     ...shot(
       'surprises.candles',
       3000,
       surprises,
       [
-        basket,
+        held('a03-surprise-gifts', surpriseAperture),
         {
           ...photo('a03-candles', surpriseAperture),
           reframe: { fromMs: 500, toMs: 2500, scale: 1.045, focus: [51, 33] },
